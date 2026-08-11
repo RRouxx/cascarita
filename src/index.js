@@ -75,7 +75,7 @@ async function manejarApi(request, env, url) {
   const p = url.pathname;
   const m = request.method;
 
-  if (p === "/api/config") return json({ googleClientId: env.GOOGLE_CLIENT_ID || "", facebookAppId: env.FACEBOOK_APP_ID || "", vapidPublic: env.VAPID_PUBLIC || "" });
+  if (p === "/api/config") return json({ googleClientId: env.GOOGLE_CLIENT_ID || "", facebookAppId: env.FACEBOOK_APP_ID || "", vapidPublic: env.VAPID_PUBLIC || "", turnstileSiteKey: env.TURNSTILE_SITEKEY || "" });
   if (p === "/api/push/subscribe" && m === "POST") return pushSubscribe(request, env);
   if (p === "/api/push/unsubscribe" && m === "POST") return pushUnsubscribe(request, env);
   if (p === "/api/admin/push" && m === "POST") return adminPush(request, env);
@@ -98,7 +98,6 @@ async function manejarApi(request, env, url) {
   if (p.startsWith("/api/grupo/")) return grupoTabla(request, env, decodeURIComponent(p.slice("/api/grupo/".length)));
 
   // Comentarios
-  if (p === "/api/config") return json({ turnstileSiteKey: env.TURNSTILE_SITEKEY || "" });
   if (p === "/api/comentario" && m === "POST") return comentarioPublicar(request, env);
   if (p.startsWith("/api/comentarios/")) return comentariosListar(env, decodeURIComponent(p.slice("/api/comentarios/".length)));
 
