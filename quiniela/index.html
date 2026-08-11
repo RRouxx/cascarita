@@ -104,6 +104,8 @@
   (function () {
     const $ = id => document.getElementById(id);
     const api = (p, o) => fetch(p, Object.assign({ credentials: "same-origin" }, o)).then(r => r.json());
+    // Escapa datos de usuario (nombres de grupo) antes de innerHTML — anti-XSS en rankings compartidos.
+    const escapar = s => String(s).replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
     const apiPost = (p, b) => api(p, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(b || {}) });
     const OPTS = { L: "Local", E: "Empate", V: "Visita" };
 
@@ -157,7 +159,7 @@
       gs.forEach(g => {
         const div = document.createElement("div");
         div.className = "grupo" + (grupoSel === g.codigo ? " sel" : "");
-        div.innerHTML = `<span class="g-nom">${g.nombre}</span><span class="g-cod">${g.codigo}</span><span class="g-mem">${g.miembros} 👤</span>`;
+        div.innerHTML = `<span class="g-nom">${escapar(g.nombre)}</span><span class="g-cod">${g.codigo}</span><span class="g-mem">${g.miembros} 👤</span>`;
         div.addEventListener("click", () => verTabla(g.codigo));
         cont.appendChild(div);
       });

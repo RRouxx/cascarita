@@ -185,6 +185,9 @@
       capitan: null, usuario: null, offline: false
     };
     const POS_SLOT = i => i === 0 ? "POR" : "OUT";
+    // Escapa datos de usuario (nombres de perfil OAuth, nombres de grupo) antes de meterlos a innerHTML.
+    // Sin esto, un nombre como <img onerror=...> sería XSS almacenado en los rankings compartidos.
+    function escapar(s) { return String(s).replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m])); }
 
     function gastado() { return S.slots.reduce((a, id) => a + (id ? BYID[id].precio : 0), 0); }
     function contarEquipo(abbr, exceptoSlot) {
@@ -396,8 +399,8 @@
       }).catch(() => { z.innerHTML = '<p class="nota">No se pudo cargar la tabla.</p>'; });
     }
     function filaHTML(f, esYo) {
-      const av = f.avatar ? `<img src="${f.avatar}" referrerpolicy="no-referrer" alt="">` : `<span class="ini">${(f.nombre || "?").charAt(0)}</span>`;
-      return `<div class="fila ${esYo ? "yo" : ""}"><span class="pos">${f.pos}</span>${av}<span class="nom">${f.nombre || "Jugador"}</span><span class="pts">${f.puntos}</span></div>`;
+      const av = f.avatar ? `<img src="${escapar(f.avatar)}" referrerpolicy="no-referrer" alt="">` : `<span class="ini">${escapar((f.nombre || "?").charAt(0))}</span>`;
+      return `<div class="fila ${esYo ? "yo" : ""}"><span class="pos">${f.pos}</span>${av}<span class="nom">${escapar(f.nombre || "Jugador")}</span><span class="pts">${f.puntos}</span></div>`;
     }
 
     function cargarGrupos() {
@@ -407,7 +410,7 @@
       api("/api/grupo/mios").then(d => {
         const grupos = d.grupos || [];
         if (!grupos.length) { z.innerHTML = '<p class="nota">No estás en ningún grupo todavía. Crea o únete a uno en <a href="/quiniela/">Quiniela</a> y compite con tus amigos también aquí. 👥</p>'; return; }
-        z.innerHTML = grupos.map(g => `<div class="grupo-item"><h3>👥 ${g.nombre} <span style="color:var(--texto-tenue);font-weight:600">· ${g.codigo}</span></h3><div id="g-${g.codigo}"><p class="nota" style="margin:4px">Cargando…</p></div></div>`).join("");
+        z.innerHTML = grupos.map(g => `<div class="grupo-item"><h3>👥 ${escapar(g.nombre)} <span style="color:var(--texto-tenue);font-weight:600">· ${g.codigo}</span></h3><div id="g-${g.codigo}"><p class="nota" style="margin:4px">Cargando…</p></div></div>`).join("");
         grupos.forEach(g => api("/api/manager/grupo/" + g.codigo + "?jornada=" + S.jornada.id).then(r => {
           const cont = $("g-" + g.codigo); if (!cont) return;
           const t = (r.tabla || []).filter(x => x.puntos != null);

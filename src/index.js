@@ -178,7 +178,10 @@ async function authGoogle(request, env) {
   if (!info.sub) return json({ error: "sin sub" }, 401);
 
   const uid = "g:" + info.sub;
-  const nombre = (info.name || info.given_name || "Jugador").slice(0, 40);
+  // Defensa en profundidad: quita <> del nombre de perfil (un nombre no los necesita) para que
+  // ninguna vista que lo pinte con innerHTML pueda ser XSS almacenado. El escape en el render es el fix
+  // primario; esto protege cualquier render site presente o futuro.
+  const nombre = (info.name || info.given_name || "Jugador").replace(/[<>]/g, "").slice(0, 40);
   const avatar = info.picture || "";
   const email = info.email || "";
 
@@ -214,7 +217,7 @@ async function authFacebook(request, env) {
   if (!perf.id) return json({ error: "sin perfil" }, 401);
 
   const uid = "f:" + perf.id;
-  const nombre = (perf.name || "Jugador").slice(0, 40);
+  const nombre = (perf.name || "Jugador").replace(/[<>]/g, "").slice(0, 40);   // defensa en profundidad (ver authGoogle)
   const avatar = (perf.picture && perf.picture.data && perf.picture.data.url) || "";
 
   await env.cascarita.prepare(
@@ -386,7 +389,8 @@ async function grupoCrear(request, env) {
   const u = await usuarioDe(request, env);
   if (!u) return json({ error: "no autenticado" }, 401);
   const d = await request.json().catch(() => ({}));
-  const nombre = (String(d.nombre || "").trim() || "Mi grupo").slice(0, 40);
+  // strip <> (defensa en profundidad anti-XSS: el nombre de grupo se pinta en rankings compartidos).
+  const nombre = (String(d.nombre || "").replace(/[<>]/g, "").trim() || "Mi grupo").slice(0, 40);
   let codigo = null;
   for (let i = 0; i < 6; i++) {
     const c = codigoGrupo();
