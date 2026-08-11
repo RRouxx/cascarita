@@ -320,14 +320,34 @@
     // ---- Comentarios ----
     const seccion = () => "maneja:" + (ciudad ? ciudad.key : "gen");
     let logueado = false;
+    // Turnstile (anti-bot en comentarios). Se ACTIVA solo si el server expone un site key (config runtime);
+    // si no, todo funciona igual sin widget. La CSP del sitio ya permite el script/iframe de Cloudflare.
+    let TS_KEY = null, tsWidget = null;
+    fetch("/api/config").then(r => r.json()).then(c => {
+      TS_KEY = (c && c.turnstileSiteKey) || null;
+      if (TS_KEY && !document.getElementById("ts-api")) {
+        const s = document.createElement("script");
+        s.id = "ts-api"; s.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"; s.async = true; s.defer = true;
+        document.head.appendChild(s);
+      }
+      if (logueado) pintarFormComentario();   // re-render para mostrar el widget si ya había sesión
+    }).catch(() => {});
+    function renderTS() {   // renderiza cuando el script de Turnstile ya cargó (reintenta suave)
+      const el = $("cTurnstile");
+      if (!TS_KEY || !el || el.dataset.done) return;
+      if (window.turnstile) { tsWidget = window.turnstile.render(el, { sitekey: TS_KEY }); el.dataset.done = "1"; }
+      else setTimeout(renderTS, 300);
+    }
     Cascarita.alCambiarSesion(u => { logueado = !!u; pintarFormComentario(); });
 
     function pintarFormComentario() {
       if (logueado) {
         $("cZona").innerHTML =
           `<div class="c-form"><textarea id="cTexto" maxlength="500" placeholder="Escribe un comentario…"></textarea>
+           ${TS_KEY ? '<div id="cTurnstile" style="margin:6px 0"></div>' : ''}
            <button class="boton boton-primario" id="cEnviar">Enviar</button></div>`;
         $("cEnviar").addEventListener("click", enviarComentario);
+        renderTS();
       } else {
         $("cZona").innerHTML = `<div class="c-login">Entra con Google o Facebook (arriba a la derecha) para dejar un comentario.</div>`;
       }
@@ -335,9 +355,17 @@
     async function enviarComentario() {
       const t = $("cTexto").value.trim();
       if (!t) return;
-      const r = await apiPost("/api/comentario", { seccion: seccion(), texto: t });
-      if (r && r.ok) { $("cTexto").value = ""; cargarComentarios(); }
-      else alert(r && r.error ? r.error : "No se pudo publicar.");
+      let tsToken = "";
+      if (TS_KEY) {
+        tsToken = (window.turnstile && tsWidget != null) ? window.turnstile.getResponse(tsWidget) : "";
+        if (!tsToken) { alert("Completa la verificación anti-bot y vuelve a enviar."); return; }
+      }
+      const r = await apiPost("/api/comentario", { seccion: seccion(), texto: t, turnstileToken: tsToken });
+      if (r && r.ok) {
+        $("cTexto").value = "";
+        if (TS_KEY && window.turnstile && tsWidget != null) window.turnstile.reset(tsWidget);
+        cargarComentarios();
+      } else alert(r && r.error ? r.error : "No se pudo publicar.");
     }
     async function cargarComentarios() {
       if (!ciudad) { $("cLista").innerHTML = ""; return; }

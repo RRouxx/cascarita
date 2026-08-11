@@ -98,6 +98,7 @@ async function manejarApi(request, env, url) {
   if (p.startsWith("/api/grupo/")) return grupoTabla(request, env, decodeURIComponent(p.slice("/api/grupo/".length)));
 
   // Comentarios
+  if (p === "/api/config") return json({ turnstileSiteKey: env.TURNSTILE_SITEKEY || "" });
   if (p === "/api/comentario" && m === "POST") return comentarioPublicar(request, env);
   if (p.startsWith("/api/comentarios/")) return comentariosListar(env, decodeURIComponent(p.slice("/api/comentarios/".length)));
 
@@ -280,6 +281,12 @@ async function guardarResultado(request, env) {
 
   const fecha = String(d.fecha || "").slice(0, 10);
   if (!/^\d{4}-\d{2}-\d{2}$/.test(fecha)) return json({ error: "fecha inválida" }, 400);
+  // Integridad del ranking: el ranking suma TODAS las fechas del usuario → si la fecha fuera libre, un
+  // script podría mandar 365 días falsos e inflar el total. Se acota a hoy…3 días atrás (server, CDMX):
+  // rechaza fechas futuras y backfill viejo, pero deja el juego de hoy + catch-up reciente / desfase de zona.
+  const _hoy = diaCDMX(Date.now());
+  const _diffDias = (Date.parse(_hoy + "T00:00:00Z") - Date.parse(fecha + "T00:00:00Z")) / 86400000;
+  if (!Number.isFinite(_diffDias) || _diffDias < 0 || _diffDias > 3) return json({ error: "fecha fuera de rango" }, 400);
   const dia = parseInt(d.dia) || 0;
   const puntaje = Math.max(0, Math.min(1000, parseInt(d.puntaje) || 0));
   const gano = d.gano ? 1 : 0;
@@ -531,10 +538,27 @@ async function comentariosListar(env, seccion) {
   return json({ seccion, comentarios: results || [] });
 }
 
+// Verifica el token de Cloudflare Turnstile (anti-bot). DORMIDO hasta configurar TURNSTILE_SECRET:
+// sin la llave devuelve true (no bloquea nada). Con la llave, exige un token válido. Gratis.
+async function verificarTurnstile(env, token, ip) {
+  if (!env.TURNSTILE_SECRET) return true;                 // no configurado → no-op
+  if (!token) return false;
+  try {
+    const body = new URLSearchParams({ secret: env.TURNSTILE_SECRET, response: String(token) });
+    if (ip) body.set("remoteip", ip);
+    const r = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", { method: "POST", body });
+    const j = await r.json();
+    return !!(j && j.success);
+  } catch { return false; }
+}
+
 async function comentarioPublicar(request, env) {
   const u = await usuarioDe(request, env);
   if (!u) return json({ error: "no autenticado" }, 401);
   const d = await request.json().catch(() => ({}));
+  if (!(await verificarTurnstile(env, d.turnstileToken, request.headers.get("CF-Connecting-IP")))) {
+    return json({ error: "verificación anti-bot fallida, recarga e intenta de nuevo" }, 403);
+  }
   const seccion = String(d.seccion || "");
   const texto = String(d.texto || "").trim().slice(0, 500);
   if (!RX_SECCION.test(seccion)) return json({ error: "sección inválida" }, 400);
