@@ -14,23 +14,54 @@ const JUEGOS = [
   "memorama", "penales", "atajadas", "tiro", "contragolpe", "vitrina", "draft", "conecta", "carrera", "dt"
 ];
 
+// ---------------- Cabeceras de seguridad ----------------
+// CSP "compatible": NO restringe script/style/img por fuente (para no romper AdSense, login de
+// Google/Facebook, YouTube, fonts, etc.), pero SÍ bloquea object/base/clickjacking y fuerza https
+// (mixed-content). El anti-XSS primario es el escape de salida; esto es defensa en profundidad.
+const CSP = [
+  "default-src 'self'",
+  "script-src 'self' 'unsafe-inline' 'unsafe-eval' https:",   // unsafe-eval: AdSense lo requiere
+  "style-src 'self' 'unsafe-inline' https:",
+  "img-src 'self' data: blob: https:",
+  "font-src 'self' data: https:",
+  "connect-src 'self' https:",
+  "media-src 'self' https:",
+  "frame-src 'self' https:",                                   // YouTube, AdSense, widgets
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self' https:",
+  "frame-ancestors 'self'",                                    // clickjacking: solo mismo origen
+].join("; ");
+function conSeguridad(resp, request) {
+  // new Response(body, resp) copia status/statusText/headers Y preserva múltiples Set-Cookie (patrón de
+  // Workers; new Headers(resp.headers) los colapsaría y rompería el login). Las headers quedan mutables.
+  const r = new Response(resp.body, resp);
+  r.headers.set("X-Content-Type-Options", "nosniff");
+  r.headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
+  r.headers.set("X-Frame-Options", "SAMEORIGIN");
+  r.headers.set("Permissions-Policy", "geolocation=(), microphone=(), camera=(), payment=(), usb=()");
+  if (new URL(request.url).protocol === "https:") r.headers.set("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
+  if ((resp.headers.get("Content-Type") || "").includes("text/html")) r.headers.set("Content-Security-Policy", CSP);
+  return r;
+}
+
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
+    let resp;
     if (url.pathname.startsWith("/api/")) {
-      try { return await manejarApi(request, env, url); }
-      catch (e) { return json({ error: String(e && e.message || e) }, 500); }
-    }
-    // Verificación de Google Search Console: servida DIRECTA (200 sin redirect),
-    // porque el manejador de assets quita el .html y redirige (307), lo que
-    // puede confundir al verificador. Aquí devolvemos el token tal cual.
-    if (url.pathname === "/google2c85710b7a4ac886.html") {
-      return new Response("google-site-verification: google2c85710b7a4ac886.html", {
+      try { resp = await manejarApi(request, env, url); }
+      catch (e) { resp = json({ error: String(e && e.message || e) }, 500); }
+    } else if (url.pathname === "/google2c85710b7a4ac886.html") {
+      // Verificación de Google Search Console: servida DIRECTA (200 sin redirect).
+      resp = new Response("google-site-verification: google2c85710b7a4ac886.html", {
         headers: { "content-type": "text/html; charset=utf-8" },
       });
+    } else {
+      // Todo lo demás: el sitio estático (index.html de cada juego, assets, etc.)
+      resp = await env.ASSETS.fetch(request);
     }
-    // Todo lo demás: el sitio estático (index.html de cada juego, assets, etc.)
-    return env.ASSETS.fetch(request);
+    return conSeguridad(resp, request);
   },
   // Crons: 15:00Z = aviso del día · resto = recordatorio de quiniela antes del 1er partido.
   async scheduled(event, env, ctx) {
