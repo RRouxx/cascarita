@@ -35,7 +35,9 @@
 		// Llave PÚBLICA VAPID de Web Push (NO es secreta). La privada va con:
 		//   wrangler secret put VAPID_PRIVATE   (y opcional VAPID_SUBJECT = mailto:tu-correo)
 		"VAPID_PUBLIC": "BIZrP4wZEtG1VnEeeVp7tJ1Oi_VgkMCOvgk0frP8SerdxLTTVDgTFJ1mDq3_EIhCtyo_54rQs80GCdUHOqNmCJY",
-		"VAPID_SUBJECT": "mailto:pks_atlas@hotmail.com"
+		"VAPID_SUBJECT": "mailto:pks_atlas@hotmail.com",
+		// Turnstile (anti-bot en comentarios). Site key es PÚBLICA. El SECRET va con: wrangler secret put TURNSTILE_SECRET
+		"TURNSTILE_SITEKEY": "0x4AAAAAAEM_4mwDJ9Yvf7eG"
 	},
 	// Crons (UTC): 15:00 = aviso del día (9am CDMX). El resto (cada hora en la ventana de
 	// partidos) = recordatorio de quiniela antes del primer partido (1 vez por día CDMX).
