@@ -32,6 +32,9 @@ cascarita/
   atajadas/index.html    → Atajadas: tú eres el portero (/atajadas)
   manager/index.html     → Mini-manager semanal: fantasy por jornada (/manager)
   admin/index.html       → Panel de creador: moderar rankings (ocultar/borrar usuarios) (/admin)
+  privacidad/index.html  → Aviso de privacidad integral (LFPDPPP-MX) (/privacidad)
+  terminos/index.html    → Términos y condiciones (/terminos)
+  cookies/index.html     → Política de cookies + control de preferencias (/cookies)
   assets/
     hub.css              → diseño compartido (tema claro/oscuro)
     hub.js               → utilidades: reto del día, rachas, normalización, países
@@ -262,6 +265,36 @@ rescalan a ≤1000 en el cliente. Toques usa su propio endpoint validado (`/api/
 Todos los rankings filtran usuarios `oculto` (el creador modera desde `/admin`). Cada endpoint
 devuelve además `miRank` (tu posición y puntos aunque estés **fuera del top 20**); el modal la
 pinta al final con un separador cuando `miRank.pos > tabla.length`.
+
+### Legal, cookies y borrado de cuenta
+
+Tres páginas estáticas enlazadas en el pie de TODAS las páginas (`agregarCopyright` en `hub.js`):
+**`/privacidad`** (aviso integral LFPDPPP-MX: responsable Rogelio Uribe, CDMX, contacto
+`help@cascaritas.com.mx`, derechos ARCO), **`/terminos`** (gratis, **no es casa de apuestas**, sin
+dinero real ni premios, no afiliación con Liga MX/clubes/ESPN, ley mexicana + CDMX) y **`/cookies`**
+(tablas de lo que se guarda + botones para cambiar la decisión).
+
+**Tres capas de privacidad (`hub.js`)**, de menos a más invasivo:
+1. **Esencial** (cookie `sesion`, progreso en `cascarita:*`): siempre, sin preguntar.
+2. **Medición propia** (`cid` → `/api/hit`): **activa por defecto**, declarada en el aviso, con
+   opt-out de un clic en `/cookies` (`medicionActiva()`; apagarla **borra** el cid). Es de primera
+   parte y agregada: sin ella el proyecto queda ciego de audiencia, que es justo su cuello de botella.
+3. **Publicidad**: solo con consentimiento expreso (`consentimiento() === "todo"`, banner `.consent`).
+
+**`const ADS_ACTIVOS = false`** (en `hub.js`) apaga la capa 3 completa —script *y* banner— porque la
+cuenta de AdSense sigue **rechazada** ("contenido de bajo valor", 2026-08): no puede servir anuncios,
+así que no se interrumpe a nadie para pedir permiso. **Cuando AdSense apruebe: poner `true`** y el
+banner + el script se encienden solos.
+
+**AdSense ya NO va en el `<head>`.** Las páginas solo llevan la meta `google-adsense-account` (sirve
+para re-verificar la propiedad sin cookies); el script lo inyecta `_cargarAds()`. Al crear una página
+nueva, copiar la meta, **nunca** el `<script>` de `adsbygoogle.js`.
+
+**Borrar mi cuenta** (derecho de cancelación en autoservicio): botón 🗑️ en el perfil →
+`POST /api/cuenta/borrar` → `borrarUsuarioTodo(db, id)`, que es la **fuente única** del borrado en
+cascada (también la usa `/api/admin/borrar`). Cubre `resultados`, `predicciones`, `manager_equipos`,
+`comentarios`, `toques_ranking`, `push_subs`, `grupo_miembros`, los `grupos` que creó y `usuarios`.
+**Al agregar una tabla con datos de usuario, agregarla ahí.**
 
 ## Pendientes de calidad (datos)
 

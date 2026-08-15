@@ -83,6 +83,7 @@ async function manejarApi(request, env, url) {
   if (p === "/api/auth/google" && m === "POST") return authGoogle(request, env);
   if (p === "/api/auth/facebook" && m === "POST") return authFacebook(request, env);
   if (p === "/api/logout" && m === "POST") return logout();
+  if (p === "/api/cuenta/borrar" && m === "POST") return cuentaBorrar(request, env);
   if (p === "/api/resultado" && m === "POST") return guardarResultado(request, env);
   if (p === "/api/hit" && m === "POST") return registrarHit(request, env);
   if (p.startsWith("/api/ranking/")) return ranking(request, env, decodeURIComponent(p.slice("/api/ranking/".length)));
@@ -742,25 +743,41 @@ async function adminOcultar(request, env) {
   return json({ ok: true, id, oculto });
 }
 
+// Borra a un usuario y TODO su rastro. Lo usan el panel /admin y el autoservicio
+// "Borrar mi cuenta" (derecho de cancelación del aviso de privacidad), así que
+// esta lista es la fuente ÚNICA: al agregar una tabla con datos de usuario, va aquí.
+function borrarUsuarioTodo(db, id) {
+  return db.batch([
+    db.prepare("DELETE FROM resultados WHERE usuario_id = ?").bind(id),
+    db.prepare("DELETE FROM predicciones WHERE usuario_id = ?").bind(id),
+    db.prepare("DELETE FROM manager_equipos WHERE usuario_id = ?").bind(id),
+    db.prepare("DELETE FROM comentarios WHERE usuario_id = ?").bind(id),
+    db.prepare("DELETE FROM toques_ranking WHERE usuario_id = ?").bind(id),
+    db.prepare("DELETE FROM push_subs WHERE usuario = ?").bind(id),
+    db.prepare("DELETE FROM grupo_miembros WHERE usuario_id = ?").bind(id),
+    db.prepare("DELETE FROM grupo_miembros WHERE codigo IN (SELECT codigo FROM grupos WHERE creador_id = ?)").bind(id),
+    db.prepare("DELETE FROM grupos WHERE creador_id = ?").bind(id),
+    db.prepare("DELETE FROM usuarios WHERE id = ?").bind(id)
+  ]);
+}
+
 async function adminBorrar(request, env) {
   const admin = await esAdmin(request, env);
   if (!admin) return json({ error: "no autorizado" }, 403);
   const d = await request.json().catch(() => ({}));
   const id = String(d.id || "");
   if (!id) return json({ error: "falta id" }, 400);
-  const db = env.cascarita;
-  // Borra al usuario y TODO su rastro (rankings, manager, quiniela, comentarios, grupos que creó).
-  await db.batch([
-    db.prepare("DELETE FROM resultados WHERE usuario_id = ?").bind(id),
-    db.prepare("DELETE FROM predicciones WHERE usuario_id = ?").bind(id),
-    db.prepare("DELETE FROM manager_equipos WHERE usuario_id = ?").bind(id),
-    db.prepare("DELETE FROM comentarios WHERE usuario_id = ?").bind(id),
-    db.prepare("DELETE FROM grupo_miembros WHERE usuario_id = ?").bind(id),
-    db.prepare("DELETE FROM grupo_miembros WHERE codigo IN (SELECT codigo FROM grupos WHERE creador_id = ?)").bind(id),
-    db.prepare("DELETE FROM grupos WHERE creador_id = ?").bind(id),
-    db.prepare("DELETE FROM usuarios WHERE id = ?").bind(id)
-  ]);
+  await borrarUsuarioTodo(env.cascarita, id);
   return json({ ok: true, id });
+}
+
+// Derecho de cancelación en autoservicio: el propio usuario borra su cuenta.
+// Borra primero y cierra la sesión en la misma respuesta (cookie vencida).
+async function cuentaBorrar(request, env) {
+  const u = await usuarioDe(request, env);
+  if (!u) return json({ error: "no autorizado" }, 401);
+  await borrarUsuarioTodo(env.cascarita, u.uid);
+  return json({ ok: true, borrado: true }, 200, { "Set-Cookie": cookieBorrar() });
 }
 
 // ============================================================
@@ -1084,4 +1101,4 @@ async function managerGrupo(request, env, codigo, jornadaId) {
 }
 
 // Solo para pruebas (wrangler ignora exports extra del Worker).
-export const __test = { puntosJugador, puntuarEquipo, statsJornada, jornadaActual, eventosDeJornada, aceptarToques, decidirAvisoQuiniela, diaCDMX };
+export const __test = { puntosJugador, puntuarEquipo, statsJornada, jornadaActual, eventosDeJornada, aceptarToques, decidirAvisoQuiniela, diaCDMX, borrarUsuarioTodo };

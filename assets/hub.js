@@ -332,9 +332,74 @@ window.Cascarita = (function () {
   }
   function jugadosHoy() { return cargar("jugados:" + fechaHoy(), []); }
 
+  // ============ Consentimiento / privacidad (LFPDPPP + /cookies) ============
+  // Tres capas, de menos a más invasivo:
+  //   1. ESENCIAL (sesión, progreso de los juegos): siempre, sin preguntar.
+  //   2. MEDICIÓN propia y anónima ("cid" → /api/hit): activa por defecto, DECLARADA en el
+  //      aviso y con interruptor para apagarla en /cookies. Es de primera parte, no se
+  //      cruza con la cuenta ni se comparte: sin ella el proyecto queda ciego de audiencia.
+  //   3. PUBLICIDAD de Google: solo con consentimiento EXPRESO ("todo").
+  // ADS_ACTIVOS apaga la capa 3 completa (script + banner). Está en false porque la cuenta
+  // de AdSense sigue RECHAZADA (contenido de bajo valor, 2026-08): no puede servir anuncios,
+  // así que no tiene sentido interrumpir a nadie para pedirle permiso. Al aprobar → true.
+  const ADS_ACTIVOS = false;
+  const AD_CLIENT = "ca-pub-2452147421495188";
+  let _consentEl = null;
+
+  function adsActivos() { return ADS_ACTIVOS; }
+  function consentimiento() { const c = cargar("consent", null); return (c && c.estado) || null; }
+  // "esenciales" = la persona apagó TODO lo no esencial (medición incluida).
+  function medicionActiva() { return consentimiento() !== "esenciales"; }
+  function fijarConsentimiento(estado) {
+    estado = (estado === "todo") ? "todo" : "esenciales";
+    guardar("consent", { v: 1, estado: estado, ms: Date.now() });
+    _cerrarConsent();
+    if (estado === "todo") { _cargarAds(); try { _hitVisita(); } catch (e) {} }
+    else { try { localStorage.removeItem("cascarita:cid"); } catch (e) {} }  // apagar = olvidar el id
+    return estado;
+  }
+
+  // AdSense se inyecta desde aquí (ya NO va en el <head>) para que respete la decisión.
+  function _cargarAds() {
+    if (!ADS_ACTIVOS || consentimiento() !== "todo" || location.protocol === "file:") return;
+    if (document.getElementById("ads-sdk")) return;
+    const s = document.createElement("script");
+    s.id = "ads-sdk"; s.async = true; s.crossOrigin = "anonymous";
+    s.src = "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=" + AD_CLIENT;
+    document.head.appendChild(s);
+  }
+
+  function _cerrarConsent() { if (_consentEl) { _consentEl.remove(); _consentEl = null; } }
+  function abrirBannerCookies() {
+    if (_consentEl) return _consentEl;
+    const d = document.createElement("div");
+    d.className = "consent"; d.setAttribute("role", "dialog");
+    d.setAttribute("aria-label", "Aviso de cookies");
+    d.innerHTML =
+      '<p class="cs-tx">Usamos cookies necesarias para que Cascarita funcione y, si lo aceptas, cookies de ' +
+      '<b>publicidad</b> y de <b>medición anónima</b>. Los juegos funcionan igual si dices que no. ' +
+      '<a href="/cookies/">Saber más</a></p>' +
+      '<div class="cs-btns">' +
+      '<button class="cs-no" type="button">Solo esenciales</button>' +
+      '<button class="cs-ok" type="button">Aceptar</button>' +
+      '</div>';
+    d.querySelector(".cs-ok").addEventListener("click", () => fijarConsentimiento("todo"));
+    d.querySelector(".cs-no").addEventListener("click", () => fijarConsentimiento("esenciales"));
+    document.body.appendChild(d); _consentEl = d;
+    if (window.requestAnimationFrame) requestAnimationFrame(() => d.classList.add("visible")); else d.classList.add("visible");
+    return d;
+  }
+  function _consentArranque() {
+    if (location.protocol === "file:") return;
+    if (consentimiento()) { _cargarAds(); return; }   // ya decidió: se respeta
+    if (!ADS_ACTIVOS) return;                          // sin publicidad que gatear, no se interrumpe
+    abrirBannerCookies();
+  }
+
   // ---- Analítica anónima (crecimiento): visitante + juego, SIN datos personales ----
   // "cid" = id aleatorio del navegador. Sirve para contar cuánta gente (sin login)
   // llega, juega y regresa. Se manda 1 visita por juego por día (dedup local).
+  // Es finalidad SECUNDARIA: solo corre con consentimiento "todo".
   function _cid() {
     let c = cargar("cid", null);
     if (!c) { c = Date.now().toString(36) + Math.random().toString(36).slice(2, 10); guardar("cid", c); }
@@ -342,6 +407,7 @@ window.Cascarita = (function () {
   }
   function _enviarHit(juego, jugo) {
     if (location.protocol === "file:") return;
+    if (!medicionActiva()) return;
     try {
       const body = JSON.stringify({ cid: _cid(), juego: juego || "portada", jugo: jugo ? 1 : 0 });
       if (navigator.sendBeacon) navigator.sendBeacon("/api/hit", new Blob([body], { type: "application/json" }));
@@ -349,12 +415,14 @@ window.Cascarita = (function () {
     } catch (e) {}
   }
   function _hitVisita() {
+    if (!medicionActiva()) return;                            // apagada: ni se marca ni se manda
     const jg = _juego() === "juego" ? "portada" : _juego();  // raíz -> portada
     const k = "hit:" + fechaHoy() + ":" + jg;
     if (cargar(k, 0)) return;                                 // ya contó esta visita hoy
     guardar(k, 1); _enviarHit(jg, 0);
   }
   function _hitJugo() {
+    if (!medicionActiva()) return;
     const jg = _juego(), k = "hitj:" + fechaHoy() + ":" + jg;
     if (cargar(k, 0)) return;                                 // 1 "jugó" por juego por día
     guardar(k, 1); _enviarHit(jg, 1);
@@ -415,6 +483,13 @@ window.Cascarita = (function () {
       const salirBtn = document.createElement("button"); salirBtn.className = "cta-salir"; salirBtn.textContent = "Salir";
       salirBtn.addEventListener("click", salir);
       perfil.appendChild(salirBtn);
+      // Derecho de cancelación (ARCO) en autoservicio: borrar cuenta y todo lo suyo.
+      const borrarBtn = document.createElement("button");
+      borrarBtn.className = "cta-icono cta-borrar"; borrarBtn.type = "button";
+      borrarBtn.title = "Borrar mi cuenta"; borrarBtn.setAttribute("aria-label", "Borrar mi cuenta");
+      borrarBtn.textContent = "🗑️";
+      borrarBtn.addEventListener("click", () => borrarCuenta());
+      perfil.appendChild(borrarBtn);
       cont.appendChild(perfil);
     } else {
       if (auth.clientId && window.google && window.google.accounts && window.google.accounts.id) {
@@ -428,6 +503,41 @@ window.Cascarita = (function () {
         cont.appendChild(fb);
       }
     }
+  }
+
+  // ---- Borrar mi cuenta (derecho de cancelación, autoservicio) ----
+  function borrarCuenta() {
+    if (!auth.usuario) return null;
+    const ov = document.createElement("div"); ov.className = "rk-overlay";
+    ov.innerHTML =
+      '<div class="rk-caja bc-caja">' +
+      '<div class="rk-top"><span>🗑️ Borrar mi cuenta</span><button class="rk-cerrar" type="button" aria-label="Cerrar">✕</button></div>' +
+      '<div class="bc-cuerpo">' +
+      '<p>Se borrará <b>para siempre</b> todo lo tuyo: perfil, resultados y rankings, predicciones y grupos de la quiniela, equipos del manager, tu partida de Toques, tus comentarios y tus avisos.</p>' +
+      '<p class="bc-nota">No se puede deshacer. El progreso guardado en este dispositivo se queda hasta que borres los datos del navegador.</p>' +
+      '<div class="bc-btns"><button class="bc-no" type="button">Cancelar</button>' +
+      '<button class="bc-si" type="button">Sí, borrar todo</button></div>' +
+      '<p class="bc-msg"></p>' +
+      '</div></div>';
+    const cerrar = () => ov.remove();
+    ov.querySelector(".rk-cerrar").addEventListener("click", cerrar);
+    ov.querySelector(".bc-no").addEventListener("click", cerrar);
+    ov.addEventListener("click", e => { if (e.target === ov) cerrar(); });
+    const msg = ov.querySelector(".bc-msg");
+    ov.querySelector(".bc-si").addEventListener("click", async (e) => {
+      const btn = e.target; btn.disabled = true; msg.textContent = "Borrando…";
+      try {
+        await apiPost("/api/cuenta/borrar", {});
+        auth.usuario = null; notificarSesion(); montarWidget();
+        msg.textContent = "✅ Listo, tu cuenta y tus datos fueron borrados.";
+        setTimeout(() => { cerrar(); try { location.reload(); } catch (err) {} }, 1800);
+      } catch (err) {
+        btn.disabled = false;
+        msg.textContent = "No se pudo borrar. Inténtalo de nuevo o escribe a help@cascaritas.com.mx.";
+      }
+    });
+    document.body.appendChild(ov);
+    return ov;
   }
 
   // Número compacto para el ranking de Toques (1.23 M)
@@ -616,7 +726,7 @@ window.Cascarita = (function () {
       const c = document.createElement("div");
       c.className = "copyright";
       c.style.cssText = "margin-top:10px; font-size:.75rem; opacity:.65;";
-      c.innerHTML = '© 2026 RRoux · <a href="/aprende/" style="color:inherit">Aprende</a> · <a href="/acerca/" style="color:inherit">Acerca de</a> · <a href="/contacto/" style="color:inherit">Contacto</a> · <a href="/privacidad/" style="color:inherit">Privacidad</a>';
+      c.innerHTML = '© 2026 RRoux · <a href="/aprende/" style="color:inherit">Aprende</a> · <a href="/acerca/" style="color:inherit">Acerca de</a> · <a href="/contacto/" style="color:inherit">Contacto</a> · <a href="/privacidad/" style="color:inherit">Privacidad</a> · <a href="/terminos/" style="color:inherit">Términos</a> · <a href="/cookies/" style="color:inherit">Cookies</a>';
       pie.appendChild(c);
     });
   }
@@ -758,6 +868,7 @@ window.Cascarita = (function () {
 
   function _promoApp() {
     if (location.protocol === "file:") return;
+    if (_consentEl) return;   // no competir con el banner de cookies; espera a la siguiente visita
     if (_esApp()) { _nudgeNotis(); return; }               // ya instalada → recomienda avisos
     if (!_promoSnoozeOK("promo:instalar", 4)) return;
     if (_esIOS()) {                                          // iPhone: no hay prompt programático → instrucciones
@@ -773,7 +884,7 @@ window.Cascarita = (function () {
   }
 
   // Arranque (cuando el DOM esté listo)
-  function arranque() { initAuth(); agregarCopyright(); _leerReto(); _pwa(); try { _hitVisita(); } catch (e) {} setTimeout(_promoApp, 2800); }
+  function arranque() { initAuth(); agregarCopyright(); _leerReto(); _pwa(); try { _consentArranque(); } catch (e) {} try { _hitVisita(); } catch (e) {} setTimeout(_promoApp, 2800); }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", arranque);
   else arranque();
 
@@ -783,6 +894,7 @@ window.Cascarita = (function () {
     fechaHoy, numeroDia, xmur3, mulberry32, indiceDelDia, rngDelDia,
     cargar, guardar, normaliza, copiar, paisES, bandera,
     guardarResultado, ranking, abrirRanking, salir, alCambiarSesion, compartir, tarjetaImagen, compartirTarjeta, racha, marcarJugado, retar, jugadosHoy,
-    activarAvisos, desactivarAvisos
+    activarAvisos, desactivarAvisos,
+    consentimiento, medicionActiva, adsActivos, fijarConsentimiento, abrirBannerCookies, borrarCuenta
   };
 })();
