@@ -163,7 +163,10 @@ window.Cascarita = (function () {
   }
 
   // ============ Cuenta / login (OPCIONAL; degrada solo si no hay backend) ============
-  const auth = { usuario: null, clientId: "", facebookAppId: "", fbReady: false, listos: false, subs: [] };
+  // Desde el 20-dic la cuenta vive en /cuenta/ (correo y contraseña, o Google): la barra solo muestra
+  // «Entrar» o tu avatar + usuario. Ya no se carga el SDK de Google en cada página (ni el de Facebook,
+  // que se retiró): las páginas pesan menos y nada de terceros corre sin que entres.
+  const auth = { usuario: null, cuentas: false, listos: false, subs: [] };
 
   function api(path, opts) {
     return fetch(path, Object.assign({ credentials: "same-origin" }, opts)).then(r => {
@@ -177,76 +180,32 @@ window.Cascarita = (function () {
 
   function alCambiarSesion(fn) { auth.subs.push(fn); if (auth.listos) fn(auth.usuario); }
   function notificarSesion() { auth.subs.forEach(fn => { try { fn(auth.usuario); } catch (e) {} }); }
+  // A dónde mandar para entrar, regresando a esta misma página al terminar.
+  function urlEntrar() { return "/cuenta/?volver=" + encodeURIComponent(location.pathname + location.search); }
+  function escH(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+  function urlSegura(u) { u = String(u || ""); return (/^\/[^/]/.test(u) || /^https:\/\//.test(u)) ? u : ""; }
 
   async function initAuth() {
     try {
       const cfg = await api("/api/config");
-      auth.clientId = (cfg && cfg.googleClientId) || "";
-      auth.facebookAppId = (cfg && cfg.facebookAppId) || "";
+      auth.cuentas = !!(cfg && (cfg.cuentas || cfg.googleClientId));
       auth.vapidPublic = (cfg && cfg.vapidPublic) || "";
       const m = await api("/api/me");
       auth.usuario = (m && m.usuario) || null;
     } catch (e) {
-      auth.clientId = ""; auth.facebookAppId = ""; auth.usuario = null; // sin backend: login off
+      auth.cuentas = false; auth.usuario = null; // sin backend: login off
     }
     auth.listos = true;
     montarWidget();
     notificarSesion();
     _pushSetup();
-    if (!auth.usuario) {
-      if (auth.clientId) cargarGIS();
-      if (auth.facebookAppId) cargarFB();
-    }
   }
-
-  function cargarGIS() {
-    if (window.google && window.google.accounts && window.google.accounts.id) { initGIS(); montarWidget(); return; }
-    if (document.getElementById("gis-sdk")) return;
-    const s = document.createElement("script");
-    s.id = "gis-sdk"; s.src = "https://accounts.google.com/gsi/client"; s.async = true; s.defer = true;
-    s.onload = () => { initGIS(); montarWidget(); };
-    document.head.appendChild(s);
-  }
-  function initGIS() {
-    if (!window.google || !window.google.accounts || !auth.clientId) return;
-    window.google.accounts.id.initialize({
-      client_id: auth.clientId,
-      callback: async (resp) => {
-        try {
-          const r = await apiPost("/api/auth/google", { credential: resp.credential });
-          auth.usuario = r.usuario; notificarSesion(); montarWidget();
-        } catch (e) {}
-      }
-    });
-  }
-
-  function cargarFB() {
-    if (!auth.facebookAppId) return;
-    if (window.FB) { auth.fbReady = true; montarWidget(); return; }
-    if (document.getElementById("fb-sdk")) return;
-    window.fbAsyncInit = function () {
-      window.FB.init({ appId: auth.facebookAppId, cookie: true, xfbml: false, version: "v19.0" });
-      auth.fbReady = true; montarWidget();
-    };
-    const s = document.createElement("script");
-    s.id = "fb-sdk"; s.async = true; s.defer = true; s.src = "https://connect.facebook.net/es_LA/sdk.js";
-    document.head.appendChild(s);
-  }
-  function entrarFacebook() {
-    if (!window.FB) return;
-    window.FB.login(function (resp) {
-      if (resp && resp.authResponse && resp.authResponse.accessToken) {
-        apiPost("/api/auth/facebook", { token: resp.authResponse.accessToken })
-          .then(r => { if (r && r.usuario) { auth.usuario = r.usuario; notificarSesion(); montarWidget(); } })
-          .catch(() => {});
-      }
-    }, { scope: "public_profile" });
-  }
+  // /cuenta/ avisa aquí cuando entras, sales o cambias tu perfil sin recargar.
+  function fijarUsuario(u) { auth.usuario = u || null; auth.listos = true; montarWidget(); notificarSesion(); }
 
   async function salir() {
     try { await apiPost("/api/logout"); } catch (e) {}
-    auth.usuario = null; notificarSesion(); montarWidget();
-    if (auth.clientId) cargarGIS();
+    fijarUsuario(null);
   }
 
   // Los juegos llaman esto al terminar; si no hay login, no hace nada (las rachas locales siguen).
@@ -463,82 +422,38 @@ window.Cascarita = (function () {
   function ranking(juego) { return api("/api/ranking/" + encodeURIComponent(juego)); }
 
   // ---- Widget en la barra ----
+  // Sin sesión: «Entrar». Con sesión: tu avatar + tu usuario (lleva a Mi cuenta). Si entraste con Google
+  // y aún no eliges usuario, un aviso para completar el perfil (en los rankings no sale tu nombre real).
   function montarWidget() {
     const barra = document.querySelector(".barra");
     if (!barra) return;
     let cont = document.getElementById("cuenta");
     if (!cont) { cont = document.createElement("div"); cont.id = "cuenta"; cont.className = "cuenta"; barra.appendChild(cont); }
     cont.innerHTML = "";
-    if (auth.listos && (auth.clientId || auth.facebookAppId)) {
-      const tro = document.createElement("button");
-      tro.className = "cta-icono"; tro.title = "Ranking"; tro.textContent = "🏆";
-      tro.addEventListener("click", () => abrirRanking());
-      cont.appendChild(tro);
-    }
-    if (auth.usuario) {
-      const perfil = document.createElement("div"); perfil.className = "perfil";
-      perfil.innerHTML =
-        (auth.usuario.avatar ? `<img src="${auth.usuario.avatar}" alt="" referrerpolicy="no-referrer">` : `<span class="ini">${(auth.usuario.nombre || "?").charAt(0)}</span>`) +
-        `<span class="nom">${auth.usuario.nombre || "Jugador"}</span>`;
-      const salirBtn = document.createElement("button"); salirBtn.className = "cta-salir"; salirBtn.textContent = "Salir";
-      salirBtn.addEventListener("click", salir);
-      perfil.appendChild(salirBtn);
-      // Derecho de cancelación (ARCO) en autoservicio: borrar cuenta y todo lo suyo.
-      const borrarBtn = document.createElement("button");
-      borrarBtn.className = "cta-icono cta-borrar"; borrarBtn.type = "button";
-      borrarBtn.title = "Borrar mi cuenta"; borrarBtn.setAttribute("aria-label", "Borrar mi cuenta");
-      borrarBtn.textContent = "🗑️";
-      borrarBtn.addEventListener("click", () => borrarCuenta());
-      perfil.appendChild(borrarBtn);
-      cont.appendChild(perfil);
+    if (!auth.listos || !auth.cuentas) return;
+    const tro = document.createElement("button");
+    tro.className = "cta-icono"; tro.title = "Ranking"; tro.textContent = "🏆"; tro.type = "button";
+    tro.addEventListener("click", () => abrirRanking());
+    cont.appendChild(tro);
+    if (location.pathname.indexOf("/cuenta") === 0) return;   // en la propia página de cuenta no hace falta
+    const u = auth.usuario;
+    if (u) {
+      const a = document.createElement("a");
+      a.className = "perfil"; a.href = "/cuenta/"; a.title = "Mi cuenta";
+      const av = urlSegura(u.avatar);
+      a.innerHTML = (av ? `<img src="${escH(av)}" alt="" referrerpolicy="no-referrer">` : `<span class="ini">${escH((u.nombre || "?").charAt(0))}</span>`) +
+        (u.perfilCompleto ? `<span class="nom">${escH(u.usuario || u.nombre)}</span>` : `<span class="nom completa" title="Completa tu perfil">Tu perfil ›</span>`);
+      cont.appendChild(a);
     } else {
-      if (auth.clientId && window.google && window.google.accounts && window.google.accounts.id) {
-        const btn = document.createElement("div"); btn.id = "gbtn"; cont.appendChild(btn);
-        try { window.google.accounts.id.renderButton(btn, { theme: "filled_black", size: "medium", text: "signin", shape: "pill" }); } catch (e) {}
-      }
-      if (auth.facebookAppId && auth.fbReady) {
-        const fb = document.createElement("button"); fb.className = "cta-fb"; fb.type = "button";
-        fb.innerHTML = '<span class="fb-f">f</span> Facebook';
-        fb.addEventListener("click", entrarFacebook);
-        cont.appendChild(fb);
-      }
+      const e = document.createElement("a");
+      e.className = "cta-entrar"; e.href = urlEntrar(); e.textContent = "Entrar";
+      cont.appendChild(e);
     }
   }
 
-  // ---- Borrar mi cuenta (derecho de cancelación, autoservicio) ----
-  function borrarCuenta() {
-    if (!auth.usuario) return null;
-    const ov = document.createElement("div"); ov.className = "rk-overlay";
-    ov.innerHTML =
-      '<div class="rk-caja bc-caja">' +
-      '<div class="rk-top"><span>🗑️ Borrar mi cuenta</span><button class="rk-cerrar" type="button" aria-label="Cerrar">✕</button></div>' +
-      '<div class="bc-cuerpo">' +
-      '<p>Se borrará <b>para siempre</b> todo lo tuyo: perfil, resultados y rankings, predicciones y grupos de la quiniela, equipos del manager, tu partida de Toques, tus comentarios y tus avisos.</p>' +
-      '<p class="bc-nota">No se puede deshacer. El progreso guardado en este dispositivo se queda hasta que borres los datos del navegador.</p>' +
-      '<div class="bc-btns"><button class="bc-no" type="button">Cancelar</button>' +
-      '<button class="bc-si" type="button">Sí, borrar todo</button></div>' +
-      '<p class="bc-msg"></p>' +
-      '</div></div>';
-    const cerrar = () => ov.remove();
-    ov.querySelector(".rk-cerrar").addEventListener("click", cerrar);
-    ov.querySelector(".bc-no").addEventListener("click", cerrar);
-    ov.addEventListener("click", e => { if (e.target === ov) cerrar(); });
-    const msg = ov.querySelector(".bc-msg");
-    ov.querySelector(".bc-si").addEventListener("click", async (e) => {
-      const btn = e.target; btn.disabled = true; msg.textContent = "Borrando…";
-      try {
-        await apiPost("/api/cuenta/borrar", {});
-        auth.usuario = null; notificarSesion(); montarWidget();
-        msg.textContent = "✅ Listo, tu cuenta y tus datos fueron borrados.";
-        setTimeout(() => { cerrar(); try { location.reload(); } catch (err) {} }, 1800);
-      } catch (err) {
-        btn.disabled = false;
-        msg.textContent = "No se pudo borrar. Inténtalo de nuevo o escribe a help@cascaritas.com.mx.";
-      }
-    });
-    document.body.appendChild(ov);
-    return ov;
-  }
+  // «Borrar mi cuenta» vive en /cuenta/ (pide tu contraseña si la tienes). Se conserva el nombre para
+  // quien lo llamaba: ahora lleva a esa sección.
+  function borrarCuenta() { location.href = "/cuenta/#borrar"; return null; }
 
   // Número compacto para el ranking de Toques (1.23 M)
   function fmtCompacto(n) {
@@ -559,15 +474,21 @@ window.Cascarita = (function () {
     ["atajadas", "Atajadas"], ["tiro", "Tiro al Ángulo"], ["contragolpe", "Contragolpe"],
     ["vitrina", "Vitrina"], ["draft", "Draft"], ["toques", "Toques 👟"]
   ];
+  // Avatar + nombre (+ escudo del club favorito). TODO escapado: nombre y avatar vienen de la base.
+  function rkAvatar(f) {
+    const av = urlSegura(f.avatar);
+    return av ? `<img src="${escH(av)}" alt="" referrerpolicy="no-referrer">` : `<span class="rk-ini">${escH((f.nombre || "?").charAt(0))}</span>`;
+  }
+  function rkClub(f) {
+    return f.club && /^[0-9]{1,6}$/.test(String(f.club)) ? `<img class="rk-club" src="/assets/escudos/${f.club}.png" alt="" loading="lazy">` : "";
+  }
   function rkFila(f, i, valor) {
-    return `<div class="rk-fila"><span class="rk-pos">${i + 1}</span>` +
-      (f.avatar ? `<img src="${f.avatar}" alt="" referrerpolicy="no-referrer">` : `<span class="rk-ini">${(f.nombre || "?").charAt(0)}</span>`) +
-      `<span class="rk-nom">${f.nombre || "Jugador"}</span><span class="rk-pts">${valor}</span></div>`;
+    return `<div class="rk-fila"><span class="rk-pos">${i + 1}</span>${rkAvatar(f)}` +
+      `<span class="rk-nom">${escH(f.nombre || "Jugador")}${rkClub(f)}</span><span class="rk-pts">${valor}</span></div>`;
   }
   function rkYo(m, valor) {
-    const av = m.avatar ? `<img src="${m.avatar}" alt="" referrerpolicy="no-referrer">` : `<span class="rk-ini">${(m.nombre || "?").charAt(0)}</span>`;
-    return `<div class="rk-sep">· · ·</div><div class="rk-fila rk-yo"><span class="rk-pos">${m.pos}</span>${av}` +
-      `<span class="rk-nom">${m.nombre || "Tú"} · tú</span><span class="rk-pts">${valor}</span></div>`;
+    return `<div class="rk-sep">· · ·</div><div class="rk-fila rk-yo"><span class="rk-pos">${m.pos}</span>${rkAvatar(m)}` +
+      `<span class="rk-nom">${escH(m.nombre || "Tú")} · tú${rkClub(m)}</span><span class="rk-pts">${valor}</span></div>`;
   }
   function valToques(f) {
     return fmtCompacto(f.mejor) + (f.estrellas > 0 ? ` <span style="color:#eab308">⭐${f.estrellas}</span>` : "");
@@ -702,7 +623,6 @@ window.Cascarita = (function () {
         '<a class="cx-btn wa" target="_blank" rel="noopener" href="https://wa.me/?text=' + eFull + '">WhatsApp</a>' +
         '<a class="cx-btn tg" target="_blank" rel="noopener" href="https://t.me/share/url?url=' + eUrl + '&text=' + eTxt + '">Telegram</a>' +
         '<a class="cx-btn xx" target="_blank" rel="noopener" href="https://twitter.com/intent/tweet?text=' + eFull + '">X</a>' +
-        (url ? '<a class="cx-btn fb" target="_blank" rel="noopener" href="https://www.facebook.com/sharer/sharer.php?u=' + eUrl + '">Facebook</a>' : '') +
       '</div>' +
       (tarjeta ? '<button class="cx-btn cx-img" style="background:#0f8a46;color:#fff">🖼️ Tarjeta para compartir</button>' : '') +
       ((_ultimoResultado && !/[?&]reto=/.test(url || "")) ? '<button class="cx-btn cx-retar" style="background:#f5c518;color:#150f00">🥊 Retar a un amigo</button>' : '') +
@@ -893,7 +813,7 @@ window.Cascarita = (function () {
   return {
     fechaHoy, numeroDia, xmur3, mulberry32, indiceDelDia, rngDelDia,
     cargar, guardar, normaliza, copiar, paisES, bandera,
-    guardarResultado, ranking, abrirRanking, salir, alCambiarSesion, compartir, tarjetaImagen, compartirTarjeta, racha, marcarJugado, retar, jugadosHoy,
+    guardarResultado, ranking, abrirRanking, salir, alCambiarSesion, urlEntrar, fijarUsuario, compartir, tarjetaImagen, compartirTarjeta, racha, marcarJugado, retar, jugadosHoy,
     activarAvisos, desactivarAvisos,
     consentimiento, medicionActiva, adsActivos, fijarConsentimiento, abrirBannerCookies, borrarCuenta
   };

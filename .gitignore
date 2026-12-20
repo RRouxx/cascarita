@@ -12,3 +12,7 @@ node_modules/
 # Cloudflare / wrangler
 .wrangler/
 .dev.vars
+
+# Biblioteca de arte de Cascarita 2.0 (2.7 GB de zips): vive fuera del sitio.
+# Solo lo elegido y optimizado se copia a assets/v2/.
+Cascarita 2.0/

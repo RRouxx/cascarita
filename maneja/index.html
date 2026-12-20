@@ -349,7 +349,7 @@
         $("cEnviar").addEventListener("click", enviarComentario);
         renderTS();
       } else {
-        $("cZona").innerHTML = `<div class="c-login">Entra con Google o Facebook (arriba a la derecha) para dejar un comentario.</div>`;
+        $("cZona").innerHTML = `<div class="c-login"><a href="${Cascarita.urlEntrar()}" style="color:var(--verde);font-weight:700">Entra a tu cuenta</a> para dejar un comentario.</div>`;
       }
     }
     async function enviarComentario() {

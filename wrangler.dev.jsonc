@@ -1,0 +1,52 @@
+{
+	// ⚠️ SOLO PARA PRUEBAS LOCALES (wrangler dev -c wrangler.dev.jsonc): D1 LOCAL, nunca la base real.
+	// Nunca se despliega con este archivo.
+	"name": "cascarita-dev",
+	"main": "src/index.js",
+	"compatibility_date": "2026-07-01",
+	// Sirve el sitio estático (raíz del repo). El Worker corre primero en /api/*.
+	"assets": {
+		"directory": ".",
+		"binding": "ASSETS",
+		"not_found_handling": "none",
+		"run_worker_first": true
+	},
+	// Base de datos D1. database_id lo obtienes al crear la base:
+	//   wrangler d1 create cascarita   -> copia el id aquí.
+	"d1_databases": [
+		{
+			"binding": "cascarita",
+			"database_name": "cascarita",
+			"database_id": "40a0a613-931a-45c7-8750-b9d9e9eeecf2",
+			"migrations_dir": "migrations",
+			"remote": false
+		}
+	],
+	// Client ID de Google (público, no es secreto). Lo obtienes al crear el
+	// "OAuth 2.0 Client ID" (tipo Web) en Google Cloud Console.
+	// El SECRETO de sesión NO va aquí -> se pone con: wrangler secret put SESSION_SECRET
+	"vars": {
+		"GOOGLE_CLIENT_ID": "399155447091-ha3nt8qjv7gve64237sti0kvhknoe5ln.apps.googleusercontent.com",
+		// (Facebook Login se retiró el 2026-12-20: ya no hay FACEBOOK_APP_ID.)
+		// Correos con acceso al panel de creador /admin (moderar rankings). Separados por coma.
+		// Es solo una lista blanca: el acceso real exige entrar con esa cuenta y el correo CONFIRMADO.
+		"ADMIN_EMAILS": "yuko1gamer@gmail.com",
+		// Llave PÚBLICA VAPID de Web Push (NO es secreta). La privada va con:
+		//   wrangler secret put VAPID_PRIVATE   (y opcional VAPID_SUBJECT = mailto:tu-correo)
+		"VAPID_PUBLIC": "BIZrP4wZEtG1VnEeeVp7tJ1Oi_VgkMCOvgk0frP8SerdxLTTVDgTFJ1mDq3_EIhCtyo_54rQs80GCdUHOqNmCJY",
+		"VAPID_SUBJECT": "mailto:pks_atlas@hotmail.com",
+		// Turnstile (anti-bot en comentarios). Site key es PÚBLICA. El SECRET va con: wrangler secret put TURNSTILE_SECRET
+		"TURNSTILE_SITEKEY": "0x4AAAAAAEM_4mwDJ9Yvf7eG"
+	},
+	// 👤 Correo de las cuentas (confirmar correo y recuperar contraseña). Se activa cuando el dominio
+	// cascaritas.com.mx esté dado de alta en Cloudflare Email Service (Email → Email Sending). Sin esto
+	// las cuentas funcionan igual; solo no se mandan correos. Descomentar al activarlo:
+	// "send_email": [
+	// 	{ "name": "EMAIL", "allowed_sender_addresses": ["cuentas@cascaritas.com.mx"] }
+	// ],
+	// Crons (UTC): 15:00 = aviso del día (9am CDMX). El resto (cada hora en la ventana de
+	// partidos) = recordatorio de quiniela antes del primer partido (1 vez por día CDMX).
+	"triggers": {
+		"crons": ["0 15 * * *", "0 0-4,16-23 * * *"]
+	}
+}

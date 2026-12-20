@@ -114,7 +114,7 @@
     Cascarita.alCambiarSesion(async usuario => {
       if (!usuario) {
         $("zona").innerHTML =
-          `<div class="aviso-login"><p>Entra con <b>Google</b> (botón arriba a la derecha) para crear tu quiniela, invitar amigos y competir.</p>
+          `<div class="aviso-login"><p><a href="${Cascarita.urlEntrar()}" style="color:var(--verde);font-weight:800">Entra o crea tu cuenta</a> para crear tu quiniela, invitar amigos y competir.</p>
            <p style="font-size:.85rem">Los demás juegos no necesitan cuenta — la quiniela sí, para guardar tus grupos y puntos.</p></div>`;
         return;
       }
@@ -223,7 +223,6 @@
            <div class="codigo-sub">Comparte el código o el enlace para que se unan</div>
            <div class="compartir-grid">
              <a class="btn-share wa" href="https://wa.me/?text=${eMsg}" target="_blank" rel="noopener">WhatsApp</a>
-             <a class="btn-share fb" href="https://www.facebook.com/sharer/sharer.php?u=${eUrl}" target="_blank" rel="noopener">Facebook</a>
              <a class="btn-share tg" href="https://t.me/share/url?url=${eUrl}&text=${eMsg}" target="_blank" rel="noopener">Telegram</a>
              <a class="btn-share x" href="https://twitter.com/intent/tweet?text=${eMsg}" target="_blank" rel="noopener">X</a>
            </div>

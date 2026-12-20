@@ -246,7 +246,7 @@
       const slotsHTML = S.slots.map((id, i) => slotHTML(id, i, false)).join("");
       const login = S.usuario
         ? `<button class="boton boton-primario" id="btnGuardar">💾 Guardar equipo</button>`
-        : `<div class="nota" style="margin:0">Inicia sesión arriba (🏆 / Google) para guardar tu equipo y competir.</div>`;
+        : `<div class="nota" style="margin:0"><a href="${Cascarita.urlEntrar()}" style="color:var(--verde);font-weight:700">Entra a tu cuenta</a> para guardar tu equipo y competir.</div>`;
       $("app").innerHTML =
         bannerHTML() +
         `<div class="wrap">

@@ -1,11 +1,13 @@
 // ============================================================
 // Cascarita — Worker: sirve el sitio estático + API (auth, resultados, rankings).
-// Los juegos son 100% jugables sin login; el login (Google) solo agrega
-// ranking real, perfil y (después) grupos/comentarios.
+// Los juegos son 100% jugables sin login; la cuenta (correo y contraseña, o Google) solo agrega
+// ranking real, perfil, grupos y comentarios. Facebook se retiró el 2026-12-20.
 // ============================================================
 
 import { POOL, PRESUPUESTO, TAM_EQUIPO, MAX_POR_EQUIPO } from "./manager-pool.js";
 import { enviarPush, mensajeDelDia } from "./push.js";
+import { usuarioDe, cookieBorrar } from "./sesion.js";
+import { rutasCuenta, authGoogle, perfilPublico } from "./cuentasrutas.js";
 
 // Juegos con ranking (suman puntaje por día; el puntaje se topa a 0-1000 como anti-trampa).
 // Toques va aparte (/api/toques) por ser idle con número enorme y validación propia.
@@ -16,7 +18,7 @@ const JUEGOS = [
 
 // ---------------- Cabeceras de seguridad ----------------
 // CSP "compatible": NO restringe script/style/img por fuente (para no romper AdSense, login de
-// Google/Facebook, YouTube, fonts, etc.), pero SÍ bloquea object/base/clickjacking y fuerza https
+// Google, Turnstile, YouTube, fonts, etc.), pero SÍ bloquea object/base/clickjacking y fuerza https
 // (mixed-content). El anti-XSS primario es el escape de salida; esto es defensa en profundidad.
 const CSP = [
   "default-src 'self'",
@@ -50,7 +52,7 @@ export default {
     const url = new URL(request.url);
     let resp;
     if (url.pathname.startsWith("/api/")) {
-      try { resp = await manejarApi(request, env, url); }
+      try { resp = await manejarApi(request, env, url, ctx); }
       catch (e) { resp = json({ error: String(e && e.message || e) }, 500); }
     } else if (url.pathname === "/google2c85710b7a4ac886.html") {
       // Verificación de Google Search Console: servida DIRECTA (200 sin redirect).
@@ -71,19 +73,21 @@ export default {
 };
 
 // ---------------- Router de API ----------------
-async function manejarApi(request, env, url) {
+async function manejarApi(request, env, url, ctx) {
   const p = url.pathname;
   const m = request.method;
 
-  if (p === "/api/config") return json({ googleClientId: env.GOOGLE_CLIENT_ID || "", facebookAppId: env.FACEBOOK_APP_ID || "", vapidPublic: env.VAPID_PUBLIC || "", turnstileSiteKey: env.TURNSTILE_SITEKEY || "" });
+  // Cuentas: registro, entrar, perfil, contraseña, sesiones, recuperar, borrar (cuentasrutas.js).
+  const rc = await rutasCuenta(request, env, url, ctx, { verificarTurnstile, borrarUsuarioTodo });
+  if (rc) return rc;
+
+  if (p === "/api/config") return json({ googleClientId: env.GOOGLE_CLIENT_ID || "", vapidPublic: env.VAPID_PUBLIC || "", turnstileSiteKey: env.TURNSTILE_SITEKEY || "", cuentas: !!env.SESSION_SECRET });
   if (p === "/api/push/subscribe" && m === "POST") return pushSubscribe(request, env);
   if (p === "/api/push/unsubscribe" && m === "POST") return pushUnsubscribe(request, env);
   if (p === "/api/admin/push" && m === "POST") return adminPush(request, env);
   if (p === "/api/me") return me(request, env);
   if (p === "/api/auth/google" && m === "POST") return authGoogle(request, env);
-  if (p === "/api/auth/facebook" && m === "POST") return authFacebook(request, env);
-  if (p === "/api/logout" && m === "POST") return logout();
-  if (p === "/api/cuenta/borrar" && m === "POST") return cuentaBorrar(request, env);
+  if (p === "/api/logout" && m === "POST") return logout(request, env);
   if (p === "/api/resultado" && m === "POST") return guardarResultado(request, env);
   if (p === "/api/hit" && m === "POST") return registrarHit(request, env);
   if (p.startsWith("/api/ranking/")) return ranking(request, env, decodeURIComponent(p.slice("/api/ranking/".length)));
@@ -130,143 +134,22 @@ function json(obj, status = 200, extraHeaders = {}) {
   });
 }
 
-// ---------------- Sesión (JWT HS256 con Web Crypto) ----------------
-const te = new TextEncoder();
-
-function b64urlFromBytes(bytes) {
-  let s = ""; for (const b of bytes) s += String.fromCharCode(b);
-  return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-}
-function b64urlFromStr(str) {
-  return b64urlFromBytes(te.encode(str));
-}
-function bytesFromB64url(s) {
-  s = s.replace(/-/g, "+").replace(/_/g, "/");
-  const bin = atob(s); const out = new Uint8Array(bin.length);
-  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
-  return out;
-}
-function strFromB64url(s) {
-  return new TextDecoder().decode(bytesFromB64url(s));
-}
-
-async function claveHmac(env) {
-  const secreto = env.SESSION_SECRET || "dev-inseguro-cambia-esto";
-  return crypto.subtle.importKey("raw", te.encode(secreto), { name: "HMAC", hash: "SHA-256" }, false, ["sign", "verify"]);
-}
-
-async function firmarSesion(payload, env) {
-  const cuerpo = { ...payload, exp: Math.floor(Date.now() / 1000) + 60 * 60 * 24 * 30 }; // 30 días
-  const head = b64urlFromStr(JSON.stringify({ alg: "HS256", typ: "JWT" }));
-  const body = b64urlFromStr(JSON.stringify(cuerpo));
-  const key = await claveHmac(env);
-  const sig = await crypto.subtle.sign("HMAC", key, te.encode(head + "." + body));
-  return `${head}.${body}.${b64urlFromBytes(new Uint8Array(sig))}`;
-}
-
-async function verificarSesion(token, env) {
-  if (!token || !env.SESSION_SECRET) return null; // sin secreto: ninguna sesión es válida
-  const partes = token.split(".");
-  if (partes.length !== 3) return null;
-  const [head, body, sig] = partes;
-  const key = await claveHmac(env);
-  const ok = await crypto.subtle.verify("HMAC", key, bytesFromB64url(sig), te.encode(head + "." + body));
-  if (!ok) return null;
-  let payload;
-  try { payload = JSON.parse(strFromB64url(body)); } catch { return null; }
-  if (payload.exp && payload.exp < Math.floor(Date.now() / 1000)) return null;
-  return payload;
-}
-
-function cookieSesion(token) {
-  return `sesion=${token}; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=${60 * 60 * 24 * 30}`;
-}
-function cookieBorrar() {
-  return `sesion=; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=0`;
-}
-
-async function usuarioDe(request, env) {
-  const cookie = request.headers.get("Cookie") || "";
-  const m = cookie.match(/(?:^|;\s*)sesion=([^;]+)/);
-  if (!m) return null;
-  return verificarSesion(m[1], env);
-}
-
-// ---------------- Auth con Google (ID token de GIS) ----------------
-async function authGoogle(request, env) {
-  if (!env.SESSION_SECRET) return json({ error: "login no configurado aún (falta SESSION_SECRET)" }, 503);
-  let body;
-  try { body = await request.json(); } catch { return json({ error: "cuerpo inválido" }, 400); }
-  const credential = body && body.credential;
-  if (!credential) return json({ error: "falta credential" }, 400);
-
-  // Verificar el ID token contra Google
-  const r = await fetch("https://oauth2.googleapis.com/tokeninfo?id_token=" + encodeURIComponent(credential));
-  if (!r.ok) return json({ error: "token inválido" }, 401);
-  const info = await r.json();
-
-  if (env.GOOGLE_CLIENT_ID && info.aud !== env.GOOGLE_CLIENT_ID) return json({ error: "audiencia incorrecta" }, 401);
-  if (!["accounts.google.com", "https://accounts.google.com"].includes(info.iss)) return json({ error: "emisor incorrecto" }, 401);
-  if (!info.sub) return json({ error: "sin sub" }, 401);
-
-  const uid = "g:" + info.sub;
-  // Defensa en profundidad: quita <> del nombre de perfil (un nombre no los necesita) para que
-  // ninguna vista que lo pinte con innerHTML pueda ser XSS almacenado. El escape en el render es el fix
-  // primario; esto protege cualquier render site presente o futuro.
-  const nombre = (info.name || info.given_name || "Jugador").replace(/[<>]/g, "").slice(0, 40);
-  const avatar = info.picture || "";
-  const email = info.email || "";
-
-  await env.cascarita.prepare(
-    `INSERT INTO usuarios (id, email, nombre, avatar) VALUES (?, ?, ?, ?)
-     ON CONFLICT(id) DO UPDATE SET nombre=excluded.nombre, avatar=excluded.avatar, email=excluded.email`
-  ).bind(uid, email, nombre, avatar).run();
-
-  const token = await firmarSesion({ uid, nombre, avatar }, env);
-  return json({ ok: true, usuario: { id: uid, nombre, avatar } }, 200, { "Set-Cookie": cookieSesion(token) });
-}
-
-// ---- Auth con Facebook (access token del SDK JS) ----
-async function authFacebook(request, env) {
-  if (!env.SESSION_SECRET) return json({ error: "login no configurado aún" }, 503);
-  if (!env.FACEBOOK_APP_ID || !env.FACEBOOK_APP_SECRET) return json({ error: "facebook no configurado" }, 503);
-  const d = await request.json().catch(() => null);
-  const token = d && d.token;
-  if (!token) return json({ error: "falta token" }, 400);
-
-  // Verificar que el token es válido Y de NUESTRA app
-  const appToken = `${env.FACEBOOK_APP_ID}|${env.FACEBOOK_APP_SECRET}`;
-  const dbg = await (await fetch(
-    `https://graph.facebook.com/debug_token?input_token=${encodeURIComponent(token)}&access_token=${encodeURIComponent(appToken)}`
-  )).json();
-  if (!dbg.data || !dbg.data.is_valid || String(dbg.data.app_id) !== String(env.FACEBOOK_APP_ID)) {
-    return json({ error: "token inválido" }, 401);
-  }
-
-  const perf = await (await fetch(
-    `https://graph.facebook.com/me?fields=id,name,picture.width(200)&access_token=${encodeURIComponent(token)}`
-  )).json();
-  if (!perf.id) return json({ error: "sin perfil" }, 401);
-
-  const uid = "f:" + perf.id;
-  const nombre = (perf.name || "Jugador").replace(/[<>]/g, "").slice(0, 40);   // defensa en profundidad (ver authGoogle)
-  const avatar = (perf.picture && perf.picture.data && perf.picture.data.url) || "";
-
-  await env.cascarita.prepare(
-    `INSERT INTO usuarios (id, email, nombre, avatar) VALUES (?, ?, ?, ?)
-     ON CONFLICT(id) DO UPDATE SET nombre=excluded.nombre, avatar=excluded.avatar`
-  ).bind(uid, "", nombre, avatar).run();
-
-  const sesTok = await firmarSesion({ uid, nombre, avatar }, env);
-  return json({ ok: true, usuario: { id: uid, nombre, avatar } }, 200, { "Set-Cookie": cookieSesion(sesTok) });
-}
-
+// ---------------- Sesión ----------------
+// La cookie firmada vive en sesion.js; las cuentas (correo+contraseña, Google, perfil) en cuentasrutas.js.
+// /api/me lee de la BASE (no de la cookie) para que el usuario y el avatar recién cambiados se vean ya.
 async function me(request, env) {
   const u = await usuarioDe(request, env);
-  return json({ usuario: u ? { id: u.uid, nombre: u.nombre, avatar: u.avatar } : null });
+  if (!u) return json({ usuario: null });
+  const f = await env.cascarita.prepare(
+    "SELECT id, nombre, avatar, usuario, avatar_id, club FROM usuarios WHERE id = ?"
+  ).bind(u.uid).first().catch(() => null);
+  if (!f) return json({ usuario: null }, 200, { "Set-Cookie": cookieBorrar() });   // cuenta borrada
+  return json({ usuario: perfilPublico(f) });
 }
 
-function logout() {
+async function logout(request, env) {
+  const u = await usuarioDe(request, env);
+  if (u && u.sid) await env.cascarita.prepare("DELETE FROM sesiones WHERE id = ?").bind(u.sid).run().catch(() => {});
   return json({ ok: true }, 200, { "Set-Cookie": cookieBorrar() });
 }
 
@@ -302,7 +185,7 @@ async function guardarResultado(request, env) {
 async function ranking(request, env, juego) {
   if (!JUEGOS.includes(juego)) return json({ error: "juego inválido" }, 400);
   const { results } = await env.cascarita.prepare(
-    `SELECT u.nombre AS nombre, u.avatar AS avatar,
+    `SELECT u.nombre AS nombre, u.avatar AS avatar, u.club AS club,
             SUM(r.puntaje) AS puntos, COUNT(*) AS jugados
        FROM resultados r JOIN usuarios u ON u.id = r.usuario_id
       WHERE r.juego = ? AND COALESCE(u.oculto, 0) = 0
@@ -494,7 +377,7 @@ async function grupoTabla(request, env, codigo) {
   if (!g) return json({ error: "grupo no encontrado" }, 404);
 
   const miembros = (await env.cascarita.prepare(
-    `SELECT u.id AS id, u.nombre AS nombre, u.avatar AS avatar
+    `SELECT u.id AS id, u.nombre AS nombre, u.avatar AS avatar, u.club AS club
        FROM grupo_miembros m JOIN usuarios u ON u.id = m.usuario_id WHERE m.codigo = ? AND COALESCE(u.oculto, 0) = 0`
   ).bind(codigo).all()).results || [];
 
@@ -520,7 +403,7 @@ async function grupoTabla(request, env, codigo) {
     if (r) { jug[pr.usuario_id] = (jug[pr.usuario_id] || 0) + 1; if (pr.pred === r) pts[pr.usuario_id] = (pts[pr.usuario_id] || 0) + 1; }
   });
 
-  const tabla = miembros.map(m => ({ nombre: m.nombre, avatar: m.avatar, puntos: pts[m.id] || 0, jugados: jug[m.id] || 0 }))
+  const tabla = miembros.map(m => ({ nombre: m.nombre, avatar: m.avatar, club: m.club, puntos: pts[m.id] || 0, jugados: jug[m.id] || 0 }))
     .sort((a, b) => b.puntos - a.puntos || b.jugados - a.jugados);
   return json({ codigo: g.codigo, nombre: g.nombre, esCreador: g.creador_id === u.uid, tabla });
 }
@@ -531,7 +414,7 @@ const RX_SECCION = /^[a-z0-9:_-]{1,40}$/i;
 async function comentariosListar(env, seccion) {
   if (!RX_SECCION.test(seccion)) return json({ error: "sección inválida" }, 400);
   const { results } = await env.cascarita.prepare(
-    `SELECT u.nombre AS nombre, u.avatar AS avatar, c.texto AS texto, c.creado AS creado
+    `SELECT u.nombre AS nombre, u.avatar AS avatar, u.club AS club, c.texto AS texto, c.creado AS creado
        FROM comentarios c JOIN usuarios u ON u.id = c.usuario_id
       WHERE c.seccion = ? ORDER BY c.id DESC LIMIT 50`
   ).bind(seccion).all();
@@ -712,9 +595,11 @@ async function esAdmin(request, env) {
   if (!u) return null;
   const admins = String(env.ADMIN_EMAILS || "").split(",").map(s => s.trim().toLowerCase()).filter(Boolean);
   if (!admins.length) return null;
-  const row = await env.cascarita.prepare("SELECT email FROM usuarios WHERE id = ?").bind(u.uid).first();
+  // Solo cuenta un correo CONFIRMADO (Google, o el enlace del correo): desde el 20-dic cualquiera puede
+  // registrarse escribiendo un correo, y escribir el del admin no debe abrir el panel.
+  const row = await env.cascarita.prepare("SELECT email, COALESCE(verificado,0) AS verificado FROM usuarios WHERE id = ?").bind(u.uid).first();
   const email = String((row && row.email) || "").toLowerCase();
-  return (email && admins.includes(email)) ? u : null;
+  return (email && row.verificado && admins.includes(email)) ? u : null;
 }
 
 async function adminUsuarios(request, env) {
@@ -754,6 +639,8 @@ function borrarUsuarioTodo(db, id) {
     db.prepare("DELETE FROM comentarios WHERE usuario_id = ?").bind(id),
     db.prepare("DELETE FROM toques_ranking WHERE usuario_id = ?").bind(id),
     db.prepare("DELETE FROM push_subs WHERE usuario = ?").bind(id),
+    db.prepare("DELETE FROM sesiones WHERE usuario_id = ?").bind(id),
+    db.prepare("DELETE FROM tokens_cuenta WHERE usuario_id = ?").bind(id),
     db.prepare("DELETE FROM grupo_miembros WHERE usuario_id = ?").bind(id),
     db.prepare("DELETE FROM grupo_miembros WHERE codigo IN (SELECT codigo FROM grupos WHERE creador_id = ?)").bind(id),
     db.prepare("DELETE FROM grupos WHERE creador_id = ?").bind(id),
@@ -771,14 +658,7 @@ async function adminBorrar(request, env) {
   return json({ ok: true, id });
 }
 
-// Derecho de cancelación en autoservicio: el propio usuario borra su cuenta.
-// Borra primero y cierra la sesión en la misma respuesta (cookie vencida).
-async function cuentaBorrar(request, env) {
-  const u = await usuarioDe(request, env);
-  if (!u) return json({ error: "no autorizado" }, 401);
-  await borrarUsuarioTodo(env.cascarita, u.uid);
-  return json({ ok: true, borrado: true }, 200, { "Set-Cookie": cookieBorrar() });
-}
+// El autoservicio «Borrar mi cuenta» vive en cuentasrutas.js (/api/cuenta/borrar) y usa borrarUsuarioTodo.
 
 // ============================================================
 // Ranking de Toques (idle) con anti-trampas.
@@ -853,7 +733,7 @@ async function toquesEstado(request, env) {
 
 async function toquesRanking(request, env) {
   const { results } = await env.cascarita.prepare(
-    `SELECT u.nombre AS nombre, u.avatar AS avatar, t.mejor AS mejor, t.estrellas AS estrellas
+    `SELECT u.nombre AS nombre, u.avatar AS avatar, u.club AS club, t.mejor AS mejor, t.estrellas AS estrellas
        FROM toques_ranking t JOIN usuarios u ON u.id = t.usuario_id
       WHERE COALESCE(u.oculto, 0) = 0
       ORDER BY t.mejor DESC LIMIT 20`
@@ -1048,7 +928,7 @@ async function managerTabla(request, env, jornadaId) {
 
   const mapa = await statsJornada(jornadaId);
   const rows = (await env.cascarita.prepare(
-    `SELECT e.usuario_id AS id, e.jugadores AS jugadores, e.capitan AS capitan, us.nombre AS nombre, us.avatar AS avatar
+    `SELECT e.usuario_id AS id, e.jugadores AS jugadores, e.capitan AS capitan, us.nombre AS nombre, us.avatar AS avatar, us.club AS club
        FROM manager_equipos e JOIN usuarios us ON us.id = e.usuario_id
       WHERE e.jornada = ? AND COALESCE(us.oculto, 0) = 0`
   ).bind(jornadaId).all()).results || [];
@@ -1056,7 +936,7 @@ async function managerTabla(request, env, jornadaId) {
   const tabla = rows.map(r => {
     const ids = JSON.parse(r.jugadores || "[]");
     const { total } = puntuarEquipo(ids, r.capitan, mapa);
-    return { id: r.id, nombre: r.nombre, avatar: r.avatar, puntos: total };
+    return { id: r.id, nombre: r.nombre, avatar: r.avatar, club: r.club, puntos: total };
   }).sort((x, y) => y.puntos - x.puntos);
 
   let miRank = null, miDetalle = null;
@@ -1066,7 +946,7 @@ async function managerTabla(request, env, jornadaId) {
     const yo = rows.find(r => r.id === u.uid);
     if (yo) miDetalle = puntuarEquipo(JSON.parse(yo.jugadores || "[]"), yo.capitan, mapa).detalle;
   }
-  const top = tabla.slice(0, 20).map((t, i) => ({ pos: i + 1, nombre: t.nombre, avatar: t.avatar, puntos: t.puntos }));
+  const top = tabla.slice(0, 20).map((t, i) => ({ pos: i + 1, nombre: t.nombre, avatar: t.avatar, club: t.club, puntos: t.puntos }));
   return json({ jornada: jornadaId, nombre: ja.id === jornadaId ? ja.nombre : jornadaId, top, miRank, miDetalle, jugadores: tabla.length });
 }
 
@@ -1081,7 +961,7 @@ async function managerGrupo(request, env, codigo, jornadaId) {
   if (!jornadaId) return json({ codigo: g.codigo, nombre: g.nombre, tabla: [] });
 
   const miembros = (await env.cascarita.prepare(
-    `SELECT u.id AS id, u.nombre AS nombre, u.avatar AS avatar
+    `SELECT u.id AS id, u.nombre AS nombre, u.avatar AS avatar, u.club AS club
        FROM grupo_miembros m JOIN usuarios u ON u.id = m.usuario_id WHERE m.codigo = ? AND COALESCE(u.oculto, 0) = 0`
   ).bind(codigo).all()).results || [];
   const ids = miembros.map(m => m.id);
@@ -1095,7 +975,7 @@ async function managerGrupo(request, env, codigo, jornadaId) {
   const mapa = equipos.length ? await statsJornada(jornadaId) : {};
   const puntosDe = {};
   equipos.forEach(e => { puntosDe[e.id] = puntuarEquipo(JSON.parse(e.jugadores || "[]"), e.capitan, mapa).total; });
-  const tabla = miembros.map(m => ({ nombre: m.nombre, avatar: m.avatar, puntos: puntosDe[m.id] != null ? puntosDe[m.id] : null }))
+  const tabla = miembros.map(m => ({ nombre: m.nombre, avatar: m.avatar, club: m.club, puntos: puntosDe[m.id] != null ? puntosDe[m.id] : null }))
     .sort((a, b) => (b.puntos || -1) - (a.puntos || -1));
   return json({ codigo: g.codigo, nombre: g.nombre, jornada: jornadaId, tabla });
 }

@@ -1,0 +1,527 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mi cuenta | Cascarita</title>
+  <meta name="description" content="Entra o crea tu cuenta de Cascarita: elige tu nombre de usuario, tu avatar y tu club para competir en los rankings.">
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/hub.css">
+  <style>
+    .cta-wrap { max-width: 520px; margin: 0 auto; }
+    .tarjeta { background: var(--card); border: 1px solid var(--borde); border-radius: 16px; padding: 20px; margin: 14px 0; }
+    .tarjeta h2 { font-size: 1.15rem; margin: 0 0 12px; }
+    .tarjeta h3 { font-size: .95rem; margin: 18px 0 8px; color: var(--texto-tenue); text-transform: uppercase; letter-spacing: .04em; }
+    .hero { display: flex; align-items: center; gap: 14px; }
+    .hero img.masc { width: 92px; height: 92px; object-fit: contain; flex: none; }
+    .hero h1 { font-size: 1.45rem; margin: 0 0 4px; }
+    .hero p { margin: 0; color: var(--texto-tenue); }
+    label.campo { display: block; margin: 12px 0 4px; font-weight: 700; font-size: .9rem; }
+    .campo-in { width: 100%; box-sizing: border-box; padding: 11px 12px; border-radius: 10px; border: 1px solid var(--borde); background: var(--bg, #0b1310); color: var(--texto); font-size: 1rem; }
+    .campo-in:focus { outline: 2px solid var(--verde); border-color: transparent; }
+    .ayuda { font-size: .8rem; color: var(--texto-tenue); margin-top: 4px; min-height: 1em; }
+    .ayuda.mal { color: #ff6b6b; } .ayuda.bien { color: var(--verde); }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 12px 16px; border-radius: 12px; border: none; font-weight: 800; font-size: 1rem; cursor: pointer; margin-top: 16px; }
+    .btn-verde { background: var(--verde); color: #04150b; } .btn-verde:hover { background: var(--verde-hov); }
+    .btn-gris { background: transparent; color: var(--texto); border: 1px solid var(--borde); } .btn-gris:hover { background: var(--card-hover); }
+    .btn-rojo { background: transparent; color: #ff6b6b; border: 1px solid #5a2a2a; }
+    .btn:disabled { opacity: .6; cursor: default; }
+    .chico { width: auto; padding: 8px 12px; font-size: .85rem; margin-top: 0; }
+    .enlaces { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-top: 14px; font-size: .9rem; }
+    .enlaces a, a.lnk { color: var(--verde); cursor: pointer; }
+    .o { display: flex; align-items: center; gap: 10px; color: var(--texto-tenue); font-size: .85rem; margin: 16px 0; }
+    .o::before, .o::after { content: ""; flex: 1; height: 1px; background: var(--borde); }
+    #gbtn { display: flex; justify-content: center; min-height: 44px; }
+    .msg { margin-top: 12px; padding: 10px 12px; border-radius: 10px; font-size: .92rem; display: none; }
+    .msg.mal { display: block; background: rgba(229,72,77,.12); color: #ff8a8a; border: 1px solid rgba(229,72,77,.35); }
+    .msg.bien { display: block; background: rgba(23,201,100,.1); color: var(--verde); border: 1px solid rgba(23,201,100,.35); }
+    .fuerza { height: 6px; border-radius: 3px; background: var(--borde); margin-top: 6px; overflow: hidden; }
+    .fuerza i { display: block; height: 100%; width: 0; transition: width .2s, background .2s; }
+    .subgrupo { font-size: .78rem; color: var(--texto-tenue); margin: 10px 0 6px; font-weight: 700; }
+    .rejilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(62px, 1fr)); gap: 8px; }
+    .op { background: #1d3a2a; border: 2px solid transparent; border-radius: 50%; aspect-ratio: 1; padding: 0; cursor: pointer; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+    .op img { width: 100%; height: 100%; object-fit: contain; }
+    .op.on { border-color: var(--verde); box-shadow: 0 0 0 3px rgba(23,201,100,.3); }
+    .op:focus-visible { outline: 2px solid var(--amarillo); }
+    .clubes .op { background: var(--bg-elev, #111a14); border-radius: 12px; padding: 6px; }
+    .clubes .op.nada { font-size: .7rem; color: var(--texto-tenue); font-weight: 700; }
+    .check { display: flex; gap: 10px; align-items: flex-start; margin-top: 14px; font-size: .9rem; }
+    .check input { margin-top: 3px; width: 18px; height: 18px; flex: none; }
+    .ficha { display: flex; align-items: center; gap: 14px; }
+    .ficha .av { width: 76px; height: 76px; border-radius: 50%; background: #1d3a2a; object-fit: contain; border: 3px solid var(--verde); flex: none; }
+    .ficha .nombre { font-size: 1.35rem; font-weight: 800; display: flex; align-items: center; gap: 8px; }
+    .ficha .nombre img { width: 26px; height: 26px; object-fit: contain; }
+    .ficha .sub { color: var(--texto-tenue); font-size: .88rem; margin-top: 2px; }
+    .sesion { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--borde); font-size: .92rem; }
+    .sesion:last-child { border-bottom: none; }
+    .sesion .cuando { color: var(--texto-tenue); font-size: .8rem; }
+    .pastilla { display: inline-block; font-size: .72rem; font-weight: 800; padding: 2px 8px; border-radius: 999px; background: rgba(23,201,100,.15); color: var(--verde); }
+    .pastilla.pend { background: rgba(245,197,24,.15); color: var(--amarillo); }
+    .oculto { display: none !important; }
+    .cargando { text-align: center; color: var(--texto-tenue); padding: 40px 0; }
+  </style>
+</head>
+<body>
+  <header class="barra">
+    <a class="logo" href="../"><span class="pelota">⚽</span> Cascarita</a>
+    <span class="creced">Mi cuenta</span>
+  </header>
+
+  <main class="contenedor">
+    <div class="cta-wrap" id="app"><p class="cargando">Cargando…</p></div>
+  </main>
+
+  <footer class="pie">Cascarita · <a href="../">Volver a los juegos</a></footer>
+
+  <script src="../assets/avatares/catalogo.js"></script>
+  <script src="../assets/hub.js"></script>
+  <script>
+  (function () {
+    "use strict";
+    // ══════════════════════════════════════════════════════════════════════════════
+    // Mi cuenta de Cascarita (2026-12-20). Una sola página con varias vistas:
+    //   entrar · registro · completar (Google por 1ª vez) · cuenta · olvide · nueva (?nueva=) · verificar (?verificar=)
+    // Todo lo que pinta datos del usuario usa textContent o escH: nada de HTML del servidor.
+    // ══════════════════════════════════════════════════════════════════════════════
+    const $app = document.getElementById("app");
+    const CAT = window.CASCARITA_AVATARES || { inicial: "cascara-listo", lista: [] };
+    const CLUBES = [["227","América"],["226","Atlante"],["216","Atlas"],["15720","Atlético de San Luis"],["218","Cruz Azul"],["17851","FC Juárez"],["219","Guadalajara"],["228","León"],["220","Monterrey"],["229","Necaxa"],["234","Pachuca"],["231","Puebla"],["233","Pumas UNAM"],["222","Querétaro"],["225","Santos"],["232","Tigres UANL"],["10125","Tijuana"],["223","Toluca"]];
+    const qs = new URLSearchParams(location.search);
+    // Solo rutas internas: un `volver` a otro dominio sería un redirect abierto.
+    const volver = (function (v) { return (typeof v === "string" && /^\/[A-Za-z0-9/_\-?=&.%]*$/.test(v) && !v.startsWith("//") && !v.startsWith("/cuenta")) ? v : ""; })(qs.get("volver") || "");
+    const S = { cfg: null, cuenta: null, sugerido: "" };
+
+    const escH = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    const avatarURL = id => "/assets/avatares/" + (CAT.lista.some(a => a.id === id) ? id : CAT.inicial) + ".webp";
+    const clubNombre = id => { const c = CLUBES.find(x => x[0] === String(id)); return c ? c[1] : ""; };
+    async function pedir(path, body) {
+      const r = await fetch(path, body === undefined ? { credentials: "same-origin" }
+        : { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+      let d = {}; try { d = await r.json(); } catch (e) {}
+      if (!r.ok) { const err = new Error(d.error || "Algo falló. Inténtalo de nuevo."); err.campo = d.campo; throw err; }
+      return d;
+    }
+    function msg(el, texto, bien) { el.className = "msg " + (bien ? "bien" : "mal"); el.textContent = texto; }
+    function ocupado(btn, on, txt) { btn.disabled = on; if (txt) { btn.dataset.t = btn.dataset.t || btn.textContent; btn.textContent = on ? txt : btn.dataset.t; } }
+    function irVolver() { location.href = volver || "/cuenta/"; }
+    function avisarHub(u) { try { window.Cascarita.fijarUsuario(u); } catch (e) {} }
+
+    // ── Piezas reutilizables ──────────────────────────────────────────────────────
+    function selectorAvatares(actual) {
+      const grupos = [["cascara", "El Cáscara"], ["deportes", "Otros deportes"]];
+      const div = document.createElement("div");
+      div.dataset.valor = actual || CAT.inicial;
+      div.innerHTML = grupos.map(([g, t]) => `<div class="subgrupo">${t}</div><div class="rejilla">` + CAT.lista.filter(a => a.grupo === g).map(a =>
+        `<button type="button" class="op${a.id === div.dataset.valor ? " on" : ""}" data-id="${escH(a.id)}" title="${escH(a.nombre)}" aria-label="${escH(a.nombre)}">` +
+        `<img src="/assets/avatares/${escH(a.id)}.webp" alt="" loading="lazy"></button>`).join("") + "</div>").join("");
+      div.addEventListener("click", e => {
+        const b = e.target.closest(".op"); if (!b) return;
+        div.querySelectorAll(".op").forEach(x => x.classList.toggle("on", x === b));
+        div.dataset.valor = b.dataset.id;
+        div.dispatchEvent(new CustomEvent("cambio"));
+      });
+      return div;
+    }
+    function selectorClub(actual) {
+      const div = document.createElement("div");
+      div.className = "rejilla clubes"; div.dataset.valor = actual || "";
+      div.innerHTML = `<button type="button" class="op nada${!actual ? " on" : ""}" data-id="">Ninguno</button>` + CLUBES.map(([id, n]) =>
+        `<button type="button" class="op${String(actual) === id ? " on" : ""}" data-id="${id}" title="${escH(n)}" aria-label="${escH(n)}"><img src="/assets/escudos/${id}.png" alt="" loading="lazy"></button>`).join("");
+      div.addEventListener("click", e => {
+        const b = e.target.closest(".op"); if (!b) return;
+        div.querySelectorAll(".op").forEach(x => x.classList.toggle("on", x === b));
+        div.dataset.valor = b.dataset.id;
+      });
+      return div;
+    }
+    // Usuario con disponibilidad en vivo (espera a que dejes de escribir).
+    function vigilarUsuario(input, ayuda) {
+      let t = null;
+      input.addEventListener("input", () => {
+        clearTimeout(t); ayuda.className = "ayuda"; ayuda.textContent = "";
+        const v = input.value.trim(); if (!v) return;
+        t = setTimeout(async () => {
+          try {
+            const r = await pedir("/api/cuenta/usuario?u=" + encodeURIComponent(v));
+            if (input.value.trim() !== v) return;
+            ayuda.className = "ayuda " + (r.libre ? "bien" : "mal");
+            ayuda.textContent = r.libre ? "✓ Disponible" : (r.error || "No disponible");
+          } catch (e) {}
+        }, 400);
+      });
+    }
+    function barraFuerza(input, barra) {
+      input.addEventListener("input", () => {
+        const s = input.value; let f = 0;
+        if (s.length >= 8) f++; if (s.length >= 12) f++;
+        if (/[a-z]/.test(s) && /[A-Z]/.test(s)) f++;
+        if (/[0-9]/.test(s) && /[^A-Za-z0-9]/.test(s)) f++;
+        const col = ["#e5484d", "#e5484d", "#f5c518", "#17c964", "#17c964"][f];
+        barra.style.width = (s ? Math.max(12, f * 25) : 0) + "%"; barra.style.background = col;
+      });
+    }
+    // Botón de Google (Google Identity Services): se carga SOLO en esta página.
+    function botonGoogle(cont) {
+      if (!S.cfg || !S.cfg.googleClientId) { cont.closest(".con-google") && cont.closest(".con-google").classList.add("oculto"); return; }
+      const pintar = () => {
+        try {
+          window.google.accounts.id.initialize({ client_id: S.cfg.googleClientId, callback: alEntrarGoogle });
+          window.google.accounts.id.renderButton(cont, { theme: "filled_black", size: "large", text: "continue_with", shape: "pill", width: 280 });
+        } catch (e) {}
+      };
+      if (window.google && window.google.accounts && window.google.accounts.id) return pintar();
+      let s = document.getElementById("gis-sdk");
+      if (!s) { s = document.createElement("script"); s.id = "gis-sdk"; s.src = "https://accounts.google.com/gsi/client"; s.async = true; document.head.appendChild(s); }
+      s.addEventListener("load", pintar);
+    }
+    async function alEntrarGoogle(resp) {
+      try {
+        const r = await pedir("/api/auth/google", { credential: resp.credential });
+        avisarHub(r.usuario);
+        if (r.usuario && !r.usuario.perfilCompleto) { S.sugerido = r.sugerido || ""; return iniciar(); }
+        irVolver();
+      } catch (e) { const m = document.querySelector(".msg"); if (m) msg(m, e.message); }
+    }
+    // Turnstile (anti-bot) solo en el registro, igual que en los comentarios.
+    let tsWidget = null;
+    function montarTurnstile(cont) {
+      const key = S.cfg && S.cfg.turnstileSiteKey; if (!key) return;
+      const pintar = () => { try { tsWidget = window.turnstile.render(cont, { sitekey: key, theme: "dark" }); } catch (e) {} };
+      if (window.turnstile) return pintar();
+      let s = document.getElementById("ts-api");
+      if (!s) { s = document.createElement("script"); s.id = "ts-api"; s.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"; s.async = true; document.head.appendChild(s); }
+      s.addEventListener("load", pintar);
+    }
+
+    // ── Vistas ────────────────────────────────────────────────────────────────────
+    function vistaEntrar() {
+      $app.innerHTML = `
+        <div class="tarjeta">
+          <div class="hero"><img class="masc" src="/assets/avatares/cascara-senalar.webp" alt="">
+            <div><h1>Entra a Cascarita</h1><p>Tu usuario, tu avatar y tu club en todos los rankings.</p></div></div>
+          <div class="con-google"><div class="o" style="margin-top:20px">rápido</div><div id="gbtn"></div><div class="o">o con tu correo</div></div>
+          <form id="f" novalidate>
+            <label class="campo" for="ident">Correo o nombre de usuario</label>
+            <input class="campo-in" id="ident" autocomplete="username" required>
+            <label class="campo" for="pw">Contraseña</label>
+            <input class="campo-in" id="pw" type="password" autocomplete="current-password" required>
+            <button class="btn btn-verde" type="submit">Entrar</button>
+            <div class="msg"></div>
+          </form>
+          <div class="enlaces"><a data-ir="olvide">¿Olvidaste tu contraseña?</a><a data-ir="registro"><b>Crear cuenta</b></a></div>
+        </div>`;
+      botonGoogle(document.getElementById("gbtn"));
+      const f = document.getElementById("f"), m = f.querySelector(".msg"), btn = f.querySelector("button");
+      f.addEventListener("submit", async e => {
+        e.preventDefault(); ocupado(btn, true, "Entrando…");
+        try {
+          const r = await pedir("/api/cuenta/entrar", { id: f.ident.value, contrasena: f.pw.value });
+          avisarHub(r.usuario); irVolver();
+        } catch (err) { msg(m, err.message); ocupado(btn, false); }
+      });
+    }
+
+    function vistaRegistro() {
+      $app.innerHTML = `
+        <div class="tarjeta">
+          <div class="hero"><img class="masc" src="/assets/avatares/cascara-celebrar.webp" alt="">
+            <div><h1>Crea tu cuenta</h1><p>Gratis. Los juegos se juegan igual sin cuenta; con ella entras a los rankings.</p></div></div>
+          <div class="con-google"><div class="o" style="margin-top:20px">rápido</div><div id="gbtn"></div><div class="o">o con tu correo</div></div>
+          <form id="f" novalidate>
+            <label class="campo" for="usuario">Nombre de usuario</label>
+            <input class="campo-in" id="usuario" maxlength="20" autocomplete="username" placeholder="ej. Roge_10" required>
+            <div class="ayuda" id="ayU">Así te verán en los rankings. 3 a 20 letras, números o _.</div>
+            <label class="campo" for="correo">Correo</label>
+            <input class="campo-in" id="correo" type="email" autocomplete="email" required>
+            <div class="ayuda">Solo para recuperar tu cuenta. Nunca se muestra.</div>
+            <label class="campo" for="pw">Contraseña</label>
+            <input class="campo-in" id="pw" type="password" autocomplete="new-password" required>
+            <div class="fuerza"><i id="fz"></i></div>
+            <div class="ayuda">8 o más, con al menos una letra y un número.</div>
+            <h3>Tu avatar</h3><div id="avs"></div>
+            <h3>Tu club (opcional)</h3><div id="clb"></div>
+            <label class="check"><input type="checkbox" id="edad"> <span>Tengo 13 años o más y acepto los <a class="lnk" href="/terminos/" target="_blank">términos</a> y el <a class="lnk" href="/privacidad/" target="_blank">aviso de privacidad</a>.</span></label>
+            <div id="ts" style="margin-top:12px"></div>
+            <button class="btn btn-verde" type="submit">Crear mi cuenta</button>
+            <div class="msg"></div>
+          </form>
+          <div class="enlaces"><span></span><a data-ir="entrar">Ya tengo cuenta</a></div>
+        </div>`;
+      botonGoogle(document.getElementById("gbtn"));
+      const f = document.getElementById("f"), m = f.querySelector(".msg"), btn = f.querySelector("button[type=submit]");
+      const avs = selectorAvatares(CAT.inicial), clb = selectorClub("");
+      document.getElementById("avs").appendChild(avs); document.getElementById("clb").appendChild(clb);
+      vigilarUsuario(f.usuario, document.getElementById("ayU"));
+      barraFuerza(f.pw, document.getElementById("fz"));
+      montarTurnstile(document.getElementById("ts"));
+      f.addEventListener("submit", async e => {
+        e.preventDefault(); ocupado(btn, true, "Creando…");
+        try {
+          const tok = (window.turnstile && tsWidget != null) ? window.turnstile.getResponse(tsWidget) : "";
+          const r = await pedir("/api/cuenta/registro", { usuario: f.usuario.value.trim(), correo: f.correo.value.trim(), contrasena: f.pw.value,
+            avatar: avs.dataset.valor, club: clb.dataset.valor, edad: f.edad.checked, turnstileToken: tok });
+          avisarHub(r.usuario); irVolver();
+        } catch (err) {
+          msg(m, err.message); ocupado(btn, false);
+          if (err.campo && f[err.campo === "contrasena" ? "pw" : err.campo]) f[err.campo === "contrasena" ? "pw" : err.campo].focus();
+          if (window.turnstile && tsWidget != null) try { window.turnstile.reset(tsWidget); } catch (x) {}
+        }
+      });
+    }
+
+    // Entró con Google por primera vez (o es una cuenta de antes): elige usuario, avatar y club.
+    function vistaCompletar() {
+      const u = S.cuenta.usuario;
+      $app.innerHTML = `
+        <div class="tarjeta">
+          <div class="hero"><img class="masc" src="/assets/avatares/cascara-numero-uno.webp" alt="">
+            <div><h1>¡Ya casi!</h1><p>Elige cómo te verán en los rankings. Tu nombre real no se muestra.</p></div></div>
+          <form id="f" novalidate>
+            <label class="campo" for="usuario">Nombre de usuario</label>
+            <input class="campo-in" id="usuario" maxlength="20" autocomplete="username" required>
+            <div class="ayuda" id="ayU">3 a 20 letras, números o _.</div>
+            <h3>Tu avatar</h3><div id="avs"></div>
+            <h3>Tu club (opcional)</h3><div id="clb"></div>
+            <button class="btn btn-verde" type="submit">Listo</button>
+            <div class="msg"></div>
+          </form>
+        </div>`;
+      const f = document.getElementById("f"), m = f.querySelector(".msg"), btn = f.querySelector("button");
+      f.usuario.value = S.sugerido || (u.nombre && u.nombre !== "Jugador" ? u.nombre.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^A-Za-z0-9_]+/g, "_").replace(/^_+|_+$/g, "").slice(0, 16) : "");
+      const avs = selectorAvatares(u.avatarId || CAT.inicial), clb = selectorClub(u.club || "");
+      document.getElementById("avs").appendChild(avs); document.getElementById("clb").appendChild(clb);
+      vigilarUsuario(f.usuario, document.getElementById("ayU"));
+      if (f.usuario.value) f.usuario.dispatchEvent(new Event("input"));
+      f.addEventListener("submit", async e => {
+        e.preventDefault(); ocupado(btn, true, "Guardando…");
+        try {
+          const r = await pedir("/api/cuenta/perfil", { usuario: f.usuario.value.trim(), avatar: avs.dataset.valor, club: clb.dataset.valor });
+          avisarHub(r.usuario); irVolver();
+        } catch (err) { msg(m, err.message); ocupado(btn, false); }
+      });
+    }
+
+    function fechaCorta(ms) {
+      try { return new Date(ms).toLocaleDateString("es-MX", { day: "numeric", month: "short", timeZone: "America/Mexico_City" }); } catch (e) { return ""; }
+    }
+    function vistaCuenta() {
+      const c = S.cuenta, u = c.usuario;
+      $app.innerHTML = `
+        <div class="tarjeta">
+          <div class="ficha"><img class="av" id="miAv" alt="">
+            <div><div class="nombre"><span id="miNom"></span><img id="miClub" alt="" class="oculto"></div>
+              <div class="sub" id="miSub"></div></div></div>
+        </div>
+
+        <div class="tarjeta">
+          <h2>Tu perfil</h2>
+          <form id="fp" novalidate>
+            <label class="campo" for="usuario">Nombre de usuario</label>
+            <input class="campo-in" id="usuario" maxlength="20" autocomplete="username">
+            <div class="ayuda" id="ayU">Puedes cambiarlo una vez cada 30 días.</div>
+            <h3>Tu avatar</h3><div id="avs"></div>
+            <h3>Tu club</h3><div id="clb"></div>
+            <button class="btn btn-verde" type="submit">Guardar cambios</button>
+            <div class="msg"></div>
+          </form>
+        </div>
+
+        <div class="tarjeta">
+          <h2>Correo y contraseña</h2>
+          <p style="margin:0">Correo: <b id="miCorreo"></b> <span id="miVerif"></span></p>
+          <p class="ayuda" id="miAcceso"></p>
+          <div id="reenv"></div>
+          <form id="fc" novalidate>
+            <div id="actualW"><label class="campo" for="actual">Contraseña actual</label>
+            <input class="campo-in" id="actual" type="password" autocomplete="current-password"></div>
+            <label class="campo" for="pw" id="pwLbl">Contraseña nueva</label>
+            <input class="campo-in" id="pw" type="password" autocomplete="new-password">
+            <div class="fuerza"><i id="fz"></i></div>
+            <button class="btn btn-gris" type="submit" id="pwBtn">Cambiar contraseña</button>
+            <div class="msg"></div>
+          </form>
+        </div>
+
+        <div class="tarjeta">
+          <h2>Dónde tienes la sesión abierta</h2>
+          <div id="ses"></div>
+          <button class="btn btn-gris" id="otras" type="button">Cerrar sesión en los demás dispositivos</button>
+          <button class="btn btn-gris" id="salir" type="button">Salir de esta cuenta</button>
+        </div>
+
+        <div class="tarjeta" id="borrar">
+          <h2>Borrar mi cuenta</h2>
+          <p style="margin:0 0 8px">Se borra <b>para siempre</b> todo lo tuyo: perfil, resultados y rankings, quinielas y grupos, equipos del manager, tu partida de Toques, tus comentarios y tus avisos. No se puede deshacer.</p>
+          <form id="fb" novalidate>
+            <div id="bPwW"><label class="campo" for="bpw">Tu contraseña, para confirmar</label>
+            <input class="campo-in" id="bpw" type="password" autocomplete="current-password"></div>
+            <label class="check"><input type="checkbox" id="bok"> <span>Entiendo que no se puede deshacer.</span></label>
+            <button class="btn btn-rojo" type="submit">Borrar mi cuenta y mis datos</button>
+            <div class="msg"></div>
+          </form>
+        </div>`;
+      // Ficha
+      document.getElementById("miAv").src = avatarURL(u.avatarId);
+      document.getElementById("miNom").textContent = u.usuario || u.nombre;
+      if (u.club) { const ic = document.getElementById("miClub"); ic.src = "/assets/escudos/" + encodeURIComponent(u.club) + ".png"; ic.title = clubNombre(u.club); ic.classList.remove("oculto"); }
+      document.getElementById("miSub").textContent = u.club ? "Le va al " + clubNombre(u.club) : "Sin club elegido";
+      // Perfil
+      const fp = document.getElementById("fp"), mp = fp.querySelector(".msg"), bp = fp.querySelector("button");
+      fp.usuario.value = u.usuario || "";
+      const avs = selectorAvatares(u.avatarId || CAT.inicial), clb = selectorClub(u.club || "");
+      document.getElementById("avs").appendChild(avs); document.getElementById("clb").appendChild(clb);
+      avs.addEventListener("cambio", () => { document.getElementById("miAv").src = avatarURL(avs.dataset.valor); });
+      vigilarUsuario(fp.usuario, document.getElementById("ayU"));
+      fp.addEventListener("submit", async e => {
+        e.preventDefault(); ocupado(bp, true, "Guardando…");
+        try {
+          const r = await pedir("/api/cuenta/perfil", { usuario: fp.usuario.value.trim(), avatar: avs.dataset.valor, club: clb.dataset.valor });
+          S.cuenta.usuario = r.usuario; avisarHub(r.usuario);
+          msg(mp, r.mensaje || "✓ Guardado. Así te verán en los rankings.", true); ocupado(bp, false);
+          document.getElementById("miNom").textContent = r.usuario.usuario || r.usuario.nombre;
+          const ic = document.getElementById("miClub");
+          if (r.usuario.club) { ic.src = "/assets/escudos/" + encodeURIComponent(r.usuario.club) + ".png"; ic.classList.remove("oculto"); } else ic.classList.add("oculto");
+          document.getElementById("miSub").textContent = r.usuario.club ? "Le va al " + clubNombre(r.usuario.club) : "Sin club elegido";
+        } catch (err) { msg(mp, err.message); ocupado(bp, false); }
+      });
+      // Correo y contraseña
+      document.getElementById("miCorreo").textContent = c.correo || "(sin correo)";
+      document.getElementById("miVerif").innerHTML = c.verificado ? '<span class="pastilla">confirmado</span>' : '<span class="pastilla pend">sin confirmar</span>';
+      document.getElementById("miAcceso").textContent = c.google && c.tienePass ? "Entras con Google o con tu correo y contraseña."
+        : c.google ? "Entras con Google. Si quieres, crea también una contraseña." : "Entras con tu correo o usuario y tu contraseña.";
+      if (!c.verificado && c.correoActivo && c.correo) {
+        const b = document.createElement("button"); b.className = "btn btn-gris chico"; b.type = "button"; b.textContent = "Reenviar correo de confirmación";
+        b.addEventListener("click", async () => { ocupado(b, true); try { const r = await pedir("/api/cuenta/reenviar", {}); b.textContent = r.mensaje || "Enviado"; } catch (err) { b.textContent = err.message; } });
+        document.getElementById("reenv").appendChild(b);
+      }
+      const fc = document.getElementById("fc"), mc = fc.querySelector(".msg"), bc = document.getElementById("pwBtn");
+      if (!c.tienePass) { document.getElementById("actualW").classList.add("oculto"); document.getElementById("pwLbl").textContent = "Crea una contraseña"; bc.textContent = "Crear contraseña"; }
+      barraFuerza(fc.pw, document.getElementById("fz"));
+      fc.addEventListener("submit", async e => {
+        e.preventDefault(); ocupado(bc, true);
+        try {
+          const r = await pedir("/api/cuenta/contrasena", { actual: fc.actual.value, contrasena: fc.pw.value });
+          msg(mc, r.mensaje || "Listo.", true); fc.reset(); setTimeout(iniciar, 1500);
+        } catch (err) { msg(mc, err.message); ocupado(bc, false); }
+      });
+      // Sesiones
+      const ses = document.getElementById("ses");
+      ses.innerHTML = "";
+      (c.sesiones || []).forEach(s => {
+        const fila = document.createElement("div"); fila.className = "sesion";
+        const izq = document.createElement("div");
+        const t = document.createElement("div"); t.textContent = (s.dispositivo || "Dispositivo") + (s.lugar ? " · " + s.lugar : "");
+        const q = document.createElement("div"); q.className = "cuando"; q.textContent = (s.actual ? "Este dispositivo · " : "") + "desde el " + fechaCorta(s.creado);
+        izq.appendChild(t); izq.appendChild(q); fila.appendChild(izq);
+        if (!s.actual) {
+          const b = document.createElement("button"); b.className = "btn btn-gris chico"; b.type = "button"; b.textContent = "Cerrar";
+          b.addEventListener("click", async () => { ocupado(b, true); try { await pedir("/api/cuenta/sesiones/cerrar", { sid: s.id }); fila.remove(); } catch (err) { b.textContent = "Error"; } });
+          fila.appendChild(b);
+        } else { const p = document.createElement("span"); p.className = "pastilla"; p.textContent = "aquí"; fila.appendChild(p); }
+        ses.appendChild(fila);
+      });
+      if (!ses.children.length) ses.innerHTML = '<p class="ayuda">Solo esta sesión.</p>';
+      document.getElementById("otras").addEventListener("click", async e => {
+        ocupado(e.target, true); try { await pedir("/api/cuenta/sesiones/otras", {}); iniciar(); } catch (err) { e.target.textContent = err.message; }
+      });
+      document.getElementById("salir").addEventListener("click", async () => {
+        try { await pedir("/api/cuenta/salir", {}); } catch (e) {}
+        avisarHub(null); location.href = "/";
+      });
+      // Borrar
+      const fb = document.getElementById("fb"), mb = fb.querySelector(".msg"), bb = fb.querySelector("button");
+      if (!c.tienePass) document.getElementById("bPwW").classList.add("oculto");
+      fb.addEventListener("submit", async e => {
+        e.preventDefault();
+        if (!fb.bok.checked) return msg(mb, "Marca la casilla para confirmar.");
+        ocupado(bb, true, "Borrando…");
+        try {
+          await pedir("/api/cuenta/borrar", { contrasena: fb.bpw.value });
+          avisarHub(null); msg(mb, "✅ Listo, tu cuenta y tus datos fueron borrados.", true);
+          setTimeout(() => { location.href = "/"; }, 1800);
+        } catch (err) { msg(mb, err.message); ocupado(bb, false); }
+      });
+      if (location.hash === "#borrar") document.getElementById("borrar").scrollIntoView();
+    }
+
+    function vistaOlvide() {
+      $app.innerHTML = `
+        <div class="tarjeta">
+          <div class="hero"><img class="masc" src="/assets/avatares/cascara-pensar.webp" alt="">
+            <div><h1>¿Olvidaste tu contraseña?</h1><p>Te mandamos un enlace para crear una nueva.</p></div></div>
+          <form id="f" novalidate>
+            <label class="campo" for="correo">Tu correo</label>
+            <input class="campo-in" id="correo" type="email" autocomplete="email" required>
+            <button class="btn btn-verde" type="submit">Mandar enlace</button>
+            <div class="msg"></div>
+          </form>
+          <div class="enlaces"><a data-ir="entrar">← Volver a entrar</a></div>
+        </div>`;
+      const f = document.getElementById("f"), m = f.querySelector(".msg"), btn = f.querySelector("button");
+      f.addEventListener("submit", async e => {
+        e.preventDefault(); ocupado(btn, true, "Enviando…");
+        try { const r = await pedir("/api/cuenta/olvide", { correo: f.correo.value.trim() }); msg(m, r.mensaje, true); }
+        catch (err) { msg(m, err.message); ocupado(btn, false); }
+      });
+    }
+
+    function vistaNueva(t) {
+      $app.innerHTML = `
+        <div class="tarjeta">
+          <h2>Crea tu contraseña nueva</h2>
+          <form id="f" novalidate>
+            <label class="campo" for="pw">Contraseña nueva</label>
+            <input class="campo-in" id="pw" type="password" autocomplete="new-password" required>
+            <div class="fuerza"><i id="fz"></i></div>
+            <div class="ayuda">8 o más, con al menos una letra y un número.</div>
+            <button class="btn btn-verde" type="submit">Guardar y entrar</button>
+            <div class="msg"></div>
+          </form>
+        </div>`;
+      const f = document.getElementById("f"), m = f.querySelector(".msg"), btn = f.querySelector("button");
+      barraFuerza(f.pw, document.getElementById("fz"));
+      f.addEventListener("submit", async e => {
+        e.preventDefault(); ocupado(btn, true, "Guardando…");
+        try { await pedir("/api/cuenta/reset", { t, contrasena: f.pw.value }); history.replaceState(null, "", "/cuenta/"); iniciar(); }
+        catch (err) { msg(m, err.message); ocupado(btn, false); }
+      });
+    }
+
+    async function vistaVerificar(t) {
+      $app.innerHTML = `<div class="tarjeta"><h2>Confirmando tu correo…</h2><div class="msg"></div></div>`;
+      const m = $app.querySelector(".msg");
+      try { await pedir("/api/cuenta/verificar", { t }); msg(m, "✓ Listo: tu correo quedó confirmado. Si olvidas tu contraseña, podrás recuperarla con él.", true); }
+      catch (err) { msg(m, err.message); }
+      history.replaceState(null, "", "/cuenta/");
+      const b = document.createElement("button"); b.className = "btn btn-verde"; b.textContent = "Ir a mi cuenta"; b.addEventListener("click", iniciar);
+      $app.querySelector(".tarjeta").appendChild(b);
+    }
+
+    // Navegación interna por los enlaces «data-ir».
+    $app.addEventListener("click", e => {
+      const a = e.target.closest("[data-ir]"); if (!a) return;
+      e.preventDefault();
+      ({ entrar: vistaEntrar, registro: vistaRegistro, olvide: vistaOlvide })[a.dataset.ir]();
+      window.scrollTo(0, 0);
+    });
+
+    async function iniciar() {
+      try {
+        S.cfg = S.cfg || await pedir("/api/config");
+        if (!S.cfg.cuentas) { $app.innerHTML = '<div class="tarjeta"><h2>Las cuentas no están disponibles</h2><p>Los juegos funcionan igual sin cuenta.</p></div>'; return; }
+        if (qs.get("verificar")) return vistaVerificar(qs.get("verificar"));
+        if (qs.get("nueva")) return vistaNueva(qs.get("nueva"));
+        S.cuenta = await pedir("/api/cuenta");
+      } catch (e) {
+        $app.innerHTML = '<div class="tarjeta"><h2>No se pudo cargar</h2><p>Revisa tu conexión y recarga la página.</p></div>'; return;
+      }
+      if (!S.cuenta.usuario) return (qs.get("crear") !== null || location.hash === "#registro") ? vistaRegistro() : vistaEntrar();
+      if (!S.cuenta.usuario.perfilCompleto) return vistaCompletar();
+      vistaCuenta();
+    }
+    iniciar();
+  })();
+  </script>
+</body>
+</html>

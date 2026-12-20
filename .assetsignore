@@ -13,3 +13,7 @@ package-lock.json
 .gitignore
 *.md
 data/*.json
+
+# Biblioteca de arte de Cascarita 2.0 (zips): nunca se sirve
+Cascarita 2.0/
+wrangler.dev.jsonc

@@ -41,7 +41,7 @@
   <main class="contenedor">
     <div class="doc">
       <h1>Aviso de Privacidad</h1>
-      <p class="fecha">Aviso de privacidad integral · Última actualización: 14 de agosto de 2026</p>
+      <p class="fecha">Aviso de privacidad integral · Última actualización: 20 de diciembre de 2026</p>
 
       <div class="resumen">
         <strong>En corto:</strong>
@@ -82,16 +82,23 @@
       <p>Cascarita funciona con el mínimo de datos posible. <strong>Todos los juegos son jugables sin
       registrarte</strong>; si juegas sin cuenta, no sabemos quién eres.</p>
 
-      <h3>a) Si inicias sesión (opcional)</h3>
-      <p>Cuando usas <strong>Iniciar sesión con Google</strong> o <strong>con Facebook</strong>, recibimos de
-      ese proveedor:</p>
+      <h3>a) Si creas una cuenta (opcional)</h3>
+      <p>Puedes crear tu cuenta con <strong>correo y contraseña</strong> o entrar con <strong>Google</strong>.
+      En los dos casos guardamos:</p>
       <ul>
-        <li>Tu <strong>nombre</strong> tal como aparece en esa cuenta.</li>
-        <li>La <strong>URL de tu foto de perfil</strong>.</li>
-        <li>Tu <strong>correo electrónico</strong> (solo en el caso de Google; con Facebook no lo solicitamos).</li>
-        <li>El <strong>identificador de tu cuenta</strong> en ese proveedor, que usamos como tu identificador interno.</li>
+        <li>Tu <strong>nombre de usuario</strong>, el <strong>avatar</strong> que eliges de nuestro catálogo y, si
+          quieres, tu <strong>club favorito</strong>. Esto es lo único que se muestra públicamente.</li>
+        <li>Tu <strong>correo electrónico</strong>, para recuperar tu cuenta y confirmar que es tuyo. Nunca se
+          muestra a otras personas.</li>
+        <li>Si usas contraseña: <strong>no guardamos tu contraseña</strong>, sino una huella cifrada de ella
+          (PBKDF2 con sal propia), de la que no se puede recuperar la contraseña.</li>
+        <li>Si entras con Google: el <strong>identificador de tu cuenta de Google</strong>, para reconocerte al
+          volver. Ya no usamos tu nombre ni tu foto de Google.</li>
+        <li>Tus <strong>sesiones abiertas</strong>: el tipo de dispositivo (por ejemplo «Chrome en Windows»), la
+          ciudad aproximada que detecta nuestro proveedor y las fechas. Las ves y las cierras en «Mi cuenta».</li>
+        <li>Los <strong>intentos de entrar o registrarte</strong> (asociados a tu IP o a tu cuenta), por un día,
+          para frenar a quien intente adivinar contraseñas.</li>
       </ul>
-      <p><strong>Nunca recibimos ni conocemos tu contraseña.</strong></p>
 
       <h3>b) Tu actividad dentro del sitio (si tienes sesión)</h3>
       <ul>
@@ -131,7 +138,8 @@
       <h3>Finalidades primarias (necesarias para el servicio)</h3>
       <ul>
         <li>Crear y mantener tu cuenta, e identificarte al volver.</li>
-        <li>Mostrar tu <strong>nombre y foto</strong> en los rankings públicos, en las tablas de tus grupos y junto a tus comentarios.</li>
+        <li>Mostrar tu <strong>nombre de usuario, avatar y club</strong> en los rankings públicos, en las tablas de tus grupos y junto a tus comentarios.</li>
+        <li>Mandarte los correos de tu cuenta: confirmar tu correo y recuperar tu contraseña. No mandamos publicidad por correo.</li>
         <li>Guardar y calificar tus resultados, predicciones y equipos.</li>
         <li>Operar el sitio, prevenir trampas y abusos, y moderar contenido.</li>
         <li>Enviarte los avisos push que hayas activado.</li>
@@ -165,8 +173,7 @@
         <thead><tr><th>Proveedor</th><th>Para qué</th><th>Qué recibe</th></tr></thead>
         <tbody>
           <tr><td><strong>Cloudflare</strong></td><td>Alojamiento del sitio, base de datos, seguridad y anti-bots (Turnstile), correo de contacto</td><td>Todo lo que guardas en el sitio y datos técnicos de conexión (incluida tu IP)</td></tr>
-          <tr><td><strong>Google</strong></td><td>Inicio de sesión con Google. En el futuro, publicidad (AdSense), hoy desactivada</td><td>Los datos del inicio de sesión que tú autorizas. Si se activara la publicidad y tú la aceptaras: datos de navegación e identificadores por cookies</td></tr>
-          <tr><td><strong>Meta (Facebook)</strong></td><td>Inicio de sesión con Facebook</td><td>Los datos de tu perfil público que autorizas al conectar</td></tr>
+          <tr><td><strong>Google</strong></td><td>Inicio de sesión con Google (solo si lo usas). En el futuro, publicidad (AdSense), hoy desactivada</td><td>Los datos del inicio de sesión que tú autorizas. Si se activara la publicidad y tú la aceptaras: datos de navegación e identificadores por cookies</td></tr>
           <tr><td><strong>ESPN</strong></td><td>Datos deportivos en vivo (marcadores, alineaciones, plantillas)</td><td>Tu navegador consulta directamente su API pública, por lo que ESPN puede ver tu IP. No les enviamos datos tuyos</td></tr>
           <tr><td><strong>radio-browser.info</strong> y las estaciones de radio</td><td>Solo en «Maneja y escucha»: directorio y transmisión de radio</td><td>Tu navegador se conecta directo a la estación, que puede ver tu IP. No les enviamos datos tuyos</td></tr>
         </tbody>
@@ -175,7 +182,7 @@
       propias políticas de privacidad. Algunos operan servidores <strong>fuera de México</strong>, por lo que tus
       datos pueden tratarse en otros países. No realizamos transferencias que requieran tu consentimiento
       expreso adicional; si eso cambiara, actualizaríamos este aviso y te lo informaríamos.</p>
-      <p><strong>Ojo con lo público:</strong> tu nombre, tu foto, tus puntajes y tus comentarios son visibles
+      <p><strong>Ojo con lo público:</strong> tu nombre de usuario, tu avatar, tu club, tus puntajes y tus comentarios son visibles
       para cualquier persona que entre a los rankings, a tus grupos o a la sección de comentarios. No publiques
       ahí información que no quieras que se vea.</p>
       <p>También podemos divulgar información cuando lo exija una autoridad competente o la ley.</p>
@@ -185,9 +192,8 @@
       <strong>Cancelarlos</strong> (borrarlos) y <strong>Oponerte</strong> a su tratamiento. También puedes
       <strong>revocar tu consentimiento</strong> y <strong>limitar el uso o divulgación</strong> de tus datos.</p>
       <ul>
-        <li><strong>Acceso y rectificación:</strong> tu nombre y foto vienen de Google o Facebook; si los cambias
-          ahí, se actualizan aquí al volver a iniciar sesión. También puedes pedirnos copia de todo lo que
-          tenemos de ti por correo.</li>
+        <li><strong>Acceso y rectificación:</strong> cambia tu usuario, avatar, club y contraseña en
+          <a href="/cuenta/">Mi cuenta</a>. También puedes pedirnos copia de todo lo que tenemos de ti por correo.</li>
         <li><strong>Cancelación:</strong> con el botón <strong>«Borrar mi cuenta»</strong> de tu perfil (ver el
           punto 7) o por correo.</li>
         <li><strong>Oposición y revocación:</strong> cierra sesión, rechaza las cookies no esenciales, desactiva
@@ -202,10 +208,10 @@
 
       <h2 id="eliminar-datos">7. Cómo eliminar tu cuenta y tus datos</h2>
       <div class="destaca">
-        <p><strong>Tú mismo, en cualquier momento:</strong> inicia sesión, abre tu perfil (tu foto arriba a la
-        derecha) y usa <strong>«Borrar mi cuenta»</strong>. Se elimina de inmediato y sin vuelta atrás tu
+        <p><strong>Tú mismo, en cualquier momento:</strong> entra a <a href="/cuenta/#borrar">Mi cuenta</a> (tu
+        avatar arriba a la derecha) y usa <strong>«Borrar mi cuenta»</strong>. Se elimina de inmediato y sin vuelta atrás tu
         perfil, tus resultados y rankings, tus predicciones y grupos, tus equipos del manager, tu partida de
-        Toques guardada en la cuenta, tus comentarios y tus suscripciones a avisos.</p>
+        Toques guardada en la cuenta, tus comentarios, tus suscripciones a avisos y tus sesiones abiertas.</p>
         <p>¿Prefieres que lo hagamos nosotros? Escribe a
         <a href="mailto:help@cascaritas.com.mx?subject=Eliminar%20mis%20datos">help@cascaritas.com.mx</a> con el
         asunto <strong>«Eliminar mis datos»</strong>.</p>
