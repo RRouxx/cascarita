@@ -18,6 +18,22 @@ const te = new TextEncoder();
 export const avatarValido = (id) => AVATARES.some(a => a.id === id);
 export const urlAvatar = (id) => "/assets/avatares/" + (avatarValido(id) ? id : AVATAR_INICIAL) + ".webp";
 
+// Cuentas de Google de antes de las cuentas propias (sin usuario elegido): en lo público NO sale su
+// nombre real ni su foto de Google, sino «Daniel T.» + el avatar inicial, hasta que completen su perfil.
+export function nombreCorto(nombre) {
+  const p = String(nombre || "").trim().split(/\s+/).filter(Boolean);
+  if (!p.length) return "Jugador";
+  const n = p[0].slice(0, 20);
+  return p[1] ? n + " " + p[1].charAt(0).toLocaleUpperCase("es-MX") + "." : n;
+}
+// Fila de ranking/comentario/grupo → versión pública. Espera la columna `_usr` (u.usuario) y la quita.
+export function filaPublica(r) {
+  if (!r) return r;
+  const { _usr, ...f } = r;
+  if (_usr == null || _usr === "") { f.nombre = nombreCorto(f.nombre); f.avatar = urlAvatar(AVATAR_INICIAL); }
+  return f;
+}
+
 // ── Club favorito: los 18 de Liga MX (id de ESPN = nombre del escudo en assets/escudos) ───────
 export const CLUBES = [
   ["227", "América"], ["226", "Atlante"], ["216", "Atlas"], ["15720", "Atlético de San Luis"],

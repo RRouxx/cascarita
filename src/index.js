@@ -8,6 +8,7 @@ import { POOL, PRESUPUESTO, TAM_EQUIPO, MAX_POR_EQUIPO } from "./manager-pool.js
 import { enviarPush, mensajeDelDia } from "./push.js";
 import { usuarioDe, cookieBorrar } from "./sesion.js";
 import { rutasCuenta, authGoogle, perfilPublico } from "./cuentasrutas.js";
+import { filaPublica } from "./cuentas.js";
 
 // Juegos con ranking (suman puntaje por día; el puntaje se topa a 0-1000 como anti-trampa).
 // Toques va aparte (/api/toques) por ser idle con número enorme y validación propia.
@@ -185,7 +186,7 @@ async function guardarResultado(request, env) {
 async function ranking(request, env, juego) {
   if (!JUEGOS.includes(juego)) return json({ error: "juego inválido" }, 400);
   const { results } = await env.cascarita.prepare(
-    `SELECT u.nombre AS nombre, u.avatar AS avatar, u.club AS club,
+    `SELECT u.nombre AS nombre, u.avatar AS avatar, u.club AS club, u.usuario AS _usr,
             SUM(r.puntaje) AS puntos, COUNT(*) AS jugados
        FROM resultados r JOIN usuarios u ON u.id = r.usuario_id
       WHERE r.juego = ? AND COALESCE(u.oculto, 0) = 0
@@ -213,7 +214,7 @@ async function ranking(request, env, juego) {
       miRank = { pos: (adelante ? adelante.n : 0) + 1, puntos: mio.puntos, nombre: u.nombre, avatar: u.avatar };
     }
   }
-  return json({ juego, tabla: results || [], miRank });
+  return json({ juego, tabla: (results || []).map(filaPublica), miRank });
 }
 
 // ---------------- Quiniela de grupos ----------------
@@ -376,10 +377,10 @@ async function grupoTabla(request, env, codigo) {
   const g = await env.cascarita.prepare("SELECT codigo, nombre, creador_id FROM grupos WHERE codigo = ?").bind(codigo).first();
   if (!g) return json({ error: "grupo no encontrado" }, 404);
 
-  const miembros = (await env.cascarita.prepare(
-    `SELECT u.id AS id, u.nombre AS nombre, u.avatar AS avatar, u.club AS club
+  const miembros = ((await env.cascarita.prepare(
+    `SELECT u.id AS id, u.nombre AS nombre, u.avatar AS avatar, u.club AS club, u.usuario AS _usr
        FROM grupo_miembros m JOIN usuarios u ON u.id = m.usuario_id WHERE m.codigo = ? AND COALESCE(u.oculto, 0) = 0`
-  ).bind(codigo).all()).results || [];
+  ).bind(codigo).all()).results || []).map(filaPublica);
 
   const ids = miembros.map(m => m.id);
   let preds = [];
@@ -414,11 +415,11 @@ const RX_SECCION = /^[a-z0-9:_-]{1,40}$/i;
 async function comentariosListar(env, seccion) {
   if (!RX_SECCION.test(seccion)) return json({ error: "sección inválida" }, 400);
   const { results } = await env.cascarita.prepare(
-    `SELECT u.nombre AS nombre, u.avatar AS avatar, u.club AS club, c.texto AS texto, c.creado AS creado
+    `SELECT u.nombre AS nombre, u.avatar AS avatar, u.club AS club, u.usuario AS _usr, c.texto AS texto, c.creado AS creado
        FROM comentarios c JOIN usuarios u ON u.id = c.usuario_id
       WHERE c.seccion = ? ORDER BY c.id DESC LIMIT 50`
   ).bind(seccion).all();
-  return json({ seccion, comentarios: results || [] });
+  return json({ seccion, comentarios: (results || []).map(filaPublica) });
 }
 
 // Verifica el token de Cloudflare Turnstile (anti-bot). DORMIDO hasta configurar TURNSTILE_SECRET:
@@ -733,7 +734,7 @@ async function toquesEstado(request, env) {
 
 async function toquesRanking(request, env) {
   const { results } = await env.cascarita.prepare(
-    `SELECT u.nombre AS nombre, u.avatar AS avatar, u.club AS club, t.mejor AS mejor, t.estrellas AS estrellas
+    `SELECT u.nombre AS nombre, u.avatar AS avatar, u.club AS club, u.usuario AS _usr, t.mejor AS mejor, t.estrellas AS estrellas
        FROM toques_ranking t JOIN usuarios u ON u.id = t.usuario_id
       WHERE COALESCE(u.oculto, 0) = 0
       ORDER BY t.mejor DESC LIMIT 20`
@@ -751,7 +752,7 @@ async function toquesRanking(request, env) {
       miRank = { pos: (adelante ? adelante.n : 0) + 1, mejor: mio.mejor, estrellas: mio.estrellas, nombre: u.nombre, avatar: u.avatar };
     }
   }
-  return json({ tabla: results || [], miRank });
+  return json({ tabla: (results || []).map(filaPublica), miRank });
 }
 
 // ============================================================
@@ -927,11 +928,11 @@ async function managerTabla(request, env, jornadaId) {
   if (!jornadaId) return json({ jornada: null, top: [], miRank: null, miDetalle: null, jugadores: 0 });
 
   const mapa = await statsJornada(jornadaId);
-  const rows = (await env.cascarita.prepare(
-    `SELECT e.usuario_id AS id, e.jugadores AS jugadores, e.capitan AS capitan, us.nombre AS nombre, us.avatar AS avatar, us.club AS club
+  const rows = ((await env.cascarita.prepare(
+    `SELECT e.usuario_id AS id, e.jugadores AS jugadores, e.capitan AS capitan, us.nombre AS nombre, us.avatar AS avatar, us.club AS club, us.usuario AS _usr
        FROM manager_equipos e JOIN usuarios us ON us.id = e.usuario_id
       WHERE e.jornada = ? AND COALESCE(us.oculto, 0) = 0`
-  ).bind(jornadaId).all()).results || [];
+  ).bind(jornadaId).all()).results || []).map(filaPublica);
 
   const tabla = rows.map(r => {
     const ids = JSON.parse(r.jugadores || "[]");
@@ -960,10 +961,10 @@ async function managerGrupo(request, env, codigo, jornadaId) {
   jornadaId = /^\d{8}$/.test(jornadaId || "") ? jornadaId : ja.id;
   if (!jornadaId) return json({ codigo: g.codigo, nombre: g.nombre, tabla: [] });
 
-  const miembros = (await env.cascarita.prepare(
-    `SELECT u.id AS id, u.nombre AS nombre, u.avatar AS avatar, u.club AS club
+  const miembros = ((await env.cascarita.prepare(
+    `SELECT u.id AS id, u.nombre AS nombre, u.avatar AS avatar, u.club AS club, u.usuario AS _usr
        FROM grupo_miembros m JOIN usuarios u ON u.id = m.usuario_id WHERE m.codigo = ? AND COALESCE(u.oculto, 0) = 0`
-  ).bind(codigo).all()).results || [];
+  ).bind(codigo).all()).results || []).map(filaPublica);
   const ids = miembros.map(m => m.id);
   let equipos = [];
   if (ids.length) {
