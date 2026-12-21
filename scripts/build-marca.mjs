@@ -79,7 +79,7 @@ const og = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="1200" hei
   <text x="60" y="196" font-family="${F}" font-size="44" font-weight="700" fill="#ffffff">El <tspan fill="#22c55e">Wordle</tspan> del fútbol mexicano</text>
   ${cuadros}
   <text x="60" y="350" font-family="${F}" font-size="34" fill="#e5e7eb">Un reto nuevo cada día · gratis y sin registro</text>
-  <text x="60" y="400" font-family="${F}" font-size="26" fill="#9ca3af">¿Quién es? · Órbita · Quiniela · Draft · Penales · y 25 más</text>
+  <text x="60" y="400" font-family="${F}" font-size="26" fill="#9ca3af">¿Quién es? · Órbita · Quiniela · Draft · Penales · y 26 más</text>
   <text x="60" y="560" font-family="${F}" font-size="32" font-weight="700" fill="#22c55e">cascaritas.com.mx</text>
 </svg>`);
 const mascotaOg = await sharp(fuente).trim().resize(430, 560, { fit: "inside" }).toBuffer();

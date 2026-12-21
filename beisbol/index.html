@@ -1,0 +1,461 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="google-adsense-account" content="ca-pub-2452147421495188">
+  <title>Béisbol del día — 12 lanzamientos para volarte la barda | Cascarita</title>
+  <meta name="description" content="Derbi de jonrones gratis con un dedo: 12 lanzamientos, los mismos para todos cada día. Toca en el momento justo, deja pasar las malas y vuélate la barda.">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/assets/icon-180.png">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Cascarita">
+  <meta property="og:title" content="Béisbol del día — 12 lanzamientos para volarte la barda">
+  <meta property="og:description" content="Derbi de jonrones con un dedo. Los mismos lanzamientos para todos hoy.">
+  <meta property="og:image" content="https://cascaritas.com.mx/assets/og.png?v=5">
+  <meta property="og:url" content="https://cascaritas.com.mx/beisbol/">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Béisbol del día — 12 lanzamientos para volarte la barda">
+  <meta name="twitter:description" content="Derbi de jonrones con un dedo. Los mismos lanzamientos para todos hoy.">
+  <meta name="twitter:image" content="https://cascaritas.com.mx/assets/og.png?v=5">
+  <link rel="stylesheet" href="../assets/hub.css">
+  <style>
+    .sub { text-align:center; color:var(--texto-tenue); margin:-14px 0 12px; font-size:.9rem; }
+    .info { scroll-margin-top:70px; display:flex; justify-content:space-between; gap:10px; max-width:400px; margin:0 auto 8px; font-size:.84rem; color:var(--texto-tenue); }
+    .info b { color:var(--texto); }
+    #marco { position:relative; max-width:400px; margin:0 auto; border-radius:var(--radio); overflow:hidden; border:1px solid var(--borde);
+      box-shadow:var(--sombra); user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; }
+    #lienzo { -webkit-tap-highlight-color:transparent; display:block; width:100%; height:auto; background:#241046; touch-action:none; cursor:pointer; outline:none; }
+    #lienzo.teclado:focus { outline:3px solid #ffc83a; outline-offset:-3px; }
+    .pantalla { position:absolute; inset:0; z-index:5; display:flex; flex-direction:column; align-items:center; justify-content:safe center; gap:9px;
+      text-align:center; background:rgba(22,9,38,.93); color:#fff; padding:14px 16px; overflow-y:auto; }
+    .pantalla h2 { margin:0; font-size:1.4rem; letter-spacing:-.02em; }
+    .pantalla p { margin:0; color:#e0d6ec; font-size:.88rem; line-height:1.45; max-width:320px; }
+    .pantalla .grande { font-size:3rem; font-weight:800; line-height:1; }
+    .pantalla .grande span { font-size:1.2rem; color:#c3b4d6; font-weight:700; }
+    .pantalla .emojis { font-size:1.02rem; letter-spacing:1px; line-height:1.35; max-width:300px; overflow-wrap:anywhere; }
+    .pantalla .etiq { font-size:.8rem; color:#cfc3de; }
+    .pantalla .acciones { display:flex; gap:9px; flex-wrap:wrap; justify-content:center; margin-top:4px; }
+    .portada { width:calc(100% + 32px); max-width:none; margin:-14px -16px 0; height:auto; aspect-ratio:18/8; object-fit:cover; object-position:50% 25%; flex:none; }
+    .pasos { text-align:left; font-size:.84rem; color:#f1eaf8; line-height:1.4; max-width:320px; margin:0; padding:0 0 0 1.2em; }
+    .pasos li { margin:3px 0; } .pasos b { color:#ffc83a; }
+    .oficial-tag, .libre-tag { font-weight:800; font-size:.74rem; padding:3px 10px; border-radius:99px; }
+    .oficial-tag { background:var(--verde); color:#04150b; } .libre-tag { background:rgba(255,255,255,.18); color:#fff; }
+    .bates, .estadios { display:flex; justify-content:center; gap:6px; }
+    .bates button { width:40px; height:40px; padding:3px; border:2px solid transparent; border-radius:50%; background:rgba(255,255,255,.1); cursor:pointer; position:relative; }
+    .bates button svg { width:100%; height:100%; display:block; }
+    .bates button[aria-pressed=true] { border-color:#ffc83a; }
+    .bates button.cerrado svg { filter:grayscale(1) brightness(.4); }
+    .bates button.cerrado::after { content:"🔒"; position:absolute; inset:0; display:grid; place-items:center; font-size:.78rem; }
+    .estadios button { width:62px; height:46px; border:2px solid transparent; border-radius:9px; background-size:cover; background-position:50% 27%; cursor:pointer; }
+    .estadios button[aria-pressed=true] { border-color:#ffc83a; }
+    #txtBate { font-size:.78rem; color:#cfc3de; min-height:1.2em; }
+    .oculto { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+  </style>
+</head>
+<body>
+
+  <header class="barra">
+    <a class="logo" href="../"><span class="pelota">⚽</span> Cascarita</a>
+    <span class="creced">Béisbol</span>
+  </header>
+
+  <main class="contenedor">
+    <div class="encabezado"><h1>⚾ Béisbol del día</h1></div>
+    <div class="sub">12 lanzamientos, los mismos para todos hoy.</div>
+
+    <div class="info" id="info"><span id="infoCond"></span><span>Tu mejor <b id="infoMejor">0</b></span></div>
+
+    <div id="marco">
+      <canvas id="lienzo" width="360" height="512" tabindex="0" role="img" aria-label="Estadio de béisbol. Con teclado: barra espaciadora para batear."></canvas>
+    </div>
+    <div id="voz" class="oculto" aria-live="polite"></div>
+
+    <div class="anuncio">Espacio para anuncio</div>
+  </main>
+
+  <footer class="pie">
+    <a href="../">← Volver a Cascarita</a> · ⚾ los lanzamientos son los mismos para todos hoy
+  </footer>
+
+  <script src="../assets/hub.js"></script>
+  <script src="motor.js"></script>
+  <script>
+  (function () {
+    const $ = id => document.getElementById(id);
+    const B = Beisbol;
+
+    /* ================== El día ================== */
+
+    const nDia = Cascarita.numeroDia();
+    const claveHoy = "beisbol:" + Cascarita.fechaHoy();
+    const rDia = Cascarita.rngDelDia("beisbol");
+    const COND_HOY = B.CONDICIONES[Math.floor(rDia() * B.CONDICIONES.length)];
+    const GUION_HOY = B.guion(rDia, COND_HOY);
+    const META_GANAR = 450;                              // puntos para «ganar» el reto
+
+    const st = Object.assign({ dias: 0, mejor: 0, jonrones: 0, lejos: 0, racha: 0, maxRacha: 0, ultimoDia: null, bate: "madera" }, Cascarita.cargar("beisbol:stats", {}));
+    const guardarStats = () => Cascarita.guardar("beisbol:stats", st);
+    let hoy = Cascarita.cargar(claveHoy, { hecho: false });
+
+    // Bates: solo cambian de color. Se abren con jonrones acumulados, también en partida libre.
+    const BATES = [["madera", "Madera", 0, "#f0a843"], ["azul", "Azul", 0, "#3f8cff"], ["verde", "Verde", 0, "#2fc46b"], ["morado", "Morado", 25, "#a35cff"], ["negro", "Negro", 75, "#4a4658"], ["rosa", "Rosa", 200, "#ff62a8"]];
+
+    /* ================== Estado ================== */
+
+    // tiros: S se fue del estadio · J jonrón · B a la barda · H hit · V foul · X strike · O buen ojo · M le tiró a una mala
+    const partidaNueva = () => ({ i: 0, pts: 0, racha: 0, mejorRacha: 0, lejos: 0, tiros: "" });
+    const juego = {
+      fase: "inicio",       // inicio | juego | cierre | fin
+      acto: "espera",       // espera | impulso | viaja | pasa | vuela | pausa
+      oficial: true, cond: COND_HOY, guion: GUION_HOY, p: partidaNueva(), reloj: 0, desde: 0,
+      avisos: [], chispas: [], destellos: [], estela: [], sacude: 0, res: null, marca: null, bateo: -9, fiesta: false, pitcher: ""
+    };
+    const lanza = () => juego.guion[Math.min(juego.p.i, juego.guion.length - 1)];
+    const cuenta = (t, ...l) => [...t].filter(c => l.includes(c)).length;
+    const turnos = t => t.length - cuenta(t, "O", "M");
+
+    const img = {}, listo = im => im && im.complete && im.naturalWidth;
+    function carga(n) { if (img[n]) return; const i = new Image(); img[n] = i; i.onload = () => { if (!corre()) dibuja(); }; i.src = "img/" + n + ".webp"; }
+
+    /* ================== El bate ================== */
+
+    // Las poses traen pintado un bate de madera: se repinta lo amarillo con el color elegido (sin tocar lo demás).
+    const pintados = {};
+    function pose(n) {
+      const im = img["jonron-" + n], b = st.bate; if (!listo(im) || b === "madera") return im;
+      const k = n + b; if (pintados[k]) return pintados[k];
+      const hex = BATES.find(x => x[0] === b)[3], c = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16)), M = Math.max(...c);
+      const cv2 = document.createElement("canvas"); cv2.width = im.naturalWidth; cv2.height = im.naturalHeight;
+      const q = cv2.getContext("2d"); q.drawImage(im, 0, 0); const d = q.getImageData(0, 0, cv2.width, cv2.height), a = d.data;
+      for (let i = 0; i < a.length; i += 4) {
+        const R = a[i], G = a[i + 1], Bl = a[i + 2]; if (!a[i + 3] || R < 70 || G <= Bl || R < G) continue;
+        const s = 1 - Bl / R, h = (G - Bl) / (R - Bl); if (s < .3 || h < .38) continue;      // tono entre naranja y amarillo
+        const v = R * (.45 + .55 * M / 255), f = Math.min(1, s * 1.35);
+        for (let j = 0; j < 3; j++) a[i + j] = v * (1 - f + f * c[j] / M);
+      }
+      q.putImageData(d, 0, 0); return pintados[k] = cv2;
+    }
+
+    /* ================== Dibujo ================== */
+
+    const W = 360, H = 512, cv = $("lienzo"), ctx = cv.getContext("2d"), dpr = Math.min(2, window.devicePixelRatio || 1);
+    cv.width = W * dpr; cv.height = H * dpr; ctx.scale(dpr, dpr);
+    const quieto = !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
+    const FUENTE = "system-ui, sans-serif";
+    function caja(x, y, w, h, r) { ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x, y, w, h, r); else ctx.rect(x, y, w, h); }
+    function letra(t, x, y, tam, col, al) {
+      ctx.font = "800 " + tam + "px " + FUENTE; ctx.textAlign = al || "center"; ctx.textBaseline = "alphabetic"; ctx.lineJoin = "round";
+      ctx.strokeStyle = "rgba(20,6,34,.9)"; ctx.lineWidth = tam > 22 ? 7 : 4; ctx.strokeText(t, x, y); ctx.fillStyle = col; ctx.fillText(t, x, y);
+    }
+    function redondo(x, y, r, col, an) { ctx.beginPath(); ctx.arc(x, y, r, 0, 7); if (an) { ctx.lineWidth = an; ctx.strokeStyle = col; ctx.stroke(); } else { ctx.fillStyle = col; ctx.fill(); } }
+    const COLOR = { S: "#ffd23a", J: "#22d06b", B: "#3fa2ff", H: "#a9c7ff", V: "#8d7ba6", X: "#ff6a5a" };
+
+    function elCurvas() {
+      const t = juego.reloj - juego.desde, A = juego.acto;
+      let n = "1";
+      if (A === "impulso") n = t < .24 ? "2" : t < .5 ? "3" : "4";
+      else if (A === "viaja" && t < .4) n = "5";
+      if (juego.pitcher && (A === "pausa" || juego.fase === "cierre")) n = juego.pitcher;
+      const im = img["curvas-" + n]; if (!listo(im)) return;
+      const h = 125, w = h * 280 / 260, x = B.MANO.x - (n === "5" ? 11 : 12);
+      ctx.fillStyle = "rgba(20,5,35,.35)"; ctx.beginPath(); ctx.ellipse(x + w * .5, 287, 32, 6, 0, 0, 7); ctx.fill();
+      ctx.drawImage(im, x, 288 - h, w, h);
+    }
+    function elJonron() {
+      const t = juego.reloj - juego.bateo, A = juego.acto;
+      let n = "listo";
+      if (juego.fiesta) n = "fiesta";
+      else if (t < .55 || (A === "vuela" && t < 2.4)) n = "swing";
+      else if (A === "impulso" || A === "viaja") n = "carga";
+      const im = pose(n); if (!im || im.complete === false) return;
+      const s = .9, b = quieto ? 0 : n === "fiesta" ? Math.abs(Math.sin(juego.reloj * 8)) * 12 : n === "listo" ? Math.sin(juego.reloj * 4) * 1.2 : 0;
+      ctx.drawImage(im, -64, 218 - b, 384 * s, 320 * s);
+    }
+    function laBola(x, y, r, oro, giro) {
+      if (oro) redondo(x, y, r + 3.5, "rgba(255,210,58,.95)"); else if (r < 9) redondo(x, y, r + 1.2, "#1b0a2c");
+      if (!listo(img.bola)) { redondo(x, y, r, "#fff"); return; }
+      ctx.save(); ctx.translate(x, y); ctx.rotate(giro || 0); ctx.drawImage(img.bola, -r, -r, 2 * r, 2 * r); ctx.restore();
+    }
+    function pizarra() {
+      const p = juego.p, n = Math.min(B.TURNOS, turnos(p.tiros) + ((juego.acto === "pausa" && !/[OM]$/.test(p.tiros)) || juego.fase !== "juego" ? 0 : 1)), marcas = [...p.tiros].filter(c => c !== "O" && c !== "M");
+      ctx.fillStyle = "#160626"; ctx.fillRect(0, 0, W, 76); ctx.fillStyle = p.racha >= 3 ? "#ff8a1f" : "#8a4be0"; ctx.fillRect(0, 75, W, 3);
+      ctx.textBaseline = "alphabetic"; ctx.fillStyle = "#cbb8e6"; ctx.font = "600 11.5px " + FUENTE;
+      ctx.textAlign = "left"; ctx.fillText("Lanzamiento", 14, 19); ctx.textAlign = "right"; ctx.fillText("Puntos", W - 14, 19);
+      ctx.font = "800 25px " + FUENTE; ctx.fillStyle = "#fff"; ctx.fillText(String(p.pts), W - 14, 43);
+      ctx.textAlign = "left"; ctx.fillStyle = "#ffd23a"; ctx.fillText(Math.max(1, n) + " de " + B.TURNOS, 14, 43);
+      ctx.textAlign = "center"; ctx.font = "800 13.5px " + FUENTE;
+      if (p.racha >= 2) { ctx.fillStyle = "#ffb45a"; ctx.fillText(p.racha >= 3 ? "🔥 " + p.racha + " al hilo, +15" : "2 al hilo", W / 2 + 14, 40); }
+      for (let i = 0; i < B.TURNOS; i++) {
+        const x = 23 + i * 28.5, y = 61, m = marcas[i];
+        if (i % 4 === 3) redondo(x, y, 8.4, "#ffd23a", 1.8);
+        redondo(x, y, 5.8, m ? COLOR[m] : "#3d2660");
+      }
+    }
+    // Dónde cayó tu toque respecto al momento justo
+    function reglaToque() {
+      const m = juego.marca; if (!m) return;
+      const x0 = 190, an = 160, y = 488, X = e => x0 + an / 2 + Math.max(-1, Math.min(1, e / B.AIRE)) * an / 2, f = (a, b, c) => { ctx.fillStyle = c; ctx.fillRect(X(a), y, X(b) - X(a), 10); };
+      ctx.fillStyle = "rgba(16,6,28,.92)"; caja(x0 - 5, y - 20, an + 10, 36, 8); ctx.fill();
+      f(-B.AIRE, B.AIRE, "#4a3566"); f(-B.FOUL, B.FOUL, "#3f74c8"); f(-.04, .04, "#22d06b"); f(-B.CENTRO, B.CENTRO, "#ffd23a");
+      ctx.fillStyle = "#e0d6ec"; ctx.font = "700 11.5px " + FUENTE; ctx.textBaseline = "alphabetic"; ctx.textAlign = "left"; ctx.fillText("pronto", x0, y - 6); ctx.textAlign = "right"; ctx.fillText("tarde", x0 + an, y - 6);
+      ctx.fillStyle = "#fff"; ctx.strokeStyle = "#150a22"; ctx.lineWidth = 2; caja(X(m.e) - 3, y - 4, 6, 18, 3); ctx.fill(); ctx.stroke();
+    }
+    function dibuja() {
+      ctx.save();
+      if (juego.sacude > 0 && !quieto) ctx.translate(Math.sin(juego.sacude * 80) * juego.sacude * 8, Math.cos(juego.sacude * 70) * juego.sacude * 5);
+      const f = img["estadio-" + juego.cond.id];
+      if (listo(f)) ctx.drawImage(f, 0, 0, W, H); else { ctx.fillStyle = "#241046"; ctx.fillRect(0, 0, W, H); }
+      for (const d of juego.destellos) { ctx.globalAlpha = Math.max(0, 1 - Math.abs(d.t - .12) / .12); redondo(d.x, d.y, 3.4, "#fff"); }   // cámaras en las gradas
+      ctx.globalAlpha = 1;
+      const v = juego.acto === "vuela" ? juego.volando : null, atras = v && v.y < 290;
+      if (atras) bolaVolando(v);
+      if (juego.fase !== "fin") elCurvas();
+      const A = juego.acto, g = lanza(), P = B.PLATO;
+      if (juego.fase === "juego" && (A === "impulso" || A === "viaja" || A === "espera")) {
+        ctx.setLineDash([5, 5]); redondo(P.x, P.y, P.r + 3, "rgba(255,255,255,.75)", 2); ctx.setLineDash([]);
+        if (A === "viaja" && juego.p.i < 3 && juego.u < 1) {               // el aro guía: solo en los 3 primeros lanzamientos
+          if (g.mala < 0) redondo(P.x, P.y, P.r + 3 + (1 - juego.u) * 60, "#22d06b", 4);
+          else { redondo(P.x, P.y, P.r + 3, "#ff6a5a", 4); letra("Mala: déjala pasar", 256, 412, 15, "#ffb0a0"); }
+        }
+      }
+      if (juego.fase !== "fin") elJonron();
+      if ((A === "viaja" || A === "pasa") && juego.u < 1.22) {
+        const b = B.bola(g, juego.u, juego.cond);
+        if (!quieto) for (const [i, e] of juego.estela.entries()) { const k = i / juego.estela.length; ctx.globalAlpha = k * .45; redondo(e[0], e[1], e[2] * k * .9, g.oro ? "#ffd23a" : g.tipo === "recta" ? "#ff8a6a" : g.tipo === "curva" ? "#c58cff" : "#9fe0ff"); }
+        ctx.globalAlpha = 1; laBola(b.x, b.y, b.r, g.oro, juego.u * 14);
+      }
+      if (v && !atras) bolaVolando(v);
+      if (juego.golpe && juego.reloj - juego.golpe.t < (juego.golpe.dura || .16)) { const k = (juego.reloj - juego.golpe.t) / (juego.golpe.dura || .16); ctx.globalAlpha = 1 - k; estrella(juego.golpe.x, juego.golpe.y, 20 + 26 * k); ctx.globalAlpha = 1; }
+      for (const c of juego.chispas) { ctx.globalAlpha = Math.max(0, Math.min(1, c.v / .5)); ctx.fillStyle = c.col; ctx.fillRect(c.x - 2.5, c.y - 2.5, 5, 5); }
+      ctx.globalAlpha = 1;
+      ctx.restore();
+      if (juego.fase !== "fin") {
+        pizarra(); reglaToque();
+        if (g.oro && juego.fase === "juego" && (A === "espera" || A === "impulso")) letra("dorada, vale doble", 262, 412, 15, "#ffd23a");
+        if (juego.p.i === 0 && juego.fase === "juego" && (A === "espera" || A === "impulso" || A === "viaja")) { letra("Toca cuando el aro verde", 262, 440, 13.5, "#fff"); letra("se cierre sobre la bola", 262, 457, 13.5, "#fff"); }
+      }
+      for (const a of juego.avisos) {
+        const k = Math.min(1, a.t / .15), sale = Math.max(0, a.t - a.dura + .25) * 4;
+        ctx.save(); ctx.globalAlpha = Math.max(0, Math.min(1, k * 1.4) - sale); ctx.translate(a.x, a.y); const s = quieto ? 1 : .6 + k * .4; ctx.scale(s, s);
+        letra(a.txt, 0, 0, a.tam, a.col); if (a.sub) letra(a.sub, 0, 21, 14, "#fff"); if (a.mas) letra(a.mas, 0, 46, 22, "#7dffb0"); ctx.restore();
+      }
+      if (juego.fase === "cierre") { ctx.fillStyle = "rgba(16,6,28,.45)"; ctx.fillRect(0, 0, W, H); letra("¡Fin de la tanda!", W / 2, 270, 36, "#ffd23a"); }
+    }
+    function bolaVolando(v) {
+      ctx.globalAlpha = .35; redondo(v.x, Math.max(v.sombra, 216), Math.max(1.6, v.r * .5), "#150a22"); ctx.globalAlpha = 1;
+      if (!quieto) for (const [i, e] of juego.estela.entries()) { const k = i / juego.estela.length; ctx.globalAlpha = k * .8; redondo(e[0], e[1], Math.max(1.5, e[2] * k * .85), juego.res.tipo === "fuera" ? "#ffd23a" : "#fff"); }
+      ctx.globalAlpha = 1; laBola(v.x, v.y, v.r, juego.oro, v.d * .3);
+    }
+    function estrella(x, y, r) { ctx.fillStyle = "#ffd23a"; ctx.strokeStyle = "#fff"; ctx.lineWidth = 3; ctx.beginPath(); for (let i = 0; i < 16; i++) { const a = i * Math.PI / 8, q = i % 2 ? r * .5 : r; ctx.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); } ctx.closePath(); ctx.fill(); ctx.stroke(); }
+
+    /* ================== Lógica ================== */
+
+    function vibra(p) { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) {} }
+    function actua(a) { juego.acto = a; juego.desde = juego.reloj; }
+    function guardarCurso(p) { if (juego.oficial) { hoy = { hecho: false, curso: p }; Cascarita.guardar(claveHoy, hoy); } }
+    function otro() { Object.assign(juego, { u: 0, res: null, marca: null, fiesta: false, pitcher: "", estela: [], volando: null, golpe: null }); actua("espera"); }
+
+    function empezar(oficial, seguir) {
+      juego.oficial = oficial;
+      juego.cond = oficial ? COND_HOY : juego.condLibre || COND_HOY;
+      juego.guion = oficial ? GUION_HOY : B.guion(Math.random, juego.cond);
+      juego.p = oficial && seguir && hoy.curso ? Object.assign(partidaNueva(), hoy.curso) : partidaNueva();
+      carga("estadio-" + juego.cond.id);
+      Object.assign(juego, { avisos: [], chispas: [], destellos: [], sacude: 0, reloj: 0, bateo: -9 });
+      if (juego.p.i >= juego.guion.length) { juego.p.i = juego.guion.length; acabar(); terminar(); return; }   // recargó con el último lanzamiento en el aire
+      juego.fase = "juego"; otro(); quitarPantalla(); pintarInfo(); cv.focus({ preventScroll: true });
+      $("info").scrollIntoView({ block: "start", behavior: quieto ? "auto" : "smooth" });
+      if (!raf) { ultimo = performance.now(); raf = requestAnimationFrame(ciclo); }
+    }
+    const ahora = e => (e && e.timeStamp) || performance.now();
+    function batear(t) {
+      if (juego.fase !== "juego" || juego.acto !== "viaja" || juego.reloj - juego.desde < .1) return;   // solo con la bola en el aire
+      const g = lanza(), dur = B.duracion(g, juego.cond), e = (t - juego.t0) / 1000 - dur - 0.012;      // lo que se ve va un cuadro atrás del dedo
+      resolver(e);
+    }
+    function resolver(e) {
+      const g = lanza(), r = B.batazo(e, g); juego.res = r; juego.oro = g.oro;
+      if (e !== null) { juego.bateo = juego.reloj; if (g.mala < 0) juego.marca = { e }; }
+      if (r.metros) {
+        const b = B.bola(g, juego.u, juego.cond); juego.origen = [b.x, b.y]; juego.golpe = { x: b.x, y: b.y, t: juego.reloj }; juego.estela = []; juego.volando = null;
+        juego.sacude = B.esJonron(r) ? .3 : .12; vibra(B.esJonron(r) ? [25, 25, 40] : 15); actua("vuela");
+      } else if (e !== null) actuaPasa(); else decidido();
+    }
+    function actuaPasa() { const d = juego.desde; actua("pasa"); juego.desde = d; }
+    function decidido() {
+      const r = juego.res, g = lanza(), p = juego.p, hr = B.esJonron(r);
+      p.racha = hr ? p.racha + 1 : r.tipo === "ojo" ? p.racha : 0;                          // dejar pasar una mala no corta la racha
+      const pts = B.puntosDe(r, { racha: p.racha, oro: g.oro });
+      p.i++; p.pts += pts; p.mejorRacha = Math.max(p.mejorRacha, p.racha);
+      p.tiros += { fuera: "S", jonron: "J", barda: "B", hit: "H", foul: "V", ojo: "O", cantado: "X" }[r.tipo] || (r.mala ? "M" : "X");
+      if (hr) { st.jonrones++; p.lejos = Math.max(p.lejos, r.metros); st.lejos = Math.max(st.lejos, r.metros); guardarStats(); }
+      const lado = r.pronto ? "pronto" : "tarde";
+      const [txt, sub, tam, col] = {
+        fuera: ["¡Se fue!", "del estadio, " + r.metros + " metros", 38, "#ffd23a"], jonron: ["¡Jonrón!", r.metros + " metros", 36, "#7dffb0"],
+        barda: ["¡A la barda!", r.metros + " metros, un pelo " + lado, 26, "#9fd0ff"], hit: ["Hit", "le diste " + lado, 28, "#cfe0ff"], foul: ["Foul", "muy " + lado, 28, "#d9cbea"],
+        aire: ["¡Abanicaste!", r.mala ? "esa era mala" : "muy " + lado, 26, "#ffb0a0"], cantado: ["¡Strike!", "esa era buena", 28, "#ffb0a0"], ojo: ["¡Buen ojo!", "era mala", 25, "#7dffb0"]
+      }[r.tipo];
+      juego.avisos.push({ txt, sub, mas: pts ? "+" + pts : "", x: 262, y: 396, tam, col, t: 0, dura: hr ? 1.35 : 1.05 });
+      $("voz").textContent = txt + " " + sub + ". " + p.pts + " puntos.";
+      if (hr && juego.volando) juego.golpe = { x: juego.volando.x, y: Math.max(98, juego.volando.y), t: juego.reloj, dura: .4 };
+      juego.fiesta = hr; juego.pitcher = hr ? "pierde" : ["aire", "cantado", "foul"].includes(r.tipo) ? "gana" : "";
+      if (hr && !quieto) {
+        const v = juego.volando || { x: 200, y: 170 }, x = Math.max(20, Math.min(340, v.x)), y = Math.max(96, v.y);
+        for (let i = 0; i < (r.tipo === "fuera" ? 46 : 24); i++) { const a = Math.random() * 6.3, q = 40 + Math.random() * 130; juego.chispas.push({ x, y, vx: Math.cos(a) * q, vy: Math.sin(a) * q - 50, v: .5 + Math.random() * .5, col: ["#ffd23a", "#ff5a8a", "#fff", "#7dd0ff"][i % 4] }); }
+        for (let i = 0; i < 16; i++) juego.destellos.push({ x: Math.random() * W, y: 172 + Math.random() * 34, t: -Math.random() * 1.1 });
+      }
+      actua("pausa");
+      if (p.i >= juego.guion.length) { if (juego.oficial) cerrarOficial(); else { st.mejor = Math.max(st.mejor, p.pts); guardarStats(); } }
+      else guardarCurso(p);
+    }
+    function acabar() { juego.fase = "cierre"; juego.desde = juego.reloj; if (juego.oficial && !hoy.hecho) cerrarOficial(); }
+
+    function paso(dt, t) {
+      juego.reloj += dt;
+      if (juego.sacude > 0) juego.sacude = Math.max(0, juego.sacude - dt * 1.6);
+      for (const c of juego.chispas) { c.x += c.vx * dt; c.y += c.vy * dt; c.vy += 160 * dt; c.v -= dt; }
+      juego.chispas = juego.chispas.filter(c => c.v > 0);
+      for (const l of ["avisos", "destellos"]) { for (const a of juego[l]) a.t += dt; juego[l] = juego[l].filter(a => a.t < (a.dura || .24)); }
+      const q = juego.reloj - juego.desde, g = lanza();
+      if (juego.fase === "cierre") { if (q > 1.3) terminar(); return; }
+      if (juego.fase !== "juego") return;
+      const A = juego.acto;
+      if (A === "espera") { if (q > g.espera + (juego.p.i ? 0 : .7)) actua("impulso"); }
+      else if (A === "impulso") {
+        if (q >= .64) {
+          juego.t0 = t; juego.u = 0; juego.estela = []; actua("viaja");
+          if (juego.oficial) guardarCurso(Object.assign({}, juego.p, { i: juego.p.i + 1, racha: 0, tiros: juego.p.tiros + (g.mala >= 0 ? "M" : "X") }));   // si recargas con la bola en el aire, cuenta como strike
+        }
+      } else if (A === "viaja" || A === "pasa") {
+        const dur = B.duracion(g, juego.cond), s = (t - juego.t0) / 1000; juego.u = Math.max(0, s / dur);
+        const b = B.bola(g, juego.u, juego.cond); juego.estela.push([b.x, b.y, b.r]); if (juego.estela.length > 9) juego.estela.shift();
+        if (s > dur + B.AIRE + .03) { if (A === "viaja") resolver(null); else decidido(); }
+      } else if (A === "vuela") {
+        const v = B.vuelo(juego.res, q), k = Math.max(0, 1 - q / .22); if (!juego.volando || !juego.volando.fin) {
+          v.x += (juego.origen[0] - B.proy(0, 0, 5.6).x) * k; v.y += (juego.origen[1] - B.proy(0, 0, 5.6).y) * k;      // sale de donde le pegó el bate
+          juego.volando = v; juego.estela.push([v.x, v.y, v.r]); if (juego.estela.length > 16) juego.estela.shift();
+        }
+        if (juego.volando.fin) decidido();
+      } else if (A === "pausa" && q > (juego.fiesta ? 1.35 : 1)) { if (juego.p.i >= juego.guion.length) acabar(); else otro(); }
+    }
+
+    let ultimo = 0, raf = null;
+    function corre() { return juego.fase === "juego" || juego.fase === "cierre"; }
+    function ciclo(ts) {
+      raf = null;
+      const dt = Math.max(0, Math.min(0.05, (ts - ultimo) / 1000)); ultimo = ts;
+      paso(dt, ts);
+      if (corre()) { dibuja(); raf = requestAnimationFrame(ciclo); }
+    }
+
+    /* ================== Controles: un toque ================== */
+
+    cv.addEventListener("pointerdown", e => { if (!e.isPrimary) return; cv.classList.remove("teclado"); batear(ahora(e)); });
+    cv.addEventListener("contextmenu", e => e.preventDefault());
+    cv.addEventListener("keydown", e => { if (e.key !== " " && e.key !== "Enter") return; e.preventDefault(); if (e.repeat) return; cv.classList.add("teclado"); batear(ahora(e)); });
+    document.addEventListener("visibilitychange", () => {               // al cambiar de pestaña se detiene; el lanzamiento en el aire se repite
+      if (document.hidden) { if (raf) cancelAnimationFrame(raf); raf = null; if (juego.fase === "juego" && (juego.acto === "viaja" || juego.acto === "impulso")) otro(); }
+      else if (!raf && corre()) { ultimo = performance.now(); raf = requestAnimationFrame(ciclo); }
+    });
+
+    /* ================== Final ================== */
+
+    const marcaDe = t => [...t].map(c => ({ S: "🚀", J: "🟢", B: "🔵", H: "🔵", V: "⚪", O: "👀" })[c] || "🔴").join("");
+    function cerrarOficial() {
+      const p = juego.p, puntaje = B.puntaje(p.pts);
+      hoy = { hecho: true, pts: p.pts, puntaje, tiros: p.tiros }; Cascarita.guardar(claveHoy, hoy);
+      st.dias++; st.mejor = Math.max(st.mejor, p.pts);
+      st.racha = st.ultimoDia === nDia - 1 ? st.racha + 1 : 1; st.maxRacha = Math.max(st.maxRacha, st.racha); st.ultimoDia = nDia;
+      guardarStats();
+      Cascarita.guardarResultado("beisbol", { fecha: Cascarita.fechaHoy(), dia: nDia, puntaje, gano: p.pts >= META_GANAR });
+    }
+    function terminar() { juego.fase = "fin"; Object.assign(juego, { avisos: [], chispas: [], destellos: [], marca: null, acto: "espera" }); pintarInfo(); dibuja(); pantallaFin(); }
+
+    /* ================== Pantallas ================== */
+
+    function pintarInfo() { $("infoCond").innerHTML = `${juego.cond.ic} <b>${juego.cond.nom}</b>`; $("infoMejor").textContent = st.mejor; }
+    function quitarPantalla() { const p = document.querySelector(".pantalla"); if (p) p.remove(); }
+    function pantalla(html) { quitarPantalla(); const p = document.createElement("div"); p.className = "pantalla"; p.innerHTML = html; $("marco").appendChild(p); }
+    const al = (id, f) => { const b = $(id); if (b) b.addEventListener("click", f); };
+
+    function selectorBates() {
+      return `<div class="bates" role="group" aria-label="Tu bate">${BATES.map(([id, n, k, col]) => {
+        const c = st.jonrones < k;
+        return `<button type="button" data-b="${id}" class="${c ? "cerrado" : ""}" aria-pressed="${st.bate === id}" aria-label="${n}${c ? ", se abre con " + k + " jonrones" : ""}"><svg viewBox="0 0 40 40" aria-hidden="true"><g transform="rotate(45 20 20)" stroke="#150a22" stroke-width="2" stroke-linejoin="round"><path d="M16 3.5h8q1.6 0 1.5 2L23.4 23l-1.2 11.5h-4.4L16.6 23 14.5 5.5q-.1-2 1.5-2z" fill="${col}"/><rect x="16.3" y="34.5" width="7.4" height="3.6" rx="1.6" fill="${col}"/></g></svg></button>`;
+      }).join("")}</div><div id="txtBate"></div>`;
+    }
+    function activarBates() {
+      const botones = [...document.querySelectorAll(".bates button")];
+      const txt = () => { const b = BATES.find(x => x[0] === st.bate), sig = BATES.find(x => x[2] > st.jonrones); $("txtBate").textContent = "Tu bate: " + b[1].toLowerCase() + (sig ? `. Llevas ${st.jonrones} de ${sig[2]} jonrones para el próximo` : ""); };
+      txt();
+      botones.forEach(b => b.addEventListener("click", () => {
+        const d = BATES.find(x => x[0] === b.dataset.b);
+        if (st.jonrones < d[2]) { $("txtBate").textContent = `${d[1]} se abre con ${d[2]} jonrones; llevas ${st.jonrones}`; return; }
+        st.bate = d[0]; guardarStats(); botones.forEach(o => o.setAttribute("aria-pressed", String(o === b))); txt(); dibuja();
+      }));
+    }
+    // En partida libre eliges estadio (cada uno con su truco)
+    function selectorEstadios() {
+      const a = (juego.condLibre || COND_HOY).id;
+      return `<div class="estadios" role="group" aria-label="Estadio para la partida libre">${B.CONDICIONES.map(c => `<button type="button" data-c="${c.id}" aria-pressed="${c.id === a}" aria-label="${c.nom}" title="${c.nom}" style="background-image:url(img/estadio-${c.id}.webp)"></button>`).join("")}</div>`;
+    }
+    function activarEstadios() {
+      const l = [...document.querySelectorAll(".estadios button")];
+      l.forEach(b => b.addEventListener("click", () => { juego.condLibre = B.CONDICIONES.find(c => c.id === b.dataset.c); l.forEach(o => o.setAttribute("aria-pressed", String(o === b))); const t = $("txtEstadio"); if (t) t.textContent = juego.condLibre.nom + ". " + juego.condLibre.desc; }));
+    }
+
+    function pantallaInicio() {
+      const ofi = !hoy.hecho, sigue = !!(ofi && hoy.curso), c = COND_HOY;
+      pantalla(`
+        <img class="portada" src="img/portada.webp" alt="El Jonrón, el bateador de Cascarita, a medio swing" width="720" height="400">
+        <span class="${ofi ? "oficial-tag" : "libre-tag"}">${ofi ? "Partida oficial #" + nDia : "Tu oficial de hoy: " + hoy.pts + " puntos"}</span>
+        <p id="txtEstadio">${ofi ? `<b style="color:#ffc83a">${c.ic} Hoy: ${c.nom}.</b> ` : c.nom + ". "}${c.desc}</p>
+        ${ofi ? "" : selectorEstadios()}
+        <div class="acciones">${ofi ? `<button class="boton boton-primario" id="btnJugar">${sigue ? "Seguir mi partida" : "Jugar"}</button>` : '<button class="boton boton-primario" id="btnLibre">Partida libre</button>'}</div>
+        <ol class="pasos">
+          <li><b>Toca una vez</b> justo cuando la bola llegue al aro: al momento exacto, se va del estadio.</li>
+          <li>Si la bola <b>no va al aro</b>, es mala: déjala pasar y ganas 10.</li>
+          <li>Con <b>3 jonrones al hilo</b> cada uno suma 15 extra, y la <b>bola dorada</b> vale doble.</li>
+        </ol>
+        ${selectorBates()}`);
+      activarBates(); activarEstadios();
+      al("btnJugar", () => empezar(true, sigue)); al("btnLibre", () => empezar(false));
+    }
+
+    function pantallaFin() {
+      const p = juego.p, puntaje = B.puntaje(p.pts), hr = cuenta(p.tiros, "S", "J"), fuera = cuenta(p.tiros, "S"), ojo = cuenta(p.tiros, "O"), plural = (n, a, b) => n + " " + (n === 1 ? a : b);
+      const frase = p.pts >= 850 ? "¡Rey del jonrón!" : p.pts >= 700 ? "¡Bate de fuego!" : p.pts >= 575 ? "¡Qué tanda!" : p.pts >= META_GANAR ? "¡Buena tanda!" : p.pts >= 250 ? "Ya le vas midiendo" : "Hoy ganó El Curvas";
+      pantalla(`
+        <span class="${juego.oficial ? "oficial-tag" : "libre-tag"}">${juego.oficial ? "Partida oficial #" + nDia : "Partida libre"}</span>
+        <h2>${frase}</h2>
+        <div class="grande">${p.pts} <span>puntos</span></div>
+        <div class="emojis">${marcaDe(p.tiros)}</div>
+        <div class="etiq">🚀 fuera del estadio · 🟢 jonrón · 🔵 hit o barda<br>⚪ foul · 🔴 strike · 👀 buen ojo</div>
+        <p>${plural(hr, "jonrón", "jonrones")}${fuera ? ", " + fuera + " fuera del estadio" : ""}${ojo ? ". Dejaste pasar " + plural(ojo, "mala", "malas") : ""}.${p.lejos ? ` El más largo: <b>${p.lejos} metros</b>.` : ""}</p>
+        <div class="acciones">${juego.oficial ? '<button class="boton boton-primario" id="btnCompartir">Compartir</button><button class="boton" id="btnRanking">Ver ranking</button>' : ""}
+          <button class="boton${juego.oficial ? "" : " boton-primario"}" id="btnLibre">${juego.oficial ? "Partida libre" : "Otra vez"}</button></div>
+        <p id="txtEstadio">Elige estadio para la libre:</p>${selectorEstadios()}
+        ${selectorBates()}`);
+      activarBates(); activarEstadios();
+      al("btnRanking", () => Cascarita.abrirRanking("beisbol"));
+      al("btnCompartir", () => {
+        const t = `Cascarita ⚾ Béisbol #${nDia} ${COND_HOY.ic}  ${p.pts} puntos\n${marcaDe(p.tiros)}\n${plural(hr, "jonrón", "jonrones")}${p.lejos ? ", el más largo de " + p.lejos + " metros" : ""}. ¿Me ganas en 12 lanzamientos?`;
+        Cascarita.compartir(t, location.origin + location.pathname, { titulo: "⚾ Béisbol del día #" + nDia, emoji: COND_HOY.ic, grande: p.pts + " puntos",
+          lineas: [plural(hr, "jonrón", "jonrones") + " en 12 lanzamientos", p.lejos ? "El más largo: " + p.lejos + " metros" : "Mejor racha: " + p.mejorRacha, COND_HOY.ic + " " + COND_HOY.nom], reto: "¿Me ganas en 12 lanzamientos?" });
+      });
+      al("btnLibre", () => empezar(false));
+    }
+
+    /* ================== Arranque ================== */
+
+    if (hoy.curso) juego.p = Object.assign(partidaNueva(), hoy.curso);
+    ["estadio-" + COND_HOY.id, "bola", "jonron-listo", "jonron-carga", "jonron-swing", "jonron-fiesta", "curvas-1", "curvas-2", "curvas-3", "curvas-4", "curvas-5", "curvas-gana", "curvas-pierde"].forEach(carga);
+    pintarInfo(); dibuja(); pantallaInicio();
+
+    // gancho mínimo para pruebas automatizadas
+    window.__bei = { juego, empezar, resolver, paso, st, lanza, dibuja };
+  })();
+  </script>
+</body>
+</html>

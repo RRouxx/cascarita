@@ -35,7 +35,7 @@
     .info b { color:var(--texto); }
     #marco { position:relative; max-width:400px; margin:0 auto; border-radius:var(--radio); overflow:hidden; border:1px solid var(--borde);
       box-shadow:var(--sombra); user-select:none; -webkit-user-select:none; }
-    #lienzo { display:block; width:100%; height:auto; background:#150d28; touch-action:none; cursor:grab; }
+    #lienzo { -webkit-tap-highlight-color:transparent; display:block; width:100%; height:auto; background:#150d28; touch-action:none; cursor:grab; }
     #lienzo { outline:none; } #lienzo.teclado:focus { outline:3px solid #b58bff; outline-offset:-3px; }
     .pantalla { position:absolute; inset:0; z-index:5; display:flex; flex-direction:column; align-items:center; justify-content:safe center; gap:9px;
       text-align:center; background:rgba(12,8,24,.93); color:#fff; padding:14px 16px; overflow-y:auto; }
