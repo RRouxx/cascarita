@@ -31,6 +31,7 @@ export function filaPublica(r) {
   if (!r) return r;
   const { _usr, ...f } = r;
   if (_usr == null || _usr === "") { f.nombre = nombreCorto(f.nombre); f.avatar = urlAvatar(AVATAR_INICIAL); }
+  else f.perfil = _usr;   // con usuario elegido: su nombre lleva a /jugador/?u=
   return f;
 }
 

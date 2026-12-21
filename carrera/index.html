@@ -1836,7 +1836,7 @@
         (esRecord ? '<div class="record-nuevo">🏆 ¡Nuevo récord personal!</div>'
           : (best ? '<div class="record-sub">Tu récord sigue en OVR ' + best.ovr + " (" + best.veredicto + ")</div>" : ""));
 
-      if (!DEMO) Cascarita.guardarResultado("carrera", { puntaje, gano });
+      if (!DEMO) Cascarita.guardarResultado("carrera", { fecha: Cascarita.fechaHoy(), dia: Cascarita.numeroDia(), puntaje, gano });   // sin fecha el servidor lo rechazaba (0 guardados hasta dic-2026)
       // 🔗 Columna vertebral: tu jugador retirado entra a tu colección de DT como carta especial.
       if (!DEMO) try {
         let _cartas = Cascarita.cargar("dt:carreras", []);

@@ -278,3 +278,42 @@ a { color: inherit; text-decoration: none; }
 .cascara-toast img { width: 64px; height: 64px; object-fit: contain; flex: none; }
 .cascara-toast .ct-txt { font-weight: 800; font-size: .98rem; line-height: 1.25; }
 @media (prefers-reduced-motion: reduce) { .cascara-toast { transition: none; } }
+
+/* 🏅 Logros (fase 3): aviso, aro de nivel en el avatar y nombres con perfil en el ranking */
+.cascara-toast.logro { text-decoration: none; color: var(--texto); border-width: 2px; }
+.cascara-toast.logro img { width: 56px; height: 56px; }
+.cascara-toast .ct-txt small { display: block; font-size: .72rem; font-weight: 700; color: var(--texto-tenue); }
+.cascara-toast .ct-txt small.ct-mas { display: inline; margin-left: 6px; }
+.perfil.con-nivel img { box-shadow: 0 0 0 2px var(--aro); }
+a.rk-nom { color: inherit; text-decoration: none; }
+a.rk-nom:hover { text-decoration: underline; }
+
+/* 🏅 Vitrina de logros (assets/vitrina.js · /cuenta y /jugador) */
+.vt-nivel { display: flex; align-items: center; gap: 14px; padding: 12px; border-radius: 14px; border: 1px solid var(--nv); background: color-mix(in srgb, var(--nv) 10%, transparent); }
+.vt-nivel img { width: 64px; height: 64px; flex: none; }
+.vt-nv-txt { flex: 1; min-width: 0; }
+.vt-nv-txt small { display: block; font-size: .7rem; text-transform: uppercase; letter-spacing: .06em; color: var(--texto-tenue); font-weight: 800; }
+.vt-nv-txt b { font-size: 1.25rem; }
+.vt-nv-sub { display: block; font-size: .78rem; color: var(--texto-tenue); margin-top: 4px; }
+.vt-barra { height: 8px; border-radius: 4px; background: var(--borde); overflow: hidden; margin-top: 6px; }
+.vt-barra i { display: block; height: 100%; background: var(--nv, var(--rz, var(--verde))); border-radius: 4px; }
+.vt-barra.chica { height: 5px; margin-top: 5px; }
+.vt-rejilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 10px; margin-top: 12px; }
+.vt-ins { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; font-size: .7rem; font-weight: 700; line-height: 1.15; }
+.vt-ins img { width: 64px; height: 64px; }
+.vt-nuevo { display: inline-block; font-size: .6rem; font-weight: 900; padding: 1px 6px; border-radius: 999px; background: var(--amarillo); color: #1a1400; vertical-align: middle; }
+.vt-ins .vt-nuevo { position: absolute; top: -4px; right: 2px; }
+.vt-vacio { color: var(--texto-tenue); font-size: .9rem; margin: 12px 0 0; }
+.vt-grupo { display: flex; justify-content: space-between; font-size: .85rem !important; margin: 18px 0 6px !important; }
+.vt-grupo span { color: var(--texto-tenue); }
+.vt-fila { display: flex; align-items: center; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--borde); }
+.vt-fila:last-child { border-bottom: none; }
+.vt-fila img, .vt-secreto { width: 48px; height: 48px; flex: none; }
+.vt-secreto { display: flex; align-items: center; justify-content: center; border-radius: 12px; border: 2px dashed var(--borde); color: var(--texto-tenue); font-weight: 900; font-size: 1.3rem; }
+.vt-fila > div { flex: 1; min-width: 0; }
+.vt-fila b { font-size: .92rem; }
+.vt-fila small { display: block; color: var(--texto-tenue); font-size: .78rem; line-height: 1.3; }
+.vt-fila small.vt-prog { font-size: .7rem; margin-top: 2px; }
+.vt-fila.bloq img { filter: grayscale(1); opacity: .4; }
+.vt-fila .vt-rz { color: var(--rz); font-weight: 900; width: 18px; text-align: center; }
+.vt-todos > summary { cursor: pointer; color: var(--verde); font-weight: 800; margin-top: 14px; }

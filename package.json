@@ -6,7 +6,8 @@
     "deploy": "wrangler deploy",
     "db:crear": "wrangler d1 create cascarita",
     "db:local": "wrangler d1 migrations apply cascarita --local",
-    "db:remoto": "wrangler d1 migrations apply cascarita --remote"
+    "db:remoto": "wrangler d1 migrations apply cascarita --remote",
+    "test": "node --test test/*.test.js"
   },
   "devDependencies": {
     "wrangler": "^4.0.0"

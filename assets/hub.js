@@ -471,7 +471,28 @@ window.Cascarita = (function () {
     try { setTimeout(function () { _nudgeAvisosTrasJugar(); }, 1100); } catch (e) {}  // retención: engancha al que llega hoy
     _resolverReto(_ultimoResultado.puntaje);
     if (!auth.usuario) return;
-    try { await apiPost("/api/resultado", Object.assign({ juego: juego }, datos)); } catch (e) {}
+    try {
+      const r = await apiPost("/api/resultado", Object.assign({ juego: juego }, datos));
+      if (r && r.logros && r.logros.length) setTimeout(() => toastLogros(r.logros), 3700);   // después de la reacción
+    } catch (e) {}
+  }
+
+  // 🏅 «¡Logro desbloqueado!» (fase 3). Lo calcula el servidor al guardar el resultado. Toca → tu vitrina.
+  const COLOR_RAREZA = { comun: "#9aa4ad", poco: "#34d17f", raro: "#3b8cff", epico: "#a06bff", iconico: "#ff4d6d", legendario: "#f5c518" };
+  function toastLogros(lista) {
+    try {
+      const l = lista[0]; if (!l) return;
+      const viejo = document.getElementById("cascara-toast"); if (viejo) viejo.remove();
+      const d = document.createElement("a"); d.id = "cascara-toast"; d.className = "cascara-toast logro"; d.href = "/cuenta/#logros";
+      d.setAttribute("role", "status");
+      d.style.borderColor = COLOR_RAREZA[l.rareza] || "";
+      const mas = lista.length > 1 ? `<small class="ct-mas">y ${lista.length - 1} más</small>` : "";
+      d.innerHTML = (urlSegura(l.arte) ? `<img src="${escH(l.arte)}" alt="" width="56" height="56">` : "") +
+        `<span class="ct-txt"><small>🏅 ¡Logro desbloqueado!</small>${escH(l.nombre)}${mas}</span>`;
+      document.body.appendChild(d);
+      requestAnimationFrame(() => d.classList.add("visible"));
+      setTimeout(() => { d.classList.remove("visible"); setTimeout(() => d.remove(), 350); }, 5000);
+    } catch (e) {}
   }
   function ranking(juego) { return api("/api/ranking/" + encodeURIComponent(juego)); }
 
@@ -494,6 +515,9 @@ window.Cascarita = (function () {
     if (u) {
       const a = document.createElement("a");
       a.className = "perfil"; a.href = "/cuenta/"; a.title = "Mi cuenta";
+      if (u.nivel && /^#[0-9a-f]{6}$/i.test(u.nivel.color || "")) {   // aro del color de tu nivel (fase 3)
+        a.classList.add("con-nivel"); a.style.setProperty("--aro", u.nivel.color); a.title = "Mi cuenta · nivel " + u.nivel.nombre;
+      }
       const av = urlSegura(u.avatar);
       a.innerHTML = (av ? `<img src="${escH(av)}" alt="" referrerpolicy="no-referrer">` : `<span class="ini">${escH((u.nombre || "?").charAt(0))}</span>`) +
         (u.perfilCompleto ? `<span class="nom">${escH(u.usuario || u.nombre)}</span>` : `<span class="nom completa" title="Completa tu perfil">Tu perfil ›</span>`);
@@ -538,7 +562,8 @@ window.Cascarita = (function () {
   }
   function rkFila(f, i, valor) {
     return `<div class="rk-fila"><span class="rk-pos">${i + 1}</span>${rkAvatar(f)}` +
-      `<span class="rk-nom">${escH(f.nombre || "Jugador")}${rkClub(f)}</span><span class="rk-pts">${valor}</span></div>`;
+      (f.perfil ? `<a class="rk-nom" href="/jugador/?u=${encodeURIComponent(f.perfil)}">${escH(f.nombre || f.perfil)}${rkClub(f)}</a>`
+        : `<span class="rk-nom">${escH(f.nombre || "Jugador")}${rkClub(f)}</span>`) + `<span class="rk-pts">${valor}</span></div>`;
   }
   function rkYo(m, valor) {
     return `<div class="rk-sep">· · ·</div><div class="rk-fila rk-yo"><span class="rk-pos">${m.pos}</span>${rkAvatar(m)}` +
@@ -886,7 +911,7 @@ window.Cascarita = (function () {
     fechaHoy, numeroDia, xmur3, mulberry32, indiceDelDia, rngDelDia,
     cargar, guardar, normaliza, copiar, paisES, bandera,
     guardarResultado, ranking, abrirRanking, salir, alCambiarSesion, urlEntrar, fijarUsuario, compartir, tarjetaImagen, compartirTarjeta, racha, marcarJugado, retar, jugadosHoy,
-    semana, cofreHoy, abrirCofre, COFRE_META, reaccionCascara,
+    semana, cofreHoy, abrirCofre, COFRE_META, reaccionCascara, toastLogros, escH, urlSegura,
     activarAvisos, desactivarAvisos,
     consentimiento, medicionActiva, adsActivos, fijarConsentimiento, abrirBannerCookies, borrarCuenta
   };

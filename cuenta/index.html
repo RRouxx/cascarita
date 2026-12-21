@@ -76,6 +76,7 @@
 
   <script src="../assets/avatares/catalogo.js"></script>
   <script src="../assets/hub.js"></script>
+  <script src="../assets/vitrina.js"></script>
   <script>
   (function () {
     "use strict";
@@ -314,6 +315,14 @@
               <div class="sub" id="miSub"></div></div></div>
         </div>
 
+        <div class="tarjeta" id="logros">
+          <h2>Tus logros</h2>
+          <div id="vNivel"><div class="cargando" style="padding:12px 0">Cargando tu vitrina…</div></div>
+          <div id="vIns"></div>
+          <details class="vt-todos"><summary id="vResumen">Todos los logros y cómo conseguirlos</summary><div id="vLista"></div></details>
+          <p class="ayuda" id="vPub"></p>
+        </div>
+
         <div class="tarjeta">
           <h2>Tu perfil</h2>
           <form id="fp" novalidate>
@@ -352,7 +361,7 @@
 
         <div class="tarjeta" id="borrar">
           <h2>Borrar mi cuenta</h2>
-          <p style="margin:0 0 8px">Se borra <b>para siempre</b> todo lo tuyo: perfil, resultados y rankings, quinielas y grupos, equipos del manager, tu partida de Toques, tus comentarios y tus avisos. No se puede deshacer.</p>
+          <p style="margin:0 0 8px">Se borra <b>para siempre</b> todo lo tuyo: perfil, resultados y rankings, quinielas y grupos, equipos del manager, tu partida de Toques, tus comentarios, tus logros y tus avisos. No se puede deshacer.</p>
           <form id="fb" novalidate>
             <div id="bPwW"><label class="campo" for="bpw">Tu contraseña, para confirmar</label>
             <input class="campo-in" id="bpw" type="password" autocomplete="current-password"></div>
@@ -443,6 +452,24 @@
         } catch (err) { msg(mb, err.message); ocupado(bb, false); }
       });
       if (location.hash === "#borrar") document.getElementById("borrar").scrollIntoView();
+      cargarVitrina();
+    }
+
+    // 🏅 Vitrina (fase 3): nivel, insignias desbloqueadas (lo nuevo primero) y la lista completa con progreso.
+    async function cargarVitrina() {
+      const $n = document.getElementById("vNivel");
+      try {
+        const r = await fetch("/api/logros", { credentials: "same-origin" }).then(x => { if (!x.ok) throw 0; return x.json(); });
+        $n.innerHTML = Vitrina.nivel(r.nivel);
+        document.getElementById("miAv").style.borderColor = Vitrina.color(r.nivel.color);
+        const tiene = r.logros.filter(l => l.tiene).sort((a, b) => (b.nuevo - a.nuevo) || String(b.fecha).localeCompare(String(a.fecha)));
+        document.getElementById("vIns").innerHTML = Vitrina.rejilla(tiene);
+        document.getElementById("vResumen").textContent = `Todos los logros y cómo conseguirlos (${tiene.length} de ${r.total})`;
+        document.getElementById("vLista").innerHTML = Vitrina.lista(r.logros, r.grupos);
+        const pub = document.getElementById("vPub");
+        if (r.usuario) pub.innerHTML = 'Tu perfil público: <a class="lnk" href="/jugador/?u=' + encodeURIComponent(r.usuario) + '">cascaritas.com.mx/jugador/?u=' + r.usuario.replace(/[^A-Za-z0-9_]/g, "") + '</a> — tu nivel y tus insignias se ven ahí.';
+        if (location.hash === "#logros") document.getElementById("logros").scrollIntoView();
+      } catch (e) { $n.innerHTML = '<p class="ayuda">No se pudo cargar tu vitrina. Intenta de nuevo en un rato.</p>'; }
     }
 
     function vistaOlvide() {

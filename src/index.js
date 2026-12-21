@@ -9,6 +9,7 @@ import { enviarPush, mensajeDelDia } from "./push.js";
 import { usuarioDe, cookieBorrar } from "./sesion.js";
 import { rutasCuenta, authGoogle, perfilPublico } from "./cuentasrutas.js";
 import { filaPublica } from "./cuentas.js";
+import { rutasLogros, actualizarLogros, fichasNuevas, nivelGuardado } from "./logrosrutas.js";
 
 // Juegos con ranking (suman puntaje por día; el puntaje se topa a 0-1000 como anti-trampa).
 // Toques va aparte (/api/toques) por ser idle con número enorme y validación propia.
@@ -81,6 +82,8 @@ async function manejarApi(request, env, url, ctx) {
   // Cuentas: registro, entrar, perfil, contraseña, sesiones, recuperar, borrar (cuentasrutas.js).
   const rc = await rutasCuenta(request, env, url, ctx, { verificarTurnstile, borrarUsuarioTodo });
   if (rc) return rc;
+  const rl = await rutasLogros(request, env, url);   // logros: vitrina y perfil público (logrosrutas.js)
+  if (rl) return rl;
 
   if (p === "/api/config") return json({ googleClientId: env.GOOGLE_CLIENT_ID || "", vapidPublic: env.VAPID_PUBLIC || "", turnstileSiteKey: env.TURNSTILE_SITEKEY || "", cuentas: !!env.SESSION_SECRET });
   if (p === "/api/push/subscribe" && m === "POST") return pushSubscribe(request, env);
@@ -145,7 +148,9 @@ async function me(request, env) {
     "SELECT id, nombre, avatar, usuario, avatar_id, club FROM usuarios WHERE id = ?"
   ).bind(u.uid).first().catch(() => null);
   if (!f) return json({ usuario: null }, 200, { "Set-Cookie": cookieBorrar() });   // cuenta borrada
-  return json({ usuario: perfilPublico(f) });
+  const perfil = perfilPublico(f);
+  try { perfil.nivel = await nivelGuardado(env.cascarita, u.uid); } catch (e) {}
+  return json({ usuario: perfil });
 }
 
 async function logout(request, env) {
@@ -180,7 +185,10 @@ async function guardarResultado(request, env) {
      ON CONFLICT(usuario_id, juego, fecha) DO UPDATE SET puntaje=excluded.puntaje, gano=excluded.gano, dia=excluded.dia`
   ).bind(u.uid, d.juego, fecha, dia, puntaje, gano).run();
 
-  return json({ ok: true });
+  // 🏅 Logros: se evalúan con lo recién guardado; si falla, el resultado ya quedó (no se rompe el juego).
+  let logros = [];
+  try { logros = fichasNuevas((await actualizarLogros(env.cascarita, u.uid)).nuevos); } catch (e) {}
+  return json({ ok: true, logros });
 }
 
 async function ranking(request, env, juego) {
@@ -642,6 +650,7 @@ function borrarUsuarioTodo(db, id) {
     db.prepare("DELETE FROM push_subs WHERE usuario = ?").bind(id),
     db.prepare("DELETE FROM sesiones WHERE usuario_id = ?").bind(id),
     db.prepare("DELETE FROM tokens_cuenta WHERE usuario_id = ?").bind(id),
+    db.prepare("DELETE FROM logros WHERE usuario_id = ?").bind(id),
     db.prepare("DELETE FROM grupo_miembros WHERE usuario_id = ?").bind(id),
     db.prepare("DELETE FROM grupo_miembros WHERE codigo IN (SELECT codigo FROM grupos WHERE creador_id = ?)").bind(id),
     db.prepare("DELETE FROM grupos WHERE creador_id = ?").bind(id),

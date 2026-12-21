@@ -7,6 +7,7 @@
 //   assets/retos/<pieza>.svg       kit de Retos Diarios: calendario, escudos de racha y cofre
 //   assets/icon-{180,192,512,1024}.png + assets/icon-maskable-512.png   íconos de la app (PWA)
 //   assets/og.png                  imagen social 1200×630 (el mensaje de siempre + El Cáscara)
+//   assets/logros/<insignia>.webp  insignias de logros y de nivel (las que pide src/logros.js)
 //
 // Uso:  npm i --no-save sharp     (una vez; no va en package.json para no tocar el build de Cloudflare)
 //       node scripts/build-marca.mjs [ruta-de-la-biblioteca]
@@ -86,4 +87,19 @@ const mOg = await sharp(mascotaOg).metadata();
 await sharp(og).composite([{ input: mascotaOg, left: Math.round(930 - mOg.width / 2), top: Math.round(330 - mOg.height / 2) }])
   .png({ palette: true, quality: 90, compressionLevel: 9, dither: 1 }).toFile(A("og.png"));   // ~100 KB: WhatsApp no previsualiza > ~300 KB
 
-console.log("ok: poses " + Object.keys(POSES_SITIO).length + " · kit " + Object.values(KIT_SITIO).flat().length + " · íconos 5 · og.png");
+// ── 5) Insignias de logros (fase 3): las que usa src/logros.js (logros + niveles), 128 px webp ──
+const { ARTES } = await import("../src/logros.js");
+const LOGR = path.join(BIB, "11_Logros_Rankings/Cascarita_Achievements_Master_v09");
+const mapa = (await import("node:fs")).readFileSync(path.join(LOGR, "mapa_recursos.csv"), "utf8").split(/\r?\n/);
+const insignia = {};   // nombre (carpeta de origen) → archivo individual de 512
+for (const linea of mapa) {
+  const [ruta, archivo] = linea.replace(/^\uFEFF/, "").split(",");
+  if (ruta && ruta.endsWith("/badge_512.png")) insignia[ruta.split("/").slice(-2, -1)[0]] ??= archivo;
+}
+mkdirSync(A("logros"), { recursive: true });
+for (const a of ARTES) {
+  if (!insignia[a]) { console.error("No encuentro la insignia " + a); process.exit(1); }
+  await sharp(path.join(LOGR, insignia[a])).resize(128, 128).webp({ quality: 85, alphaQuality: 90 }).toFile(A("logros", a + ".webp"));
+}
+
+console.log("ok: poses " + Object.keys(POSES_SITIO).length + " · kit " + Object.values(KIT_SITIO).flat().length + " · íconos 5 · og.png · insignias " + ARTES.length);
