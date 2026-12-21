@@ -444,7 +444,7 @@ window.Cascarita = (function () {
   // Va ARRIBA (bajo la barra) para no taparse con el banner de avisos, que sale abajo. Se quita solo.
   const FRASES_GANA = ["¡Golazo!", "¡Eso, crack!", "¡Campeón del día!", "¡Qué nivel!"];
   const FRASES_PIERDE = ["¡Uff! Mañana hay revancha", "¡A la próxima, crack!", "Casi… ¡mañana sale!"];
-  const SIN_REACCION = ["perfil"];   // test de personalidad: no se gana ni se pierde
+  const SIN_REACCION = ["perfil", "penales"];   // perfil: no se gana ni se pierde · los rediseñados ya traen al Cáscara en su final
   function reaccionCascara(gano, texto) {
     try {
       const viejo = document.getElementById("cascara-toast"); if (viejo) viejo.remove();

@@ -1,0 +1,98 @@
+/* ============================================================
+   Cascarita — base del rediseño (Fase 5): letras, colores, barra, botones, tarjetas, tabla y pie.
+   Se carga DESPUÉS de hub.css en las páginas ya rediseñadas. Reusa las variables de hub.css: así la barra
+   de cuenta, el ranking, compartir y los avisos toman los colores nuevos sin tocar hub.js.
+   Encima va lo propio: portada.css (inicio) o juego.css (página de un juego).
+   ============================================================ */
+@font-face { font-family: "Lilita One"; src: url(/assets/fuentes/lilita-one.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: "Nunito"; font-weight: 500 900; src: url(/assets/fuentes/nunito.woff2) format("woff2"); font-display: swap; }
+
+:root {
+  color-scheme: dark;
+  --bg: #07301f; --bg-elev: #0d4430; --card: #0d4430; --card-hover: #14573e; --borde: #1f6b4e;
+  --texto: #fffdf0; --texto-tenue: #b9d9c8; --verde: #2fdc7c; --verde-hov: #23c26a; --amarillo: #ffd23a;
+  --gris-cas: #1f6b4e; --acento: #ff5a52; --sombra: 0 8px 28px rgba(0,0,0,.45);
+  --hondo: #052417; --noche: #04150b; --sol2: #e9a900; --tinta: #2a1c00; --rojo: #dc2f2a;
+  --titulo: "Lilita One", "Arial Black", sans-serif;
+  --lado: max(clamp(16px, 4vw, 40px), calc((100vw - 1160px) / 2));
+}
+html { scroll-padding-top: 84px; }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+body { font: 500 16px/1.5 Nunito, system-ui, sans-serif; overflow-x: clip; }
+button, input { font: inherit; }
+:focus-visible { outline: 3px solid var(--amarillo); outline-offset: 3px; border-radius: 10px; }
+h1, h2, h3 { font-family: var(--titulo); font-weight: 400; line-height: 1.06; margin: 0; text-wrap: balance; }
+p { margin: 0; }
+[hidden] { display: none !important; }
+
+/* ---------- Barra ---------- */
+.barra { background: var(--hondo); backdrop-filter: none; border: 0; min-height: 66px; padding: 8px var(--lado); gap: clamp(6px, 1.4vw, 16px); }
+.barra .logo { font: 27px var(--titulo); letter-spacing: 0; }
+.barra .logo img { width: 46px; height: 46px; object-fit: contain; }
+.menu { display: flex; gap: 4px; margin: 0 auto 0 12px; }
+.menu a { padding: 11px 12px; font-weight: 700; color: var(--texto-tenue); border-radius: 12px; }
+.menu a:hover { color: var(--texto); background: var(--card); }
+.fuego { order: 2; display: flex; align-items: center; gap: 6px; font: 21px var(--titulo); color: var(--amarillo); padding: 9px 4px; }
+.fuego svg { width: 21px; height: 25px; }
+.barra #btnAvisos { order: 3; }
+.barra .cuenta { order: 4; margin-left: 0; }
+.barra .cta-icono { width: 44px; height: 44px; padding: 0; font-size: 0; border: 0; border-radius: 12px; display: flex; align-items: center; justify-content: center; color: var(--texto); }
+.barra .cta-icono::before { content: ""; width: 25px; height: 25px; background: currentColor; -webkit-mask: var(--ic) center/contain no-repeat; mask: var(--ic) center/contain no-repeat; }
+.barra #btnAvisos { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2a7 7 0 0 0-7 7v4l-2 4h18l-2-4V9a7 7 0 0 0-7-7zM9 19a3 3 0 0 0 6 0z'/%3E%3C/svg%3E"); }
+.barra .cuenta .cta-icono { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill-rule='evenodd' d='M7 2h10v2h4v3a5 5 0 0 1-5 5l-3 2.6V18h4v3H7v-3h4v-3.4L8 12a5 5 0 0 1-5-5V4h4zM7 6H5v1a3 3 0 0 0 2 2.8zm10 0v3.8A3 3 0 0 0 19 7V6z'/%3E%3C/svg%3E"); }
+.barra .perfil { padding: 3px 10px 3px 3px; }
+.barra .perfil img, .barra .perfil .ini { width: 40px; height: 40px; }
+.barra .perfil .nom { font-size: 1rem; font-weight: 900; }
+.barra .cta-entrar { font: 18px var(--titulo); border-radius: 13px; padding: 9px 18px; background: var(--amarillo); color: var(--tinta); }
+
+/* ---------- Botones ---------- */
+.b { display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 10px 26px; border: 0; border-radius: 16px; font: 20px var(--titulo);
+  background: var(--amarillo); color: var(--tinta); box-shadow: 0 5px 0 var(--sol2); cursor: pointer; transition: transform .1s, box-shadow .1s; -webkit-tap-highlight-color: transparent; }
+.b:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--sol2); }
+.b.s { background: var(--card-hover); color: var(--texto); box-shadow: 0 5px 0 #0a3a28; }
+.b.s:active { box-shadow: 0 1px 0 #0a3a28; }
+
+/* ---------- Tarjetas, tabla y pie ---------- */
+.cab { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 8px 24px; margin-bottom: 18px; }
+.cab h2 { font-size: clamp(28px, 3.4vw, 40px); }
+.cab p { color: var(--texto-tenue); }
+.j { display: block; min-width: 0; }
+.j .f { display: block; position: relative; border-radius: 16px; overflow: hidden; aspect-ratio: 16/9; background: var(--card); }
+.j .f img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .25s; }
+.j:hover .f img { transform: scale(1.05); }
+.j h3 { font-size: 20px; margin-top: 9px; }
+.j p { color: var(--texto-tenue); font-size: .95rem; line-height: 1.35; margin-top: 2px; }
+.j .f::after { position: absolute; font-family: var(--titulo); }
+.j.nuevo .f::after { content: "Nuevo"; left: 8px; top: 8px; background: var(--rojo); font-size: 15px; line-height: 1.5; padding: 1px 10px 2px; border-radius: 8px; }
+.j.ya .f img { filter: grayscale(.85) brightness(.5); }
+.j.ya .f::after { content: "Jugado"; inset: 0; display: grid; place-items: center; font-size: 22px; color: var(--amarillo); background: none; padding: 0; }
+.tabla { list-style: none; margin: 0 0 18px; padding: 0; }
+.tabla li { display: grid; grid-template-columns: 30px 46px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 8px 0; border-bottom: 2px solid var(--card); font-weight: 900; font-size: 17px; }
+.tabla .pos { font: 24px var(--titulo); color: var(--texto-tenue); }
+.tabla li:first-child .pos { color: var(--amarillo); }
+.tabla img, .tabla .rk-ini { width: 44px; height: 44px; border-radius: 50%; object-fit: contain; background: var(--card); }
+.tabla .rk-ini { background: var(--verde); }
+.tabla .nom { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tabla em { font: 21px var(--titulo); }
+.anuncio { max-width: none; margin: 32px var(--lado); border: 2px dashed var(--borde); font-size: 1rem; }
+.pie { background: var(--noche); border: 0; margin: 0; font-size: .95rem; padding: 26px 16px 34px; }
+.pie a { color: inherit; text-decoration: underline; text-underline-offset: 3px; display: inline-block; padding: 5px 2px; }
+.pie .copyright { font-size: .9rem !important; opacity: 1 !important; }
+
+/* ---------- Barra de abajo (teléfono) ---------- */
+.abajo { display: none; }
+@media (max-width: 820px) {
+  .menu { display: none; }
+  .barra .logo { margin-right: auto; font-size: 23px; }
+  .barra .logo img { width: 42px; height: 42px; }
+  .barra .perfil .nom:not(.completa) { display: none; }
+  .barra .perfil { padding: 3px; }
+  body { padding-bottom: calc(68px + env(safe-area-inset-bottom)); }
+  .abajo { display: flex; position: fixed; inset: auto 0 0; z-index: 40; background: var(--noche); padding: 5px 8px calc(5px + env(safe-area-inset-bottom)); }
+  .abajo a { flex: 1; display: grid; justify-items: center; gap: 1px; font-size: .84rem; font-weight: 900; color: var(--texto-tenue); padding: 6px 0; }
+  .abajo a.on { color: var(--amarillo); }
+  .abajo svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linejoin: round; stroke-linecap: round; }
+  .promo-app, .consent { bottom: calc(80px + env(safe-area-inset-bottom)); }
+}
+@media (max-width: 380px) { .barra .logo { font-size: 20px; } .barra { gap: 3px; } }
+@media (prefers-reduced-motion: reduce) { .b, .j .f img { transition: none; } }
