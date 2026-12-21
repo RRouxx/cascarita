@@ -8,26 +8,27 @@
   <meta name="robots" content="noindex">
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../assets/hub.css">
+  <link rel="stylesheet" href="/assets/marco.css">
   <style>
     .cta-wrap { max-width: 520px; margin: 0 auto; }
-    .tarjeta { background: var(--card); border: 1px solid var(--borde); border-radius: 16px; padding: 20px; margin: 14px 0; }
-    .tarjeta h2 { font-size: 1.15rem; margin: 0 0 12px; }
-    .tarjeta h3 { font-size: .95rem; margin: 18px 0 8px; color: var(--texto-tenue); text-transform: uppercase; letter-spacing: .04em; }
+    .tarjeta { background: var(--card); border-radius: 20px; padding: 20px; margin: 14px 0; }
+    .tarjeta h2 { font-size: 1.5rem; margin: 0 0 12px; }
+    .tarjeta h3 { font-size: .95rem; margin: 18px 0 8px; color: var(--texto-tenue); }
     .hero { display: flex; align-items: center; gap: 14px; }
     .hero img.masc { width: 92px; height: 92px; object-fit: contain; flex: none; }
-    .hero h1 { font-size: 1.45rem; margin: 0 0 4px; }
+    .hero h1 { font-size: 1.75rem; margin: 0 0 4px; }
     .hero p { margin: 0; color: var(--texto-tenue); }
     label.campo { display: block; margin: 12px 0 4px; font-weight: 700; font-size: .9rem; }
-    .campo-in { width: 100%; box-sizing: border-box; padding: 11px 12px; border-radius: 10px; border: 1px solid var(--borde); background: var(--bg, #0b1310); color: var(--texto); font-size: 1rem; }
+    .campo-in { width: 100%; box-sizing: border-box; padding: 11px 12px; border-radius: 10px; border: 2px solid var(--borde); background: var(--hondo); color: var(--texto); font-size: 1rem; }
     .campo-in:focus { outline: 2px solid var(--verde); border-color: transparent; }
     .ayuda { font-size: .8rem; color: var(--texto-tenue); margin-top: 4px; min-height: 1em; }
     .ayuda.mal { color: #ff6b6b; } .ayuda.bien { color: var(--verde); }
-    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 12px 16px; border-radius: 12px; border: none; font-weight: 800; font-size: 1rem; cursor: pointer; margin-top: 16px; }
-    .btn-verde { background: var(--verde); color: #04150b; } .btn-verde:hover { background: var(--verde-hov); }
-    .btn-gris { background: transparent; color: var(--texto); border: 1px solid var(--borde); } .btn-gris:hover { background: var(--card-hover); }
-    .btn-rojo { background: transparent; color: #ff6b6b; border: 1px solid #5a2a2a; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 50px; padding: 10px 18px; border-radius: 16px; border: none; font: 19px var(--titulo) !important; cursor: pointer; margin-top: 16px; }
+    .btn-verde { background: var(--amarillo); color: var(--tinta); box-shadow: 0 5px 0 var(--sol2); } .btn-verde:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--sol2); }
+    .btn-gris { background: var(--card-hover); color: var(--texto); } .btn-gris:hover { background: var(--borde); }
+    .btn-rojo { background: transparent; color: #ff9a94; border: 2px solid #8c3a38; }
     .btn:disabled { opacity: .6; cursor: default; }
-    .chico { width: auto; padding: 8px 12px; font-size: .85rem; margin-top: 0; }
+    .chico { width: auto; min-height: 42px; padding: 8px 14px; font-size: 16px !important; margin-top: 0; border-radius: 13px; }
     .enlaces { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-top: 14px; font-size: .9rem; }
     .enlaces a, a.lnk { color: var(--verde); cursor: pointer; }
     .o { display: flex; align-items: center; gap: 10px; color: var(--texto-tenue); font-size: .85rem; margin: 16px 0; }
@@ -50,7 +51,7 @@
     .check input { margin-top: 3px; width: 18px; height: 18px; flex: none; }
     .ficha { display: flex; align-items: center; gap: 14px; }
     .ficha .av { width: 76px; height: 76px; border-radius: 50%; background: #1d3a2a; object-fit: contain; border: 3px solid var(--verde); flex: none; }
-    .ficha .nombre { font-size: 1.35rem; font-weight: 800; display: flex; align-items: center; gap: 8px; }
+    .ficha .nombre { font: 1.6rem var(--titulo); display: flex; align-items: center; gap: 8px; }
     .ficha .nombre img { width: 26px; height: 26px; object-fit: contain; }
     .ficha .sub { color: var(--texto-tenue); font-size: .88rem; margin-top: 2px; }
     .sesion { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--borde); font-size: .92rem; }
@@ -64,7 +65,7 @@
 </head>
 <body>
   <header class="barra">
-    <a class="logo" href="../"><span class="pelota">⚽</span> Cascarita</a>
+    <a class="logo" href="/"><img src="/assets/cascara/listo.webp" alt="" width="46" height="46">Cascarita</a>
     <span class="creced">Mi cuenta</span>
   </header>
 
@@ -76,6 +77,7 @@
 
   <script src="../assets/avatares/catalogo.js"></script>
   <script src="../assets/hub.js"></script>
+  <script src="/assets/marco.js"></script>
   <script src="../assets/vitrina.js"></script>
   <script>
   (function () {
@@ -104,8 +106,10 @@
       return d;
     }
     function msg(el, texto, bien) { el.className = "msg " + (bien ? "bien" : "mal"); el.textContent = texto; }
-    function ocupado(btn, on, txt) { btn.disabled = on; if (txt) { btn.dataset.t = btn.dataset.t || btn.textContent; btn.textContent = on ? txt : btn.dataset.t; } }
+    function ocupado(btn, on, txt) { btn.disabled = on; if (txt) { btn.dataset.t = btn.dataset.t || btn.textContent; btn.textContent = on ? txt : btn.dataset.t; } else if (!on && btn.dataset.t) btn.textContent = btn.dataset.t; }
     function irVolver() { location.href = volver || "/cuenta/"; }
+    // El enlace del correo sirve una vez: se quita de la dirección Y de lo ya leído, o la página vuelve a mostrar el mismo formulario.
+    function enlaceUsado(k) { qs.delete(k); history.replaceState(null, "", "/cuenta/"); }
     function avisarHub(u) { try { window.Cascarita.fijarUsuario(u); } catch (e) {} }
 
     // ── Piezas reutilizables ──────────────────────────────────────────────────────
@@ -510,17 +514,17 @@
       barraFuerza(f.pw, document.getElementById("fz"));
       f.addEventListener("submit", async e => {
         e.preventDefault(); ocupado(btn, true, "Guardando…");
-        try { await pedir("/api/cuenta/reset", { t, contrasena: f.pw.value }); history.replaceState(null, "", "/cuenta/"); iniciar(); }
+        try { await pedir("/api/cuenta/reset", { t, contrasena: f.pw.value }); enlaceUsado("nueva"); S.aviso = "Listo: tu contraseña ya cambió y ya entraste. Cerramos tus otras sesiones."; iniciar(); }
         catch (err) { msg(m, err.message); ocupado(btn, false); }
       });
     }
 
     async function vistaVerificar(t) {
-      $app.innerHTML = `<div class="tarjeta"><h2>Confirmando tu correo…</h2><div class="msg"></div></div>`;
+      $app.innerHTML = `<div class="tarjeta"><h2>Tu correo</h2><div class="msg"></div></div>`;
       const m = $app.querySelector(".msg");
       try { await pedir("/api/cuenta/verificar", { t }); msg(m, "✓ Listo: tu correo quedó confirmado. Si olvidas tu contraseña, podrás recuperarla con él.", true); }
       catch (err) { msg(m, err.message); }
-      history.replaceState(null, "", "/cuenta/");
+      enlaceUsado("verificar");
       const b = document.createElement("button"); b.className = "btn btn-verde"; b.textContent = "Ir a mi cuenta"; b.addEventListener("click", iniciar);
       $app.querySelector(".tarjeta").appendChild(b);
     }
@@ -546,6 +550,7 @@
       if (!S.cuenta.usuario) return (qs.get("crear") !== null || location.hash === "#registro") ? vistaRegistro() : vistaEntrar();
       if (!S.cuenta.usuario.perfilCompleto) return vistaCompletar();
       vistaCuenta();
+      if (S.aviso) { const d = document.createElement("div"); d.setAttribute("role", "status"); msg(d, S.aviso, true); $app.prepend(d); S.aviso = ""; scrollTo(0, 0); }
     }
     iniciar();
   })();

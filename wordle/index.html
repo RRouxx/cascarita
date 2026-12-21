@@ -19,6 +19,7 @@
   <meta name="twitter:description" content="Adivina al jugador de la Liga MX con pistas. Un reto nuevo cada día.">
   <meta name="twitter:image" content="https://cascaritas.com.mx/assets/og.png">
   <link rel="stylesheet" href="../assets/hub.css">
+  <link rel="stylesheet" href="/assets/marco.css">
   <style>
     .sub { text-align:center; color:var(--texto-tenue); margin:-14px 0 18px; font-size:.9rem; }
     .modos { display:flex; justify-content:center; gap:8px; margin-bottom:16px; }
@@ -42,8 +43,8 @@
     .fila.cabecera { margin-bottom:8px; }
     .fila.cabecera .celda {
       background:transparent; color:var(--texto-tenue);
-      font-size:.66rem; text-transform:uppercase; letter-spacing:.04em;
-      font-weight:700; min-height:auto; padding:2px;
+      font-size:.66rem; text-transform:uppercase; letter-spacing:0; word-break:normal;
+      font-weight:700; min-height:auto; padding:2px 0;
     }
     .celda {
       display:flex; align-items:center; justify-content:center; text-align:center;
@@ -114,7 +115,7 @@
 <body>
 
   <header class="barra">
-    <a class="logo" href="../"><span class="pelota">⚽</span> Cascarita</a>
+    <a class="logo" href="/"><img src="/assets/cascara/listo.webp" alt="" width="46" height="46">Cascarita</a>
     <span class="creced">¿Quién es?</span>
   </header>
 
@@ -178,6 +179,7 @@
   </footer>
 
   <script src="../assets/hub.js"></script>
+  <script src="/assets/marco.js"></script>
   <script src="../data/jugadores.js"></script>
   <script src="../data/jugadores_global.js"></script>
   <script>

@@ -5,9 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>DT Liga MX — abre sobres y arma tu club de cartas | Cascarita</title>
 <meta name="description" content="Modo Director Técnico idle: abre sobres con jugadores reales de Liga MX, arma tu XI, gana mientras no estás y sube de división.">
-<meta name="theme-color" content="#0a1410">
+<meta name="theme-color" content="#052417">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎩</text></svg>">
 <link rel="stylesheet" href="../assets/hub.css">
+<link rel="stylesheet" href="/assets/marco.css">
 <style>
   :root{
     --bg:#0a1410;--panel:#0f1d16;--panel2:#122419;--line:#1e3a2a;--txt:#eaf5ee;--soft:#8fb3a0;--t3:#5f7d6c;
@@ -208,7 +209,7 @@
   /* Overlays */
   .ov{position:fixed;inset:0;background:rgba(4,10,7,.82);display:none;align-items:center;justify-content:center;padding:18px;z-index:50}
   .ov.on{display:flex}
-  .modal{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;max-width:340px;width:100%;text-align:center}
+  .modal{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;max-width:340px;width:100%;min-width:0;text-align:center}
   .modal h2{margin:0 0 6px;font-size:19px}
   .modal p{color:var(--soft);font-size:13px;margin:6px 0}
   /* Revelado de sobre */
@@ -411,6 +412,7 @@
 
 <script src="../data/manager-pool.js"></script>
 <script src="../assets/hub.js"></script>
+<script src="/assets/marco.js" data-sinabajo></script>
 <script>
 (function(){
   "use strict";

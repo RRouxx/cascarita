@@ -9,6 +9,7 @@
   <!-- Página que el service worker muestra cuando no hay red y la página pedida no está guardada.
        Se sirve en /offline. Todo lo que usa está en el SHELL de sw.js (hub.css + la pose), así que carga sin internet. -->
   <link rel="stylesheet" href="/assets/hub.css">
+  <link rel="stylesheet" href="/assets/marco.css">
   <style>
     .sinred { max-width:440px; margin:40px auto 0; text-align:center; }
     .sinred img { width:190px; height:auto; display:block; margin:0 auto 6px; }
@@ -20,7 +21,7 @@
 </head>
 <body>
   <header class="barra">
-    <a class="logo" href="/"><span class="pelota">⚽</span> Cascarita</a>
+    <a class="logo" href="/"><img src="/assets/cascara/listo.webp" alt="" width="46" height="46">Cascarita</a>
   </header>
   <main class="contenedor">
     <div class="sinred">

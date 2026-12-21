@@ -29,6 +29,9 @@
 @media (max-height: 700px) { .pantalla { gap: 8px; padding: 12px 14px 16px; } .pantalla img { max-height: 84px; width: auto; } .pantalla h2 { font-size: 27px; } .pantalla .puntos { font-size: 58px; } .pantalla .acciones { flex-wrap: nowrap; gap: 9px; } .pantalla .acciones .b { padding-inline: 16px; } }
 @media (max-height: 600px) { .pantalla { padding-bottom: 50px; } }
 
+.teclas { display: none; }
+@media (hover: hover) and (pointer: fine) { .teclas { display: block; } }
+
 /* Columna de al lado */
 .lado h2 { font-size: 28px; margin-bottom: 10px; }
 .lado .cab { margin-bottom: 6px; } .lado .cab h2 { font-size: 28px; margin: 0; }

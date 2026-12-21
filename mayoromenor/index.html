@@ -19,6 +19,7 @@
   <meta name="twitter:description" content="¿Quién metió más goles? Adivina y encadena aciertos.">
   <meta name="twitter:image" content="https://cascaritas.com.mx/assets/og.png">
   <link rel="stylesheet" href="../assets/hub.css">
+  <link rel="stylesheet" href="/assets/marco.css">
   <style>
     .sub { text-align:center; color:var(--texto-tenue); margin:-14px 0 14px; font-size:.9rem; }
     .modos { display:flex; justify-content:center; gap:8px; margin-bottom:14px; }
@@ -56,7 +57,7 @@
       width:40px; height:40px; border-radius:50%; display:flex; align-items:center; justify-content:center;
       border:3px solid var(--bg); z-index:2;
     }
-    @media (max-width:520px){ .vs { left:50%; top:calc(50% - 6px); } }
+    @media (max-width:520px){ .vs { position:relative; left:auto; top:auto; transform:none; margin:-20px auto; } }
 
     .botones { display:flex; flex-direction:column; gap:8px; margin-top:8px; }
     .btn-mm {
@@ -85,7 +86,7 @@
 <body>
 
   <header class="barra">
-    <a class="logo" href="../"><span class="pelota">⚽</span> Cascarita</a>
+    <a class="logo" href="/"><img src="/assets/cascara/listo.webp" alt="" width="46" height="46">Cascarita</a>
     <span class="creced">Mayor o menor</span>
   </header>
 
@@ -110,6 +111,7 @@
   </footer>
 
   <script src="../assets/hub.js"></script>
+  <script src="/assets/marco.js"></script>
   <script src="../data/jugadores.js"></script>
   <script src="../data/jugadores_global.js"></script>
   <script>

@@ -76,6 +76,14 @@ async function mandarVerificacion(env, fila, origen) {
   return enviarCorreo(env, fila.email, correoVerificar(fila.usuario || fila.nombre, origen + "/cuenta/?verificar=" + encodeURIComponent(t)));
 }
 // Marca usado y devuelve el token si es válido (de ese tipo, sin usar, sin vencer). Atómico: UPDATE … RETURNING.
+// Lo mira sin gastarlo: una contraseña que no cumple no debe quemar el enlace.
+async function mirarToken(env, t, tipo) {
+  if (!t) return null;
+  try {
+    return await env.cascarita.prepare("SELECT usuario_id FROM tokens_cuenta WHERE hash = ? AND tipo = ? AND usado = 0 AND expira > ?")
+      .bind(await sha256(String(t)), tipo, Date.now()).first();
+  } catch { return null; }
+}
 async function usarToken(env, t, tipo) {
   if (!t) return null;
   try {
@@ -241,12 +249,14 @@ export async function rutasCuenta(request, env, url, ctx, deps) {
   }
 
   if (p === "/api/cuenta/reset") {
-    const r = await usarToken(env, b.t, "reset");
-    if (!r) return json({ error: "El enlace venció o ya se usó. Pide otro en «¿Olvidaste tu contraseña?»." }, 400);
+    const VENCIDO = "El enlace venció o ya se usó. Pide otro en «¿Olvidaste tu contraseña?».";
+    const r = await mirarToken(env, b.t, "reset");
+    if (!r) return json({ error: VENCIDO }, 400);
     const f = await filaPorId(env, r.usuario_id);
     if (!f) return json({ error: "La cuenta ya no existe." }, 404);
     const vp = validarContrasena(b.contrasena, { usuario: f.usuario, correo: f.email });
-    if (!vp.ok) return json({ error: vp.error + " Pide otro enlace para intentarlo de nuevo." }, 400);
+    if (!vp.ok) return json({ error: vp.error }, 400);
+    if (!await usarToken(env, b.t, "reset")) return json({ error: VENCIDO }, 400);
     const h = await hashContrasena(b.contrasena);
     // Abrió un enlace que llegó a ese correo: el correo es suyo.
     await env.cascarita.prepare("UPDATE usuarios SET pass_hash = ?, pass_sal = ?, pass_iter = ?, verificado = 1 WHERE id = ?").bind(h.hash, h.sal, h.iter, f.id).run();

@@ -1,6 +1,6 @@
 /* Cascarita — lo común de la página de un juego (rediseño, Fase 5). Va después de hub.js:
      <script src="../assets/juego.js" data-tabla="penales" data-sigue="atajadas,tiroalangulo,beisbol,wordle"></script>
-   Pone el menú de arriba, la barra de abajo del teléfono, la racha, la tabla del juego y «Sigue con estos».
+   Pone la tabla del juego y «Sigue con estos»; el menú y la racha los pone marco.js, que va antes.
    Al guardar un resultado: Cascarita.guardarResultado(...).then(Juego.recargarTabla) */
 window.Juego = (function () {
   const yo = document.currentScript.dataset, esc = Cascarita.escH;
@@ -12,20 +12,6 @@ window.Juego = (function () {
     comparador: "Comparador", cancha: "Cancha", maneja: "Maneja y escucha"
   };
   const aqui = location.pathname.split("/").filter(Boolean)[0] || "";
-  const mete = (padre, html) => { padre.insertAdjacentHTML("beforeend", html); };
-
-  // ---- Barra de arriba y de abajo ----
-  const barra = document.querySelector(".barra");
-  if (barra) {
-    mete(barra, '<nav class="menu" aria-label="Principal"><a href="/#hoy">Reto de hoy</a><a href="/#juegos">Juegos</a><a href="/quiniela/">Quiniela</a><a href="/cuenta/#logros">Logros</a></nav>');
-    const r = Cascarita.racha();
-    if (r.dias >= 1) mete(barra, `<a class="fuego" href="/#dia" aria-label="Racha de ${r.dias} día${r.dias === 1 ? "" : "s"}"><svg viewBox="0 0 22 26" aria-hidden="true"><path d="M11 1c1 5 8 7 8 15a8 8 0 0 1-16 0c0-4 2-6 4-8 0 3 1 4 2 4 2-3 0-7 2-11z" fill="#ff7a1f"/><path d="M11 13c1 3 4 3 4 7a4 4 0 0 1-8 0c0-3 3-4 4-7z" fill="#ffd23a"/></svg><span>${r.dias}</span></a>`);
-  }
-  mete(document.body, `<nav class="abajo" aria-label="Accesos">
-    <a href="/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/></svg>Inicio</a>
-    <a href="/#hoy"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></svg>Reto</a>
-    <a class="on" href="/#juegos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8h10a5 5 0 0 1 5 5v2a3 3 0 0 1-6 1H8a3 3 0 0 1-6-1v-2a5 5 0 0 1 5-5zM8 11v3M6.5 12.5h3"/></svg>Juegos</a>
-    <a href="/cuenta/"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4.5"/><path d="M4 21c0-5 4-7 8-7s8 2 8 7"/></svg>Perfil</a></nav>`);
 
   // ---- Columna de al lado: tabla y siguientes juegos ----
   const lado = document.querySelector(".lado");

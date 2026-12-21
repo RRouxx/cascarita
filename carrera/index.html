@@ -19,6 +19,7 @@
   <meta name="twitter:description" content="De la cantera a Europa. ¿Rompes el maleficio del quinto partido?">
   <meta name="twitter:image" content="https://cascaritas.com.mx/assets/og.png">
   <link rel="stylesheet" href="../assets/hub.css">
+  <link rel="stylesheet" href="/assets/marco.css">
   <style>
     .sub { text-align:center; color:var(--texto-tenue); margin:-14px 0 14px; font-size:.9rem; }
     .caja { max-width:560px; margin:0 auto; }
@@ -34,9 +35,9 @@
 
     /* ---- setup ---- */
     .paso-titulo { text-align:center; font-weight:800; margin:18px 0 10px; }
-    .fila-pos { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-bottom:18px; }
+    .fila-pos { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; margin-bottom:18px; }
     .pos-btn {
-      background:var(--card); border:1px solid var(--borde); border-radius:12px; padding:14px 6px;
+      background:var(--card); border:1px solid var(--borde); border-radius:12px; padding:14px 2px; font-size:clamp(.8rem, 3.4vw, 1rem);
       text-align:center; cursor:pointer; font-weight:800; color:var(--texto);
       transition:transform .1s ease, border-color .12s ease;
     }
@@ -284,7 +285,7 @@
 <body>
 
   <header class="barra">
-    <a class="logo" href="../"><span class="pelota">⚽</span> Cascarita</a>
+    <a class="logo" href="/"><img src="/assets/cascara/listo.webp" alt="" width="46" height="46">Cascarita</a>
   </header>
 
   <main class="contenedor">
@@ -350,6 +351,7 @@
 
   <script src="../data/clubes.js"></script>
   <script src="../assets/hub.js"></script>
+  <script src="/assets/marco.js"></script>
   <script>
   (function () {
     const $ = id => document.getElementById(id);
