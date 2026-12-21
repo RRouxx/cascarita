@@ -9,7 +9,7 @@
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/assets/icon-180.png">
   <link rel="manifest" href="/manifest.webmanifest">
-  <meta name="theme-color" content="#0b1310">
+  <meta name="theme-color" content="#052417">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Cascarita">
@@ -26,405 +26,194 @@
   <meta name="twitter:description" content="31 juegos gratis de la Liga MX. Un reto nuevo cada día: adivina al jugador, arma tu quinteto de la jornada, compite en el ranking. Sin registro.">
   <meta name="twitter:image" content="https://cascaritas.com.mx/assets/og.png?v=5">
   <link rel="stylesheet" href="assets/hub.css">
-  <style>
-    /* Marcadores en vivo (Liga MX · ESPN) */
-    .live-strip { display:flex; gap:8px; overflow-x:auto; max-width:640px; margin:0 auto 14px; padding-bottom:4px; scrollbar-width:none; }
-    .live-strip::-webkit-scrollbar { display:none; }
-    .live-m { flex:none; min-width:120px; background:var(--card); border:1px solid var(--borde); border-radius:12px; padding:8px 11px; }
-    .live-m.live { border-color:color-mix(in srgb,var(--acento) 55%,var(--borde)); }
-    .live-m .lm-top { display:flex; align-items:center; gap:5px; font-size:.6rem; color:var(--texto-tenue); text-transform:uppercase; letter-spacing:.04em; margin-bottom:4px; }
-    .live-m .lm-dot { width:7px; height:7px; border-radius:50%; background:var(--acento); flex:none; }
-    .live-m:not(.live) .lm-dot { display:none; }
-    @media (prefers-reduced-motion:no-preference){ .live-m.live .lm-dot { animation:latido 1.3s infinite; } }
-    @keyframes latido { 0%,100%{opacity:1} 50%{opacity:.25} }
-    .live-m .lm-row { display:flex; justify-content:space-between; gap:10px; font-size:.9rem; font-weight:700; }
-    .live-m .lm-row .sc { font-variant-numeric:tabular-nums; }
-
-    /* Panel del día: racha + retos diarios */
-    .panel-dia { max-width:640px; margin:0 auto 18px; background:linear-gradient(118deg,color-mix(in srgb,var(--amarillo) 9%,transparent),transparent 62%),var(--card); border:1px solid var(--borde); border-radius:16px; padding:14px 16px; }
-    .pd-head { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:12px; }
-    .pd-racha { display:flex; align-items:center; gap:11px; min-width:0; }
-    .pd-escudo { width:46px; height:46px; flex:none; }
-    .pd-escudo.apagado { filter:grayscale(1); opacity:.5; }
-    .pd-prog { display:flex; align-items:center; gap:8px; }
-    .pd-prog > div { text-align:right; }
-    .pd-cofre { width:42px; height:42px; flex:none; transition:transform .3s; }
-    .pd-cofre.abierto { transform:scale(1.08); }
-    /* Semana de la racha (kit de Retos Diarios) */
-    .pd-semana { display:grid; grid-template-columns:repeat(7,1fr); gap:6px; margin:0 0 10px; }
-    .ps-dia { display:flex; flex-direction:column; align-items:center; gap:3px; font-size:.62rem; color:var(--texto-tenue); font-weight:700; }
-    .ps-dia img, .ps-dia .ps-vacio { width:30px; height:30px; }
-    .ps-dia .ps-vacio { border-radius:8px; border:2px dashed var(--borde); box-sizing:border-box; }
-    .ps-dia.hoy { color:var(--texto); }
-    .pd-cofre-txt { font-size:.8rem; color:var(--texto-tenue); margin:0 0 10px; line-height:1.35; }
-    .pd-cofre-txt b { color:var(--amarillo); }
-    .pd-cofre-txt a { color:var(--verde); font-weight:800; text-decoration:none; }
-    .pd-racha-n { display:block; font-size:1.02rem; }
-    .pd-racha small { color:var(--texto-tenue); font-size:.8rem; }
-    .pd-prog { text-align:right; flex:none; }
-    .pd-prog b { font-size:1.35rem; font-variant-numeric:tabular-nums; }
-    .pd-prog small { display:block; color:var(--texto-tenue); font-size:.66rem; text-transform:uppercase; letter-spacing:.05em; }
-    .pd-chips { display:flex; gap:8px; overflow-x:auto; padding-bottom:4px; scrollbar-width:none; }
-    .pd-chips::-webkit-scrollbar { display:none; }
-    .pd-chip { flex:none; width:74px; display:flex; flex-direction:column; align-items:center; gap:4px; padding:10px 4px; background:var(--card-hover); border:1px solid var(--borde); border-radius:13px; text-decoration:none; color:var(--texto); position:relative; }
-    .pd-chip .pc-ic { font-size:1.55rem; line-height:1; }
-    .pd-chip .pc-nm { font-size:.6rem; text-align:center; line-height:1.15; color:var(--texto-tenue); }
-    .pd-chip.done { border-color:var(--verde); opacity:.85; }
-    .pd-chip.done .pc-check { position:absolute; top:-6px; right:-6px; width:18px; height:18px; border-radius:50%; background:var(--verde); color:#04150b; font-size:.72rem; font-weight:900; display:flex; align-items:center; justify-content:center; }
-    .pd-chip.hoy { outline:2px solid var(--amarillo); }
-    .pd-chip .pc-star { position:absolute; top:-7px; left:-6px; font-size:.85rem; }
-    .pd-share { width:100%; margin-top:12px; padding:11px; background:var(--verde); color:#04140b; font-weight:800; font-size:.92rem; border:0; border-radius:12px; cursor:pointer; font-family:inherit; }
-    .pd-share:active { transform:scale(.99); }
-    .pd-share.copiado { background:var(--amarillo); color:#150f00; }
-    /* Bienvenida de primera visita (solo la 1a vez) */
-    .bienvenida { position:relative; display:none; align-items:center; gap:14px; margin-bottom:14px;
-      background:linear-gradient(135deg, color-mix(in srgb,var(--verde) 16%, var(--card)), var(--card));
-      border:1px solid var(--borde); border-left:4px solid var(--verde); border-radius:16px; padding:15px 16px; }
-    .bienvenida .bv-cascara { width:84px; height:auto; flex:none; align-self:center; }
-    .bienvenida .bv-txt { flex:1; min-width:0; }
-    .bienvenida h2 { font-size:1.05rem; margin:0 0 3px; }
-    .bienvenida p { font-size:.86rem; color:var(--texto-tenue); margin:0 0 10px; line-height:1.4; }
-    .bienvenida .bv-cta { display:inline-block; background:var(--verde); color:#04140b; font-weight:800;
-      font-size:.88rem; text-decoration:none; border-radius:10px; padding:9px 15px; }
-    .bienvenida .bv-cta:active { transform:scale(.98); }
-    .bienvenida .bv-x { position:absolute; top:8px; right:10px; background:none; border:0; color:var(--texto-tenue);
-      font-size:1rem; cursor:pointer; line-height:1; padding:2px 5px; }
-    @media (max-width:520px){ .bienvenida { align-items:flex-start; } }
-  </style>
+  <link rel="stylesheet" href="assets/portada.css">
+  <link rel="preload" href="/assets/fuentes/lilita-one.woff2" as="font" type="font/woff2" crossorigin>
 </head>
 <body>
 
   <header class="barra">
-    <a class="logo" href="/"><span class="pelota">⚽</span> Cascarita</a>
-    <span class="creced">Fútbol mexicano · un reto diario</span>
+    <a class="logo" href="/"><img src="/assets/cascara/listo.webp" alt="" width="46" height="46">Cascarita</a>
+    <nav class="menu" aria-label="Principal"><a href="#hoy">Reto de hoy</a><a href="#juegos">Juegos</a><a href="quiniela/">Quiniela</a><a href="/cuenta/#logros">Logros</a></nav>
+    <a class="fuego" id="fuego" href="#dia" hidden><svg viewBox="0 0 22 26" aria-hidden="true"><path d="M11 1c1 5 8 7 8 15a8 8 0 0 1-16 0c0-4 2-6 4-8 0 3 1 4 2 4 2-3 0-7 2-11z" fill="#ff7a1f"/><path d="M11 13c1 3 4 3 4 7a4 4 0 0 1-8 0c0-3 3-4 4-7z" fill="#ffd23a"/></svg><span id="fuegoN"></span></a>
   </header>
 
-  <main class="contenedor">
-
-    <!-- Bienvenida de primera visita (solo la 1a vez; para el que llega de WhatsApp) -->
-    <section class="bienvenida" id="bienvenida">
-      <button class="bv-x" id="bvCerrar" type="button" aria-label="Cerrar">✕</button>
-      <img class="bv-cascara" src="/assets/cascara/senalar.webp" alt="El Cáscara" width="84" height="84">
-      <div class="bv-txt">
-        <h2>¡Bienvenido a Cascarita! 🇲🇽</h2>
-        <p>Juegos diarios de fútbol mexicano — <b>gratis, sin registro</b> y en tu celular. Empieza por el reto de hoy 👇</p>
-        <a class="bv-cta" id="bvJugar" href="#panelDia">▶ Jugar el reto de hoy</a>
+  <main>
+    <!-- Reto de hoy (lo elige el script; sin JavaScript queda la invitación a los juegos) -->
+    <section class="hero" id="hoy">
+      <img id="heroImg" alt="" width="1440" height="810" hidden>
+      <div class="hero-t">
+        <h1 class="sello">El reto diario del fútbol mexicano</h1>
+        <h2 id="heroNom">Un juego nuevo cada día</h2>
+        <p id="heroTxt">Juega gratis y sin registro, arma tu racha y vuelve mañana.</p>
+        <div class="fila"><a class="b" id="heroJugar" href="#juegos">Jugar ahora</a><button class="b s" type="button" data-comparte>Retar a mis amigos</button></div>
       </div>
     </section>
 
-    <div class="encabezado">
-      <h1>El reto diario del fútbol mexicano</h1>
-      <p>Un reto nuevo cada día. Juega, arma tu racha y vuelve mañana. 🔥</p>
-    </div>
+    <!-- Tu día: racha, semana y cofre (el hábito) -->
+    <section class="dia" id="dia" aria-label="Tu día" hidden>
+      <div class="racha"><img id="rachaImg" class="apagado" src="/assets/retos/streak-day.svg" alt="" width="56" height="56"><div><b id="rachaN"></b><small id="rachaSub"></small></div></div>
+      <div class="semana" id="semana" aria-label="Tu semana"></div>
+      <div class="cofre"><img id="cofreImg" src="/assets/retos/chest-gold-closed.svg" alt="" width="60" height="60"><span id="cofreTxt"></span></div>
+    </section>
 
     <!-- Marcadores en vivo (Liga MX · ESPN, gratis) -->
-    <div class="live-strip" id="liveStrip" style="display:none"></div>
+    <div class="live-strip" id="liveStrip" hidden></div>
 
-    <!-- Panel del día: racha + retos diarios (el hábito) -->
-    <section class="panel-dia" id="panelDia" style="display:none">
-      <div class="pd-head">
-        <div class="pd-racha">
-          <img class="pd-escudo apagado" id="pdEscudo" src="/assets/retos/streak-day.svg" alt="" width="46" height="46">
-          <div><b class="pd-racha-n" id="pdRachaN"></b><small id="pdRachaSub"></small></div>
-        </div>
-        <div class="pd-prog">
-          <img class="pd-cofre" id="pdCofre" src="/assets/retos/chest-gold-closed.svg" alt="Cofre del día" width="42" height="42">
-          <div><b><span id="pdHechos">0</span>/<span id="pdTotal">0</span></b><small>retos de hoy</small></div>
-        </div>
-      </div>
-      <div class="pd-semana" id="pdSemana" aria-label="Tu semana"></div>
-      <div class="pd-cofre-txt" id="pdCofreTxt"></div>
-      <div class="pd-chips" id="pdChips"></div>
-      <button class="pd-share" id="pdShare" type="button">⚡ Reta a tus amigos</button>
+    <section class="sec" id="secRetos" hidden>
+      <div class="cab"><h2>Tus 10 retos de hoy</h2><p id="retosTxt"></p></div>
+      <div class="carril" id="retos"></div>
     </section>
 
-    <div class="tabs-portada" id="tabsPortada">
-      <button class="tabp on" data-cat="destacados">⭐ Destacados</button>
-      <button class="tabp" data-cat="adivina">🧠 Adivina</button>
-      <button class="tabp" data-cat="manager">🎮 Manager</button>
-      <button class="tabp" data-cat="habilidad">⚡ Habilidad</button>
-      <button class="tabp" data-cat="deportes">🏀 Más deportes</button>
-      <button class="tabp" data-cat="casual">👀 Para todos</button>
-      <button class="tabp" data-cat="todos">🕹️ Todos</button>
-    </div>
+    <section class="deportes" aria-label="Más deportes">
+      <a href="beisbol/" style="--c:#8c1d2c"><img src="/assets/portadas/beisbol.webp" alt="" width="640" height="360" loading="lazy"><div><h3>Béisbol</h3><p>Vuélate la barda en 12 lanzamientos</p></div></a>
+      <a href="basquet/" style="--c:#5a1e86"><img src="/assets/portadas/basquet.webp" alt="" width="640" height="360" loading="lazy"><div><h3>Básquet</h3><p>45 segundos hasta la chicharra</p></div></a>
+      <a href="boliche/" style="--c:#1c1a80"><img src="/assets/portadas/boliche.webp" alt="" width="640" height="360" loading="lazy"><div><h3>Boliche</h3><p>Busca la chuza en la pista del día</p></div></a>
+    </section>
 
-    <section class="grid-juegos">
+    <section class="sec" id="juegos">
+      <div class="cab"><h2>Todos los juegos</h2><input class="busca" id="busca" type="search" placeholder="Busca un juego" aria-label="Busca un juego"></div>
+      <div class="filtros" id="filtros">
+        <button type="button" data-f="" aria-pressed="true">Todos</button>
+        <button type="button" data-f="adivina" aria-pressed="false">Adivina</button>
+        <button type="button" data-f="manager" aria-pressed="false">Manager</button>
+        <button type="button" data-f="habilidad" aria-pressed="false">Habilidad</button>
+        <button type="button" data-f="deportes" aria-pressed="false">Más deportes</button>
+        <button type="button" data-f="casual" aria-pressed="false">Para todos</button>
+      </div>
+      <!-- Juego nuevo: su tarjeta aquí + su imagen en assets/portadas/ (scripts/build-portadas.mjs) -->
+      <div class="catalogo" id="catalogo">
+        <a class="j" href="dt/" data-cat="manager"><span class="f"><img src="/assets/portadas/dt.webp" alt="" width="640" height="360" loading="lazy"></span><h3>DT</h3><p>Abre sobres, arma tu once y sube de división</p></a>
+        <a class="j" href="carrera/" data-cat="manager"><span class="f"><img src="/assets/portadas/carrera.webp" alt="" width="640" height="360" loading="lazy"></span><h3>Carrera</h3><p>De la cantera al Mundial, decisión por decisión</p></a>
+        <a class="j nuevo" href="beisbol/" data-cat="habilidad deportes"><span class="f"><img src="/assets/portadas/beisbol.webp" alt="" width="640" height="360" loading="lazy"></span><h3>Béisbol del día</h3><p>12 lanzamientos para volarte la barda</p></a>
+        <a class="j nuevo" href="basquet/" data-cat="habilidad deportes"><span class="f"><img src="/assets/portadas/basquet.webp" alt="" width="640" height="360" loading="lazy"></span><h3>Básquet del día</h3><p>45 segundos hasta la chicharra</p></a>
+        <a class="j nuevo" href="boliche/" data-cat="habilidad deportes"><span class="f"><img src="/assets/portadas/boliche.webp" alt="" width="640" height="360" loading="lazy"></span><h3>Boliche del día</h3><p>Cinco cuadros con un dedo</p></a>
+        <a class="j" href="wordle/" data-cat="adivina"><span class="f"><img src="/assets/portadas/wordle.webp" alt="" width="640" height="360" loading="lazy"></span><h3>¿Quién es?</h3><p>Adivina al jugador misterioso con pistas</p></a>
+        <a class="j" href="conecta/" data-cat="adivina"><span class="f"><img src="/assets/portadas/conecta.webp" alt="" width="640" height="360" loading="lazy"></span><h3>Conecta</h3><p>16 futbolistas y cuatro grupos secretos</p></a>
+        <a class="j" href="trivia/" data-cat="adivina"><span class="f"><img src="/assets/portadas/trivia.webp" alt="" width="640" height="360" loading="lazy"></span><h3>Trivia diaria</h3><p>Cinco preguntas nuevas cada día</p></a>
+        <a class="j" href="penales/" data-cat="habilidad"><span class="f"><img src="/assets/portadas/penales.webp" alt="" width="640" height="360" loading="lazy"></span><h3>Penales del día</h3><p>Tanda de cinco contra el portero del día</p></a>
+        <a class="j" href="draft/" data-cat="manager"><span class="f"><img src="/assets/portadas/draft.webp" alt="" width="640" height="360" loading="lazy"></span><h3>El Draft</h3><p>Carta por carta, arma tu once</p></a>
+        <a class="j" href="quiniela/" data-cat="manager"><span class="f"><img src="/assets/portadas/quiniela.webp" alt="" width="640" height="360" loading="lazy"></span><h3>Quiniela</h3><p>Pronostica la Liga MX con tu grupo</p></a>
+        <a class="j" href="toques/" data-cat="manager"><span class="f"><img src="/assets/portadas/toques.webp" alt="" width="640" height="360" loading="lazy"></span><h3>Toques</h3><p>Domina el balón del potrero al Mundial</p></a>
+        <a class="j" href="contragolpe/" data-cat="habilidad casual"><span class="f"><img src="/assets/portadas/contragolpe.webp" alt="" width="640" height="360" loading="lazy"></span><h3>Contragolpe</h3><p>Corre, esquiva y junta balones dorados</p></a>
+        <a class="j" href="atajadas/" data-cat="habilidad"><span class="f"><img src="/assets/portadas/atajadas.webp" alt="" width="640" height="360" loading="lazy"></span><h3>Atajadas</h3><p>Lee la seña del tirador y vuela</p></a>
+        <a class="j" href="tiroalangulo/" data-cat="habilidad"><span class="f"><img src="/assets/portadas/tiroalangulo.webp" alt="" width="640" height="360" loading="lazy"></span><h3>Tiro al Ángulo</h3><p>45 segundos de puntería, sin darle al árbitro</p></a>
+        <a class="j" href="mayoromenor/" data-cat="adivina"><span class="f"><img src="/assets/portadas/mayoromenor.webp" alt="" width="640" height="360" loading="lazy"></span><h3>Mayor o menor</h3><p>¿Quién metió más goles?</p></a>
+        <a class="j" href="orbita/" data-cat="adivina"><span class="f"><img src="/assets/portadas/orbita.webp" alt="" width="640" height="360" loading="lazy"></span><h3>Órbita</h3><p>Cada intento te dice qué tan cerca estás</p></a>
+        <a class="j" href="costomas/" data-cat="adivina"><span class="f"><img src="/assets/portadas/costomas.webp" alt="" width="640" height="360" loading="lazy"></span><h3>¿Quién costó más?</h3><p>Los fichajes más caros de la historia</p></a>
+        <a class="j" href="escudos/" data-cat="adivina"><span class="f"><img src="/assets/portadas/escudos.webp" alt="" width="640" height="360" loading="lazy"></span><h3>Escudos</h3><p>¿De qué club es? Diez nuevos cada día</p></a>
+        <a class="j" href="trayectoria/" data-cat="adivina"><span class="f"><img src="/assets/portadas/trayectoria.webp" alt="" width="640" height="360" loading="lazy"></span><h3>La Trayectoria</h3><p>Adivina al jugador por sus equipos</p></a>
+        <a class="j" href="banderas/" data-cat="adivina casual"><span class="f"><img src="/assets/portadas/banderas.webp" alt="" width="640" height="360" loading="lazy"></span><h3>Banderas</h3><p>Adivina el país, sin saber de fútbol</p></a>
+        <a class="j" href="memorama/" data-cat="adivina casual"><span class="f"><img src="/assets/portadas/memorama.webp" alt="" width="640" height="360" loading="lazy"></span><h3>Memorama</h3><p>Ocho pares de escudos escondidos</p></a>
+        <a class="j" href="manager/" data-cat="manager"><span class="f"><img src="/assets/portadas/manager.webp" alt="" width="640" height="360" loading="lazy"></span><h3>Mini-manager semanal</h3><p>Tu quinteto suma según la jornada real</p></a>
+        <a class="j" href="pingpong/" data-cat="casual deportes"><span class="f"><img src="/assets/portadas/pingpong.webp" alt="" width="640" height="360" loading="lazy"></span><h3>Ping Pong</h3><p>A siete puntos contra la máquina</p></a>
+        <a class="j" href="bingo/" data-cat="casual"><span class="f"><img src="/assets/portadas/bingo.webp" alt="" width="640" height="360" loading="lazy"></span><h3>Bingo del partido</h3><p>Márcalo mientras ves el partido</p></a>
+        <a class="j" href="perfil/" data-cat="casual"><span class="f"><img src="/assets/portadas/perfil.webp" alt="" width="640" height="360" loading="lazy"></span><h3>¿Qué aficionado eres?</h3><p>Ocho preguntas y te lo decimos</p></a>
+        <a class="j" href="munchies/" data-cat="casual"><span class="f"><img src="/assets/portadas/munchies.webp" alt="" width="640" height="360" loading="lazy"></span><h3>Munchies Rush</h3><p>Atiende la dulcería antes de que se enojen</p></a>
+        <a class="j" href="vitrina/" data-cat="habilidad casual"><span class="f"><img src="/assets/portadas/vitrina.webp" alt="" width="640" height="360" loading="lazy"></span><h3>La Vitrina</h3><p>Junta tríos y vacía los estantes</p></a>
+        <a class="j" href="comparador/" data-cat="adivina"><span class="f"><img src="/assets/portadas/comparador.webp" alt="" width="640" height="360" loading="lazy"></span><h3>Comparador</h3><p>Dos jugadores frente a frente</p></a>
+        <a class="j" href="cancha/" data-cat=""><span class="f"><img src="/assets/portadas/cancha.webp" alt="" width="640" height="360" loading="lazy"></span><h3>Cancha</h3><p>Las alineaciones de la jornada en el campo</p></a>
+        <a class="j" href="maneja/" data-cat=""><span class="f"><img src="/assets/portadas/maneja.webp" alt="" width="640" height="360" loading="lazy"></span><h3>Maneja y escucha</h3><p>La radio de tu ciudad con vibra de carretera</p></a>
+      </div>
+      <p id="nada" hidden>No hay ningún juego con ese nombre.</p>
+    </section>
 
-      <a class="tarjeta-juego activo" href="dt/">
-        <span class="icono">🎩</span>
-        <h3>DT</h3>
-        <p>Modo Director Técnico: abre sobres con jugadores reales de Liga MX, arma tu XI y hazlo crecer. Ganas monedas aunque cierres — vuelve y sube de división.</p>
-        <span class="etiqueta jugar">Jugar</span>
-      </a>
-      <a class="tarjeta-juego activo" href="carrera/">
-        <span class="icono">🧑‍🎓</span>
-        <h3>Carrera</h3>
-        <p>Vive tu vida como futbolista: de la cantera a Europa, la Selección y el Mundial. ¿Rompes el maleficio del quinto partido? Un mundo nuevo cada día.</p>
-        <span class="etiqueta jugar">Jugar hoy</span>
-      </a>
-      <a class="tarjeta-juego activo" href="beisbol/">
-        <span class="icono">⚾</span>
-        <h3>Béisbol del día</h3>
-        <p>Nuevo: derbi de jonrones con un dedo. 12 lanzamientos, los mismos para todos: pégale justo y vuélate la barda.</p>
-        <span class="etiqueta jugar">Jugar hoy</span>
-      </a>
-      <a class="tarjeta-juego activo" href="basquet/">
-        <span class="icono">🏀</span>
-        <h3>Básquet del día</h3>
-        <p>45 segundos, los mismos tiros para todos. Mantén, suelta en lo verde y mete la última sobre la chicharra.</p>
-        <span class="etiqueta jugar">Jugar hoy</span>
-      </a>
-      <a class="tarjeta-juego activo" href="boliche/">
-        <span class="icono">🎳</span>
-        <h3>Boliche del día</h3>
-        <p>5 cuadros con un dedo. La misma pista para todos, efecto en la bola y un pino dorado que suma extra.</p>
-        <span class="etiqueta jugar">Jugar hoy</span>
-      </a>
-      <a class="tarjeta-juego activo" href="bingo/">
-        <span class="icono">🎱</span>
-        <h3>Bingo del partido</h3>
-        <p>Pon un partido y marca los eventos (gol, tarjeta, penal, VAR…) mientras lo ves. Completa una línea y grita ¡BINGO! Diversión hasta sin saber de fútbol.</p>
-        <span class="etiqueta jugar">Jugar</span>
-      </a>
-      <a class="tarjeta-juego activo" href="perfil/">
-        <span class="icono">🧬</span>
-        <h3>¿Qué aficionado eres?</h3>
-        <p>8 preguntas y descubre tu perfil futbolero: El Ultra, El Analista, El Sufridor, El de Sillón… Comparte tu resultado y reta a tus amigos.</p>
-        <span class="etiqueta jugar">Hacer el test</span>
-      </a>
-      <a class="tarjeta-juego activo" href="pingpong/">
-        <span class="icono">🏓</span>
-        <h3>Ping Pong</h3>
-        <p>Table tennis rápido contra la máquina: arrastra tu paleta, engancha ángulos con la orilla y llega a 7 antes que ella. Casual, para todos.</p>
-        <span class="etiqueta jugar">Jugar</span>
-      </a>
-      <a class="tarjeta-juego activo" href="munchies/">
-        <span class="icono">🍬</span>
-        <h3>Munchies Rush</h3>
-        <p>Atiende el mostrador: mueve al tendero por la dulcería, junta el pedido del cliente y entrégalo antes de que se enoje. Dulces importados y jerseys.</p>
-        <span class="etiqueta jugar">Jugar</span>
-      </a>
-
-      <a class="tarjeta-juego activo" href="wordle/">
-        <span class="icono">🕵️</span>
-        <h3>¿Quién es?</h3>
-        <p>Adivina al jugador misterioso con pistas: Liga MX o las 5 grandes ligas, un reto diario cada uno.</p>
-        <span class="etiqueta jugar">Jugar hoy</span>
-      </a>
-
-      <a class="tarjeta-juego activo" href="conecta/">
-        <span class="icono">🧩</span>
-        <h3>Conecta</h3>
-        <p>16 futbolistas, 4 grupos secretos. Encuentra qué los conecta: club, posición, nacionalidad o dorsal.</p>
-        <span class="etiqueta jugar">Jugar hoy</span>
-      </a>
-
-      <a class="tarjeta-juego activo" href="quiniela/">
-        <span class="icono">📋</span>
-        <h3>Quiniela</h3>
-        <p>Predice la Liga MX y compite con tus amigos en grupos. Con login.</p>
-        <span class="etiqueta jugar">Jugar</span>
-      </a>
-
-      <a class="tarjeta-juego activo" href="manager/">
-        <span class="icono">🧠</span>
-        <h3>Mini-manager semanal</h3>
-        <p>Arma tu quinteto con presupuesto y suma puntos según la jornada real. Tabla global y por grupo. Con login.</p>
-        <span class="etiqueta jugar">Jugar</span>
-      </a>
-
-      <a class="tarjeta-juego activo" href="trivia/">
-        <span class="icono">🧠</span>
-        <h3>Trivia diaria</h3>
-        <p>5 preguntas nuevas cada día: Liga MX o las 5 grandes ligas. Mantén tu racha.</p>
-        <span class="etiqueta jugar">Jugar hoy</span>
-      </a>
-
-      <a class="tarjeta-juego activo" href="mayoromenor/">
-        <span class="icono">⚖️</span>
-        <h3>Mayor o menor</h3>
-        <p>¿Quién metió más goles? Encadena aciertos en Liga MX o en las 5 grandes ligas.</p>
-        <span class="etiqueta jugar">Jugar hoy</span>
-      </a>
-
-      <a class="tarjeta-juego activo" href="orbita/">
-        <span class="icono">🛰️</span>
-        <h3>Órbita</h3>
-        <p>Adivina al jugador del día por cercanía: cada intento te dice qué tan cerca estás. Estilo Contexto.</p>
-        <span class="etiqueta jugar">Jugar hoy</span>
-      </a>
-
-      <a class="tarjeta-juego activo" href="costomas/">
-        <span class="icono">💰</span>
-        <h3>¿Quién costó más?</h3>
-        <p>Mayor o menor de fichajes: ¿qué traspaso costó más? Los fichajes más caros de la historia.</p>
-        <span class="etiqueta jugar">Jugar hoy</span>
-      </a>
-
-      <a class="tarjeta-juego activo" href="comparador/">
-        <span class="icono">🆚</span>
-        <h3>Comparador</h3>
-        <p>Dos jugadores cara a cara: ¿Kane o Haaland? ¿Paulinho o Brunetta? Liga MX y Europa.</p>
-        <span class="etiqueta jugar">Abrir</span>
-      </a>
-
-      <a class="tarjeta-juego activo" href="cancha/">
-        <span class="icono">🟩</span>
-        <h3>Cancha</h3>
-        <p>Las alineaciones de la jornada en el campo. Toca dos jugadores para compararlos.</p>
-        <span class="etiqueta jugar">Abrir</span>
-      </a>
-
-      <a class="tarjeta-juego activo" href="banderas/">
-        <span class="icono">🏳️</span>
-        <h3>Banderas</h3>
-        <p>El reto diario para todos: adivina el país. Sin saber de fútbol.</p>
-        <span class="etiqueta jugar">Jugar hoy</span>
-      </a>
-
-      <a class="tarjeta-juego activo" href="trayectoria/">
-        <span class="icono">🧳</span>
-        <h3>La Trayectoria</h3>
-        <p>La carrera club por club, con escudos. Tú di quién es. Liga MX y 5 grandes ligas.</p>
-        <span class="etiqueta jugar">Jugar hoy</span>
-      </a>
-
-      <a class="tarjeta-juego activo" href="escudos/">
-        <span class="icono">🛡️</span>
-        <h3>Escudos</h3>
-        <p>¿De qué club es el escudo? 229 clubes de 11 ligas del mundo, 10 nuevos cada día.</p>
-        <span class="etiqueta jugar">Jugar hoy</span>
-      </a>
-
-      <a class="tarjeta-juego activo" href="draft/">
-        <span class="icono">🎴</span>
-        <h3>El Draft</h3>
-        <p>Arma tu 11 carta por carta: Liga MX o las 5 grandes ligas. Media, química y el partido del día.</p>
-        <span class="etiqueta jugar">Jugar hoy</span>
-      </a>
-
-      <a class="tarjeta-juego activo" href="contragolpe/">
-        <span class="icono">🏃</span>
-        <h3>Contragolpe</h3>
-        <p>El runner de fútbol: esquiva barridas, salta defensas y junta balones dorados.</p>
-        <span class="etiqueta jugar">Jugar hoy</span>
-      </a>
-
-      <a class="tarjeta-juego activo" href="penales/">
-        <span class="icono">🥅</span>
-        <h3>Penales del día</h3>
-        <p>Tanda de 5 por timing: para la barra en el ángulo. El mismo portero para todos. ¿Metes 5/5?</p>
-        <span class="etiqueta jugar">Jugar hoy</span>
-      </a>
-
-      <a class="tarjeta-juego activo" href="atajadas/">
-        <span class="icono">🧤</span>
-        <h3>Atajadas</h3>
-        <p>Ahora el portero eres tú: lee la seña del tirador y desliza para volar. 5 tiros iguales para todos.</p>
-        <span class="etiqueta jugar">Jugar hoy</span>
-      </a>
-
-      <a class="tarjeta-juego activo" href="tiroalangulo/">
-        <span class="icono">🎯</span>
-        <h3>Tiro al Ángulo</h3>
-        <p>45 segundos de puntería en la portería. Dianas, combos… y no le des al árbitro.</p>
-        <span class="etiqueta jugar">Jugar hoy</span>
-      </a>
-
-      <a class="tarjeta-juego activo" href="memorama/">
-        <span class="icono">🃏</span>
-        <h3>Memorama</h3>
-        <p>8 pares de escudos escondidos. El mismo tablero para todos cada día. ¿En cuántos intentos?</p>
-        <span class="etiqueta jugar">Jugar hoy</span>
-      </a>
-
-      <a class="tarjeta-juego activo" href="vitrina/">
-        <span class="icono">🗄️</span>
-        <h3>La Vitrina</h3>
-        <p>Acomoda la tienda del club: junta tríos para vaciar los estantes y destapa lo de atrás.</p>
-        <span class="etiqueta jugar">Jugar hoy</span>
-      </a>
-
-      <a class="tarjeta-juego activo" href="toques/">
-        <span class="icono">👟</span>
-        <h3>Toques</h3>
-        <p>El clicker futbolero: haz dominadas, mejora tu equipo y sube del potrero al Mundial.</p>
-        <span class="etiqueta jugar">Jugar</span>
-      </a>
-
-      <a class="tarjeta-juego activo" href="maneja/">
-        <span class="icono">🚗</span>
-        <h3>Maneja y escucha</h3>
-        <p>La radio en vivo de tu ciudad con vibra de carretera. Y deja tus comentarios.</p>
-        <span class="etiqueta jugar">Abrir</span>
-      </a>
-
+    <section class="sec dos">
+      <div id="secTabla" hidden>
+        <div class="cab"><h2 id="tablaNom"></h2><p>Puntos acumulados</p></div>
+        <ol class="tabla" id="tabla"></ol>
+        <button class="b s" type="button" id="tablaMas">Ver todas las tablas</button>
+      </div>
+      <div class="reta"><img src="/assets/cascara/trofeo.webp" alt="" width="256" height="256" loading="lazy">
+        <div><h2>Arma la reta con tus amigos</h2><p>Manda tu día al grupo. Los retos son los mismos para todos, así que se vale presumir.</p><button class="b" type="button" data-comparte>Compartir mi día</button></div></div>
     </section>
 
     <div class="anuncio">Espacio para anuncio</div>
-
   </main>
+
+  <footer class="pie">Hecho en México<br><a href="/aprende/como-jugar/">Cómo jugar</a> · <a href="/aprende/equipos-liga-mx/">Equipos de la Liga MX</a></footer>
+
+  <nav class="abajo" aria-label="Accesos">
+    <a class="on" href="#hoy"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/></svg>Inicio</a>
+    <a id="abajoReto" href="#hoy"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></svg>Reto</a>
+    <a href="#juegos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8h10a5 5 0 0 1 5 5v2a3 3 0 0 1-6 1H8a3 3 0 0 1-6-1v-2a5 5 0 0 1 5-5zM8 11v3M6.5 12.5h3"/></svg>Juegos</a>
+    <a href="/cuenta/"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4.5"/><path d="M4 21c0-5 4-7 8-7s8 2 8 7"/></svg>Perfil</a>
+  </nav>
 
   <script src="assets/hub.js"></script>
   <script>
-    // Tablero del día: racha + juego del día + palomitas de lo jugado hoy.
     (function () {
       if (!window.Cascarita || !Cascarita.racha) return;
-      const cards = [...document.querySelectorAll(".grid-juegos .tarjeta-juego")];
+      const g = id => document.getElementById(id), esc = Cascarita.escH;
+      const cards = [...document.querySelectorAll("#catalogo .j")];
       const carpeta = c => c.getAttribute("href").replace(/\/$/, "");
-      const jugados = (Cascarita.jugadosHoy && Cascarita.jugadosHoy()) || [];
+      const nombre = c => c.querySelector("h3").textContent;
+      const jugados = Cascarita.jugadosHoy();
+      const yaJugo = c => jugados.includes(carpeta(c));
+      const dias = n => `${n} día${n === 1 ? "" : "s"}`;
+      cards.forEach(c => { if (yaJugo(c)) c.classList.add("ya"); });
 
-      // ---- Panel del día (hábito diario) + marcadores en vivo — se construyen tras el juego del día ----
+      // ---- Los 10 retos diarios y el reto de hoy (el mismo para todos; si ya lo jugaste, pasa a otro pendiente) ----
       const DIARIOS = ["wordle", "conecta", "trivia", "mayoromenor", "orbita", "costomas", "escudos", "trayectoria", "banderas", "memorama"];
-      function pintarPanelDia(hoyKey) {
-        const g = id => document.getElementById(id);
-        const r = Cascarita.racha();
-        // Escudo de racha por nivel (kit de Retos Diarios): día → bronce (3) → esmeralda (7) → oro (14) → leyenda (30).
-        const nivel = r.dias >= 30 ? "legend" : r.dias >= 14 ? "gold" : r.dias >= 7 ? "emerald" : r.dias >= 3 ? "bronze" : "day";
-        const esc = g("pdEscudo");
-        esc.src = "/assets/retos/streak-" + nivel + ".svg";
-        esc.classList.toggle("apagado", r.dias < 1);
-        if (Cascarita.semana) {
-          const ICONO = { hecho: "completed", falto: "missed", hoy: "today" };
-          const TXT = { hecho: "jugaste", falto: "no jugaste", hoy: "hoy", antes: "" };
-          g("pdSemana").innerHTML = Cascarita.semana().map(d =>
-            `<div class="ps-dia${d.hoy ? " hoy" : ""}" title="${d.fecha}${TXT[d.estado] ? " · " + TXT[d.estado] : ""}">` +
-            (ICONO[d.estado] ? `<img src="/assets/retos/${ICONO[d.estado]}.svg" alt="${TXT[d.estado]}" width="30" height="30">` : '<span class="ps-vacio"></span>') +
-            `<span>${d.hoy ? "Hoy" : d.letra}</span></div>`).join("");
-        }
-        g("pdRachaN").textContent = r.dias >= 1 ? `Racha de ${r.dias} día${r.dias === 1 ? "" : "s"} 🔥` : "Empieza tu racha 🔥";
-        g("pdRachaSub").textContent = r.dias >= 1
-          ? (r.hoy ? `¡Vas! Vuelve mañana para seguirla · récord ${r.mejor}` : "Juega un reto de hoy para no romperla 👇")
-          : (r.mejor > 0 ? `Tu récord fue ${r.mejor} días. ¿Lo rompes?` : "Un reto nuevo cada día — vuelve mañana.");
-        const dcards = DIARIOS.map(k => cards.find(c => carpeta(c) === k)).filter(Boolean);
-        const hechos = dcards.filter(c => jugados.includes(carpeta(c))).length;
-        g("pdHechos").textContent = hechos;
-        g("pdTotal").textContent = dcards.length;
-        // Cofre del día: a los COFRE_META retos se abre aquí y regala 1 sobre de DT (una vez por día).
-        if (Cascarita.abrirCofre) {
-          const meta = Cascarita.COFRE_META, cofre = g("pdCofre"), txt = g("pdCofreTxt");
-          let abierto = Cascarita.cofreHoy();
-          if (!abierto && hechos >= meta && Cascarita.abrirCofre()) {
-            abierto = true;
-            setTimeout(() => Cascarita.reaccionCascara(true, "¡Cofre abierto! +1 sobre para DT"), 600);
-          }
-          cofre.src = "/assets/retos/chest-gold-" + (abierto ? "open" : "closed") + ".svg";
-          cofre.classList.toggle("abierto", abierto);
-          const faltan = meta - hechos;
-          txt.innerHTML = abierto
-            ? '🎁 Cofre de hoy abierto: <b>+1 sobre gratis</b> en <a href="/dt/">DT Liga MX ›</a>'
-            : `Juega <b>${faltan} reto${faltan === 1 ? "" : "s"} más</b> y abre el cofre: 1 sobre gratis de DT Liga MX.`;
-        }
-        g("pdChips").innerHTML = dcards.map(c => {
-          const k = carpeta(c), done = jugados.includes(k), hoy = k === hoyKey;
-          const ic = (c.querySelector(".icono") || {}).textContent || "⚽";
-          const nm = (c.querySelector("h3") || {}).textContent || k;
-          return `<a class="pd-chip ${done ? "done" : ""} ${hoy ? "hoy" : ""}" href="${c.getAttribute("href")}">` +
-            (hoy ? '<span class="pc-star">⭐</span>' : "") + (done ? '<span class="pc-check">✓</span>' : "") +
-            `<span class="pc-ic">${ic}</span><span class="pc-nm">${nm}</span></a>`;
-        }).join("");
-        g("panelDia").style.display = "block";
+      const INVITA = {
+        wordle: "Un jugador misterioso y tus pistas. ¿En cuántos intentos lo sacas?",
+        conecta: "Dieciséis futbolistas y cuatro grupos secretos. ¿Qué los une?",
+        trivia: "Cinco preguntas nuevas. ¿Las sacas todas?",
+        mayoromenor: "¿Quién metió más goles? Encadena todos los aciertos que puedas.",
+        orbita: "Cada intento te dice qué tan cerca estás del jugador del día.",
+        costomas: "Dos fichajes frente a frente. ¿Cuál salió más caro?",
+        escudos: "Diez escudos de todo el mundo. ¿De qué club es cada uno?",
+        trayectoria: "Te damos sus equipos en orden. Tú di quién es.",
+        banderas: "Adivina el país. No hace falta saber de fútbol.",
+        memorama: "Ocho pares de escudos escondidos. ¿En cuántos intentos los encuentras?"
+      };
+      const diarios = DIARIOS.map(k => cards.find(c => carpeta(c) === k)).filter(Boolean);
+      const pendientes = diarios.filter(c => !yaJugo(c));
+      const hechos = diarios.length - pendientes.length;
+      const pool = pendientes.length ? pendientes : diarios;
+      const reto = pool[Cascarita.indiceDelDia(pool.length, "reto-del-dia")], retoKey = carpeta(reto);
+      const r = Cascarita.racha();
+
+      const img = g("heroImg");
+      img.sizes = "(max-width: 820px) 100vw, 74vw";
+      img.srcset = `/assets/portadas/${retoKey}-m.webp 860w, /assets/portadas/${retoKey}-g.webp 1440w`;
+      img.src = `/assets/portadas/${retoKey}-g.webp`;
+      img.hidden = false;
+      g("heroNom").textContent = nombre(reto);
+      g("heroTxt").textContent = (pendientes.length ? INVITA[retoKey] : "Ya jugaste los 10 retos de hoy. Mañana salen nuevos.") + (r.mejor ? "" : " Gratis y sin registro.");
+      Cascarita.alCambiarSesion(u => { if (u) g("heroTxt").textContent = g("heroTxt").textContent.replace(" Gratis y sin registro.", ""); });
+      g("heroJugar").href = g("abajoReto").href = reto.getAttribute("href");
+      if (!pendientes.length) g("heroJugar").textContent = "Ver mi resultado";
+
+      // ---- Tu día: racha, semana y cofre ----
+      const nivel = r.dias >= 30 ? "legend" : r.dias >= 14 ? "gold" : r.dias >= 7 ? "emerald" : r.dias >= 3 ? "bronze" : "day";
+      g("rachaImg").src = "/assets/retos/streak-" + nivel + ".svg";
+      g("rachaImg").classList.toggle("apagado", r.dias < 1);
+      g("rachaN").textContent = r.dias >= 1 ? dias(r.dias) : "Sin racha";
+      g("rachaSub").textContent = r.dias >= 1
+        ? (r.hoy ? `de racha. Tu récord: ${dias(r.mejor)}` : "de racha. Juega hoy para no romperla")
+        : (r.mejor > 0 ? `Tu récord fue de ${dias(r.mejor)}` : "Juega un reto y empieza la tuya");
+      if (r.dias >= 1) { g("fuegoN").textContent = r.dias; g("fuego").hidden = false; g("fuego").setAttribute("aria-label", "Racha de " + dias(r.dias)); }
+      const TXT = { hecho: "jugaste", falto: "no jugaste", hoy: "hoy", antes: "" };
+      g("semana").innerHTML = Cascarita.semana().map(d =>
+        `<span class="${d.estado}${d.hoy ? " hoy" : ""}" title="${d.fecha}${TXT[d.estado] ? ", " + TXT[d.estado] : ""}">${d.hoy ? "Hoy" : d.letra}</span>`).join("");
+      // Cofre del día: a los COFRE_META retos se abre aquí y regala 1 sobre de DT (una vez por día).
+      const faltan = Cascarita.COFRE_META - hechos;
+      let abierto = Cascarita.cofreHoy();
+      if (!abierto && faltan <= 0 && Cascarita.abrirCofre()) {
+        abierto = true;
+        setTimeout(() => Cascarita.reaccionCascara(true, "¡Cofre abierto! +1 sobre para DT"), 600);
       }
+      g("cofreImg").src = "/assets/retos/chest-gold-" + (abierto ? "open" : "closed") + ".svg";
+      g("cofreTxt").innerHTML = abierto ? 'Abriste el cofre: ganaste un sobre para <a href="/dt/">DT</a>.'
+        : `Juega ${faltan} reto${faltan === 1 ? "" : "s"}${hechos ? " más" : ""} y abre el cofre: trae un sobre de DT.`;
+      g("dia").hidden = false;
+
+      // ---- Carril de los 10 retos (primero los que faltan) ----
+      g("retos").innerHTML = pendientes.concat(diarios.filter(yaJugo)).map(c => c.outerHTML).join("");
+      g("retosTxt").textContent = (hechos ? `Llevas ${hechos} de ${diarios.length}. ` : "") + "Cambian a medianoche y son iguales para todos.";
+      g("secRetos").hidden = false;
+
+      // ---- Marcadores en vivo ----
       function mapEv(ev) {
         try {
           const cc = ev.competitions[0].competitors || [];
@@ -435,142 +224,80 @@
         } catch (e) { return null; }
       }
       function chipLive(e) {
-        const clase = e.live ? "live" : e.estado === "post" ? "post" : "pre";
         let cuando = "En vivo";
-        try { cuando = e.live ? (e.detalle || "En vivo") : e.estado === "post" ? "Final" : new Date(e.date).toLocaleTimeString("es-MX", { hour: "numeric", minute: "2-digit" }); } catch (x) {}
-        const sc = s => e.estado === "pre" ? "" : s;
-        return `<div class="live-m ${clase}"><div class="lm-top"><span class="lm-dot"></span>Liga MX · ${cuando}</div>` +
-          `<div class="lm-row"><span>${e.h}</span><span class="sc">${sc(e.hs)}</span></div>` +
-          `<div class="lm-row"><span>${e.a}</span><span class="sc">${sc(e.as)}</span></div></div>`;
+        try { cuando = e.live ? (e.detalle || "En vivo") : e.estado === "post" ? "Final" : new Date(e.date).toLocaleString("es-MX", { weekday: "short", hour: "numeric", minute: "2-digit" }); } catch (x) {}
+        const sc = s => e.estado === "pre" ? "" : esc(s);
+        return `<div class="live-m${e.live ? " live" : ""}"><div class="lm-top"><span class="lm-dot"></span>${esc(cuando)}</div>` +
+          `<div class="lm-row"><span>${esc(e.h)}</span><span class="sc">${sc(e.hs)}</span></div>` +
+          `<div class="lm-row"><span>${esc(e.a)}</span><span class="sc">${sc(e.as)}</span></div></div>`;
       }
       async function cargarLive() {
-        const cont = document.getElementById("liveStrip");
         try {
           const resp = await fetch("https://site.api.espn.com/apis/site/v2/sports/soccer/mex.1/scoreboard");
           if (!resp.ok) return;
-          const j = await resp.json();
-          const evs = (j.events || []).map(mapEv).filter(Boolean);
+          const evs = ((await resp.json()).events || []).map(mapEv).filter(Boolean);
           if (!evs.length) return;
           evs.sort((x, y) => (y.live - x.live) || (new Date(x.date) - new Date(y.date)));
-          cont.innerHTML = evs.map(chipLive).join("");
-          cont.style.display = "flex";
+          g("liveStrip").innerHTML = evs.map(chipLive).join("");
+          g("liveStrip").hidden = false;
           if (evs.some(e => e.live)) setTimeout(cargarLive, 45000);   // re-poll solo con partido en vivo
         } catch (e) { /* silencio: la tira se queda oculta si ESPN falla */ }
       }
-
-      // ---- Palomita en lo jugado hoy ----
-      cards.forEach(c => {
-        if (jugados.includes(carpeta(c))) {
-          c.style.opacity = ".62";
-          const et = c.querySelector(".etiqueta");
-          if (et) { et.textContent = "✓ Jugado hoy"; et.style.background = "var(--verde)"; et.style.color = "#04150b"; }
-        }
-      });
-
-      // ---- Reto del día UNIFICADO: un juego DIARIO, destacado igual en el panel (⭐) y en la grilla ----
-      const diariosCards = DIARIOS.map(k => cards.find(c => carpeta(c) === k)).filter(Boolean);
-      const pendReto = diariosCards.filter(c => !jugados.includes(carpeta(c)));
-      const poolReto = pendReto.length ? pendReto : (diariosCards.length ? diariosCards : cards);
-      const retoCard = poolReto.length ? poolReto[Cascarita.indiceDelDia ? Cascarita.indiceDelDia(poolReto.length, "reto-del-dia") : 0] : null;
-      const retoKey = retoCard ? carpeta(retoCard) : null;
-      if (retoCard) {
-        const badge = document.createElement("span");
-        badge.textContent = "⭐ Reto del día";
-        badge.style.cssText = "position:absolute;top:8px;right:8px;background:var(--amarillo);color:#150f00;font-weight:800;font-size:.66rem;padding:3px 8px;border-radius:99px;text-transform:uppercase;letter-spacing:.03em";
-        retoCard.style.position = "relative";
-        retoCard.style.outline = "2px solid var(--amarillo)";
-        retoCard.appendChild(badge);
-        retoCard.parentNode.insertBefore(retoCard, retoCard.parentNode.firstChild);
-        retoCard.classList.add("reto-hoy");   // el reto del día se ve en cualquier pestaña
-      }
-
-      // El hábito diario al frente: racha + retos del día (⭐ = el mismo) + marcadores en vivo.
-      pintarPanelDia(retoKey);
       cargarLive();
 
-      // ---- Loop viral: "Reta a tus amigos" — resultado del día con tarjeta visual ----
+      // ---- Buscador y filtros (al escribir se busca en todos) ----
+      let filtro = "";
+      function pinta() {
+        const q = Cascarita.normaliza(g("busca").value);
+        let n = 0;
+        cards.forEach(c => {
+          const ver = q ? Cascarita.normaliza(c.textContent).includes(q) : !filtro || c.dataset.cat.split(" ").includes(filtro);
+          c.hidden = !ver; if (ver) n++;
+        });
+        g("nada").hidden = n > 0;
+        document.querySelectorAll("#filtros button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.f === (q ? "" : filtro))));
+      }
+      g("busca").addEventListener("input", pinta);
+      g("filtros").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; filtro = b.dataset.f; g("busca").value = ""; pinta(); });
+
+      // ---- Tabla: la del reto de hoy si ya tiene gente; si no, la de ¿Quién es? Se pide al acercarse a ella. ----
+      async function cargarTabla() {
+        for (const c of [reto, cards.find(x => carpeta(x) === "wordle")]) {
+          const k = carpeta(c) === "orbita" ? "contexto" : carpeta(c);   // Órbita guarda su tabla como «contexto»
+          try {
+            const filas = ((await Cascarita.ranking(k)).tabla || []).slice(0, 5);
+            if (filas.length < 3) continue;
+            g("tablaNom").textContent = "La tabla de " + nombre(c);
+            g("tabla").innerHTML = filas.map((f, i) => {
+              const av = Cascarita.urlSegura(f.avatar), nom = esc(f.nombre || "Jugador");
+              return `<li><span class="pos">${i + 1}</span>` + (av ? `<img src="${esc(av)}" alt="" width="44" height="44" referrerpolicy="no-referrer">` : `<span class="rk-ini">${esc((f.nombre || "?").charAt(0))}</span>`) +
+                (f.perfil ? `<a class="nom" href="/jugador/?u=${encodeURIComponent(f.perfil)}">${nom}</a>` : `<span class="nom">${nom}</span>`) + `<em>${Number(f.puntos) || 0}</em></li>`;
+            }).join("");
+            g("tablaMas").onclick = () => Cascarita.abrirRanking(k);
+            g("secTabla").hidden = false;
+            return;
+          } catch (e) { return; }   // sin red: la sección se queda solo con la reta
+        }
+      }
+      if ("IntersectionObserver" in window) {
+        const ob = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { ob.disconnect(); cargarTabla(); } }, { rootMargin: "700px" });
+        ob.observe(document.querySelector(".dos"));
+      } else cargarTabla();
+
+      // ---- Compartir mi día: texto + tarjeta-imagen 1080×1080 (mismo generador que los juegos) ----
+      const cuadros = () => diarios.map(c => yaJugo(c) ? "🟩" : "⬜").join("");
+      const txtRacha = () => r.dias >= 1 ? `🔥 Racha de ${dias(r.dias)}` : "";
       function textoDelDia() {
-        const r = Cascarita.racha();
-        const dcards = DIARIOS.map(k => cards.find(c => carpeta(c) === k)).filter(Boolean);
-        const hechos = dcards.filter(c => jugados.includes(carpeta(c))).length;
-        const grid = dcards.map(c => jugados.includes(carpeta(c)) ? "🟩" : "⬜").join("");
         const L = ["⚽ Cascarita — mi reto del día", ""];
-        if (r.dias >= 1) L.push(`🔥 Racha de ${r.dias} día${r.dias === 1 ? "" : "s"}`);
-        L.push(`Hoy: ${hechos}/${dcards.length} retos`, grid, "", "¿Me alcanzas? 👉 cascaritas.com.mx");
+        if (txtRacha()) L.push(txtRacha());
+        L.push(`Hoy: ${hechos}/${diarios.length} retos`, cuadros(), "", "¿Me alcanzas?");
         return L.join("\n");
       }
-      // Tarjeta-imagen 1080×1080 (mismo generador que los juegos): grid tipo Wordle + racha.
-      function tarjetaDelDia() {
-        const r = Cascarita.racha();
-        const dcards = DIARIOS.map(k => cards.find(c => carpeta(c) === k)).filter(Boolean);
-        const hechos = dcards.filter(c => jugados.includes(carpeta(c))).length;
-        const fila = dcards.map(c => jugados.includes(carpeta(c)) ? "🟩" : "⬜").join("");
-        return {
-          titulo: "Mi reto del día",
-          grande: `${hechos}/${dcards.length} retos`,
-          leyenda: r.dias >= 1 ? `🔥 Racha de ${r.dias} día${r.dias === 1 ? "" : "s"}` : "",
-          grid: [fila],
-          reto: "¿Me alcanzas?",
-        };
-      }
-      const btnPdShare = document.getElementById("pdShare");
-      if (btnPdShare) btnPdShare.addEventListener("click", () => {
-        const txt = textoDelDia();
-        // Sistema de compartir con TARJETA-IMAGEN (modal con WhatsApp/redes + botón 🖼️).
-        if (Cascarita.compartir) { Cascarita.compartir(txt.replace(/ 👉 cascaritas\.com\.mx\s*$/, ""), "https://cascaritas.com.mx", tarjetaDelDia()); return; }
-        if (navigator.share) { navigator.share({ text: txt }).catch(() => {}); return; }
-        try {
-          navigator.clipboard.writeText(txt);
-          btnPdShare.textContent = "¡Copiado! Pégalo en tu grupo 📋"; btnPdShare.classList.add("copiado");
-          setTimeout(() => { btnPdShare.textContent = "⚡ Reta a tus amigos"; btnPdShare.classList.remove("copiado"); }, 2600);
-        } catch (e) {}
-      });
-      window.__portada = { textoDelDia, tarjetaDelDia };
-
-      // ---- Bienvenida de primera visita: engancha al tráfico frío de WhatsApp ----
-      (function () {
-        const bv = document.getElementById("bienvenida");
-        if (!bv || Cascarita.cargar("bienvenida:vista", 0)) return;
-        const cta = document.getElementById("bvJugar");
-        if (cta && retoCard) cta.setAttribute("href", retoCard.getAttribute("href"));  // 1 tap → el reto de hoy
-        bv.style.display = "flex";
-        const cerrar = () => { try { Cascarita.guardar("bienvenida:vista", 1); } catch (e) {} bv.style.display = "none"; };
-        const x = document.getElementById("bvCerrar"); if (x) x.addEventListener("click", cerrar);
-        if (cta) cta.addEventListener("click", cerrar);   // marca visto; el href navega al reto
-      })();
-
-      // ---- Pestañas de la portada: segmenta los juegos por categoría (front door) ----
-      const CATS = {
-        carrera:["destacados","manager"], dt:["destacados","manager"], wordle:["destacados","adivina"],
-        bingo:["destacados","casual"], perfil:["destacados","casual"], conecta:["destacados","adivina"], quiniela:["destacados","manager"],
-        manager:["manager"], trivia:["adivina"], mayoromenor:["adivina"], orbita:["adivina"], costomas:["adivina"],
-        comparador:["adivina"], banderas:["adivina","casual"], trayectoria:["adivina"], escudos:["adivina"],
-        memorama:["adivina","casual"], draft:["destacados","manager"], toques:["destacados","manager"],
-        contragolpe:["habilidad","casual"], penales:["destacados","habilidad"], atajadas:["habilidad"],
-        tiroalangulo:["habilidad"], vitrina:["habilidad","casual"], pingpong:["casual","deportes"], boliche:["destacados","habilidad","deportes"], basquet:["destacados","habilidad","deportes"], beisbol:["destacados","habilidad","deportes"], munchies:["casual"]
-        // cancha y maneja: sin categoría → solo aparecen en "Todos"
-      };
-      cards.forEach(c => c.setAttribute("data-cat", (CATS[carpeta(c)] || []).join(" ")));
-      const TABS_VALIDOS = ["destacados", "adivina", "manager", "habilidad", "deportes", "casual", "todos"];
-      function filtrarPortada(cat) {
-        document.querySelectorAll("#tabsPortada .tabp").forEach(t => t.classList.toggle("on", t.getAttribute("data-cat") === cat));
-        cards.forEach(c => {
-          const cs = (c.getAttribute("data-cat") || "").split(" ");
-          const ver = cat === "todos" || cs.indexOf(cat) >= 0 || c.classList.contains("reto-hoy");
-          c.style.display = ver ? "" : "none";
-        });
-        try { Cascarita.guardar("portada:tab", cat); } catch (e) {}
-      }
-      document.querySelectorAll("#tabsPortada .tabp").forEach(t => t.addEventListener("click", () => filtrarPortada(t.getAttribute("data-cat"))));
-      const tabIni = (Cascarita.cargar && Cascarita.cargar("portada:tab", "destacados")) || "destacados";
-      filtrarPortada(TABS_VALIDOS.indexOf(tabIni) >= 0 ? tabIni : "destacados");
+      const tarjetaDelDia = () => ({ titulo: "Mi reto del día", grande: `${hechos}/${diarios.length} retos`, leyenda: txtRacha(), grid: [cuadros()], reto: "¿Me alcanzas?" });
+      document.querySelectorAll("[data-comparte]").forEach(b => b.addEventListener("click", () => Cascarita.compartir(textoDelDia(), "https://cascaritas.com.mx", tarjetaDelDia())));
+      window.__portada = { textoDelDia, tarjetaDelDia, reto: retoKey };
     })();
   </script>
-
-  <footer class="pie">
-    Hecho en México · fútbol mexicano, un reto diario<br>
-    <a href="/aprende/">Aprende</a> · <a href="/aprende/como-jugar/">Cómo jugar</a> · <a href="/aprende/equipos-liga-mx/">Equipos de la Liga MX</a>
-  </footer>
 
 </body>
 </html>
