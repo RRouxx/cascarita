@@ -151,7 +151,14 @@ async function me(request, env) {
   if (!f) return json({ usuario: null }, 200, { "Set-Cookie": cookieBorrar() });   // cuenta borrada
   const perfil = perfilPublico(f);
   try { perfil.nivel = await nivelGuardado(env.cascarita, u.uid); } catch (e) {}
-  return json({ usuario: perfil });
+  // Los días que jugó la cuenta (en cualquier aparato): la racha del navegador los suma a los suyos
+  let dias = [];
+  try {
+    const { results } = await env.cascarita.prepare("SELECT DISTINCT fecha FROM resultados WHERE usuario_id = ? AND fecha >= ? ORDER BY fecha")
+      .bind(u.uid, diaCDMX(Date.now() - 400 * 86400000)).all();
+    dias = (results || []).map(x => x.fecha);
+  } catch (e) {}
+  return json({ usuario: perfil, dias });
 }
 
 async function logout(request, env) {

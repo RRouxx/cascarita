@@ -192,6 +192,7 @@ window.Cascarita = (function () {
       auth.vapidPublic = (cfg && cfg.vapidPublic) || "";
       const m = await api("/api/me");
       auth.usuario = (m && m.usuario) || null;
+      if (auth.usuario && m.dias) _unirDiasCuenta(m.dias);
     } catch (e) {
       auth.cuentas = false; auth.usuario = null; // sin backend: login off
     }
@@ -221,6 +222,24 @@ window.Cascarita = (function () {
     if (r.dias > (r.mejor || 0)) r.mejor = r.dias;
     guardar("racha", r);
     return r;
+  }
+  // Racha de la cuenta: la de arriba vive en este aparato. Con sesión, /api/me trae los días que jugó la cuenta
+  // (en cualquier aparato) y aquí se juntan con los de este navegador: la racha y el récord salen de la unión.
+  function _diaDe(f) { const p = String(f).split("-"); return Math.floor((Date.UTC(+p[0], p[1] - 1, +p[2]) - Date.UTC(2026, 0, 1)) / 86400000); }
+  function _unirDiasCuenta(fechas) {
+    if (!Array.isArray(fechas) || !fechas.length) return false;
+    guardar("cuenta:dias", fechas.slice(-60));
+    const hoy = numeroDia(), r = cargar("racha", { dias: 0, ultimoDia: null, mejor: 0 });
+    const set = new Set(fechas.map(_diaDe).filter(n => Number.isFinite(n) && n <= hoy));
+    if (r.ultimoDia != null) for (let n = r.ultimoDia - Math.max(1, r.dias || 1) + 1; n <= r.ultimoDia; n++) set.add(n);
+    for (let i = 0; i < 60; i++) { const d = new Date(); d.setDate(d.getDate() - i); if (cargar("jugados:" + _fechaDe(d), []).length) set.add(hoy - i); }
+    const dias = [...set].sort((a, b) => a - b);
+    let mejor = 0, seguidos = 0, prev = null;
+    for (const n of dias) { seguidos = prev === n - 1 ? seguidos + 1 : 1; prev = n; if (seguidos > mejor) mejor = seguidos; }
+    const nuevo = { dias: seguidos, ultimoDia: prev, mejor: Math.max(r.mejor || 0, mejor), primer: Math.min(r.primer != null ? r.primer : prev, dias[0]) };
+    if (nuevo.dias === r.dias && nuevo.ultimoDia === r.ultimoDia && nuevo.mejor === (r.mejor || 0) && nuevo.primer === r.primer) return false;
+    guardar("racha", Object.assign(r, nuevo));
+    return true;
   }
   // Racha para MOSTRAR: viva si jugaste hoy o ayer; si es más vieja, rota (0).
   function racha() {
@@ -302,11 +321,12 @@ window.Cascarita = (function () {
     const ini = r.ultimoDia != null ? r.ultimoDia - Math.max(1, r.dias || 1) + 1 : null;
     const primero = r.primer != null ? r.primer : ini;
     const LETRAS = ["D", "L", "M", "M", "J", "V", "S"];
+    const deCuenta = auth.usuario ? cargar("cuenta:dias", []) : [];
     const out = [];
     for (let i = 6; i >= 0; i--) {
       const d = new Date(); d.setDate(d.getDate() - i);
       const n = hoy - i;
-      const jugo = cargar("jugados:" + _fechaDe(d), []).length > 0 || (ini != null && n >= ini && n <= r.ultimoDia);
+      const jugo = cargar("jugados:" + _fechaDe(d), []).length > 0 || (ini != null && n >= ini && n <= r.ultimoDia) || deCuenta.includes(_fechaDe(d));
       const estado = jugo ? "hecho" : i === 0 ? "hoy" : (primero != null && n > primero ? "falto" : "antes");
       out.push({ fecha: _fechaDe(d), letra: LETRAS[d.getDay()], estado: estado, hoy: i === 0 });
     }

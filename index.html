@@ -186,7 +186,9 @@
       g("heroJugar").href = g("abajoReto").href = reto.getAttribute("href");
       if (!pendientes.length) g("heroJugar").textContent = "Ver mi resultado";
 
-      // ---- Tu día: racha, semana y cofre ----
+      // ---- Tu día: racha, semana y cofre ---- (se repinta al llegar la cuenta: suma lo jugado en otros aparatos)
+      const pintaRacha = () => {
+      const r = Cascarita.racha();
       const nivel = r.dias >= 30 ? "legend" : r.dias >= 14 ? "gold" : r.dias >= 7 ? "emerald" : r.dias >= 3 ? "bronze" : "day";
       g("rachaImg").src = "/assets/retos/streak-" + nivel + ".svg";
       g("rachaImg").classList.toggle("apagado", r.dias < 1);
@@ -198,6 +200,8 @@
       const TXT = { hecho: "jugaste", falto: "no jugaste", hoy: "hoy", antes: "" };
       g("semana").innerHTML = Cascarita.semana().map(d =>
         `<span class="${d.estado}${d.hoy ? " hoy" : ""}" title="${d.fecha}${TXT[d.estado] ? ", " + TXT[d.estado] : ""}">${d.hoy ? "Hoy" : d.letra}</span>`).join("");
+      };
+      pintaRacha(); Cascarita.alCambiarSesion(pintaRacha);
       // Cofre del día: a los COFRE_META retos se abre aquí y regala 1 sobre de DT (una vez por día).
       const faltan = Cascarita.COFRE_META - hechos;
       let abierto = Cascarita.cofreHoy();

@@ -8,8 +8,13 @@
   const barra = document.querySelector(".barra");
   if (barra) {
     mete(barra, '<nav class="menu" aria-label="Principal"><a href="/#hoy">Reto de hoy</a><a href="/#juegos">Juegos</a><a href="/quiniela/">Quiniela</a><a href="/cuenta/#logros">Logros</a></nav>');
-    const r = Cascarita.racha();
-    if (r.dias >= 1) mete(barra, `<a class="fuego" href="/#dia" aria-label="Racha de ${r.dias} día${r.dias === 1 ? "" : "s"}"><svg viewBox="0 0 22 26" aria-hidden="true"><path d="M11 1c1 5 8 7 8 15a8 8 0 0 1-16 0c0-4 2-6 4-8 0 3 1 4 2 4 2-3 0-7 2-11z" fill="#ff7a1f"/><path d="M11 13c1 3 4 3 4 7a4 4 0 0 1-8 0c0-3 3-4 4-7z" fill="#ffd23a"/></svg><span>${r.dias}</span></a>`);
+    // El fueguito se vuelve a pintar al llegar la cuenta: ahí se suman los días jugados en otros aparatos
+    const fuego = () => {
+      const r = Cascarita.racha(), viejo = barra.querySelector(".fuego");
+      if (viejo) viejo.remove();
+      if (r.dias >= 1) barra.querySelector(".menu").insertAdjacentHTML("afterend", `<a class="fuego" href="/#dia" aria-label="Racha de ${r.dias} día${r.dias === 1 ? "" : "s"}"><svg viewBox="0 0 22 26" aria-hidden="true"><path d="M11 1c1 5 8 7 8 15a8 8 0 0 1-16 0c0-4 2-6 4-8 0 3 1 4 2 4 2-3 0-7 2-11z" fill="#ff7a1f"/><path d="M11 13c1 3 4 3 4 7a4 4 0 0 1-8 0c0-3 3-4 4-7z" fill="#ffd23a"/></svg><span>${r.dias}</span></a>`);
+    };
+    fuego(); Cascarita.alCambiarSesion(fuego);
   }
   if ("sinabajo" in yo) document.body.classList.add("sin-abajo");
   else mete(document.body, `<nav class="abajo" aria-label="Accesos">

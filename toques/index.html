@@ -20,411 +20,115 @@
   <meta name="twitter:image" content="https://cascaritas.com.mx/assets/og.png">
   <link rel="stylesheet" href="../assets/hub.css">
   <link rel="stylesheet" href="/assets/marco.css">
-  <style>
-    .sub { text-align:center; color:var(--texto-tenue); margin:-14px 0 16px; font-size:.9rem; }
-
-    .juego { display:grid; gap:16px; }
-    @media (min-width:720px){ .juego { grid-template-columns: 1fr 1.15fr; align-items:start; } }
-
-    /* ---- Rango / progreso ---- */
-    .rango { background:var(--card); border:1px solid var(--borde); border-radius:var(--radio); padding:12px 14px; margin-bottom:12px; }
-    .rango .titulo { display:flex; justify-content:space-between; align-items:baseline; gap:8px; }
-    .rango .titulo b { font-size:1.02rem; }
-    .rango .titulo small { color:var(--texto-tenue); font-size:.75rem; text-align:right; }
-    .barra-prog { height:8px; background:var(--bg-elev); border:1px solid var(--borde); border-radius:99px; margin-top:8px; overflow:hidden; }
-    .barra-prog .rel { height:100%; background:var(--verde); border-radius:99px; width:0%; transition:width .3s ease; }
-
-    /* ---- Contador ---- */
-    .contador { text-align:center; margin-bottom:6px; }
-    .contador .num { font-size:2.7rem; font-weight:800; line-height:1.1; letter-spacing:-.02em; }
-    .contador .num small { font-size:1.05rem; color:var(--texto-tenue); font-weight:700; }
-    .contador .ritmo { color:var(--texto-tenue); font-size:.85rem; margin-top:2px; }
-    .contador .ritmo b { color:var(--verde); }
-
-    /* ---- Campo y balón ---- */
-    #campo {
-      position:relative; height:340px; border-radius:var(--radio);
-      background:#0d1a2b;
-      border:1px solid var(--borde);
-      display:flex; align-items:center; justify-content:center;
-      overflow:hidden; user-select:none; -webkit-user-select:none; touch-action:manipulation;
-    }
-    /* ---- El estadio de tu carrera (escena en capas, puro CSS) ---- */
-    .escena { position:absolute; inset:0; pointer-events:none; }
-    .escena .cielo { position:absolute; inset:0 0 56% 0; background:linear-gradient(180deg,#0a1322 0%,#14283f 100%); }
-    .escena .cielo::after { content:""; position:absolute; inset:0;
-      background-image:radial-gradient(circle at 12% 22%, rgba(255,255,255,.7) 1px, transparent 1.6px),
-        radial-gradient(circle at 38% 12%, rgba(255,255,255,.5) 1px, transparent 1.5px),
-        radial-gradient(circle at 67% 26%, rgba(255,255,255,.6) 1px, transparent 1.5px),
-        radial-gradient(circle at 88% 14%, rgba(255,255,255,.5) 1px, transparent 1.5px); }
-    .escena .grada { position:absolute; left:0; right:0; top:26%; height:18%;
-      background-color:#192334; border-top:3px solid #2c3a52; border-bottom:4px solid #101825;
-      background-image:radial-gradient(circle at 4px 5px, rgba(255,255,255,.30) 1.3px, transparent 1.7px),
-        radial-gradient(circle at 11px 11px, rgba(245,197,24,.25) 1.2px, transparent 1.6px),
-        radial-gradient(circle at 18px 6px, rgba(52,209,127,.25) 1.2px, transparent 1.6px);
-      background-size:14px 9px, 23px 13px, 31px 11px; }
-    .escena .pasto { position:absolute; left:0; right:0; top:44%; bottom:0;
-      background:repeating-linear-gradient(180deg,
-        color-mix(in srgb, var(--verde) 17%, #0c1f14) 0 24px,
-        color-mix(in srgb, var(--verde) 9%, #0c1f14) 24px 48px); }
-    .escena .pasto::after { content:""; position:absolute; inset:0;
-      background:radial-gradient(ellipse at 50% 100%, color-mix(in srgb, var(--verde) 26%, transparent), transparent 68%); }
-    .escena .porteria { position:absolute; left:50%; top:31%; transform:translateX(-50%);
-      width:132px; height:56px; border:4px solid #e8eef4; border-bottom:none; border-radius:3px 3px 0 0;
-      background:repeating-linear-gradient(90deg, rgba(255,255,255,.14) 0 1.5px, transparent 1.5px 9px),
-        repeating-linear-gradient(0deg, rgba(255,255,255,.14) 0 1.5px, transparent 1.5px 9px); }
-    .escena .luz { position:absolute; top:3%; width:7px; height:24%; background:linear-gradient(#2c3a52,#182236); border-radius:2px; }
-    .escena .luz::after { content:""; position:absolute; top:-7px; left:50%; transform:translateX(-50%);
-      width:26px; height:10px; border-radius:4px; background:#ffe9a8;
-      box-shadow:0 0 18px 6px rgba(255,233,168,.35); }
-    .escena .luz.i { left:9%; } .escena .luz.d { right:9%; }
-    /* conos de luz de los reflectores */
-    .escena .luz::before { content:""; position:absolute; top:6px; left:50%; transform:translateX(-50%);
-      width:96px; height:150px; clip-path:polygon(40% 0, 60% 0, 100% 100%, 0 100%);
-      background:linear-gradient(180deg, rgba(255,233,168,.15), transparent 78%); }
-    /* luna y nubes */
-    .escena .luna { position:absolute; top:6%; right:17%; width:26px; height:26px; border-radius:50%;
-      background:#f3ead2; box-shadow:inset -7px -4px 0 rgba(190,180,150,.55), 0 0 18px rgba(243,234,210,.3); }
-    .escena .nube { position:absolute; height:12px; border-radius:99px; background:rgba(210,225,240,.10); }
-    .escena .nube::after { content:""; position:absolute; top:-6px; left:22%; width:45%; height:12px; border-radius:99px; background:inherit; }
-    .escena .nube.n1 { top:11%; width:90px; }
-    .escena .nube.n2 { top:19%; width:60px; }
-    /* banderines de córner */
-    .escena .bandera { position:absolute; bottom:13%; width:3px; height:32px; background:#cfd8d3; border-radius:2px; }
-    .escena .bandera::after { content:""; position:absolute; top:0; left:3px; border-top:7px solid transparent;
-      border-bottom:7px solid transparent; border-left:13px solid var(--amarillo); transform-origin:left center; }
-    .escena .bandera.i { left:3.5%; } .escena .bandera.d { right:3.5%; }
-    .escena .bandera.d::after { border-left-color:var(--verde); }
-    /* círculo central pintado en el pasto */
-    .escena .pasto::before { content:""; position:absolute; left:50%; bottom:-3px; transform:translateX(-50%);
-      width:200px; height:96px; border:2.5px solid rgba(255,255,255,.20); border-bottom:none;
-      border-radius:200px 200px 0 0; }
-    /* luciérnagas */
-    .escena .chispa { position:absolute; width:4px; height:4px; border-radius:50%;
-      background:var(--amarillo); box-shadow:0 0 8px 2px rgba(245,197,24,.5); opacity:0; }
-    .escena .chispa.c1 { left:16%; bottom:22%; } .escena .chispa.c2 { left:78%; bottom:30%; } .escena .chispa.c3 { left:55%; bottom:14%; }
-    /* el balón respira: bob suave + sombra en el pasto que se encoge al subir */
-    .balon-wrap { position:relative; z-index:2; }
-    .balon-wrap::after { content:""; position:absolute; left:50%; bottom:4px; transform:translateX(-50%);
-      width:76px; height:14px; border-radius:50%; background:rgba(0,0,0,.38); filter:blur(3px); z-index:-1; }
-    @media (prefers-reduced-motion: no-preference) {
-      .balon-wrap { animation:bob 3.4s ease-in-out infinite; }
-      .balon-wrap::after { animation:sombraBob 3.4s ease-in-out infinite; }
-      .escena .grada { animation:ola 5s ease-in-out infinite; }
-      .escena .nube.n1 { animation:brisa 75s linear infinite; }
-      .escena .nube.n2 { animation:brisa 105s linear infinite reverse; }
-      .escena .bandera::after { animation:ondea 2.6s ease-in-out infinite; }
-      .escena .chispa { animation:vuela 6s ease-in-out infinite; }
-      .escena .chispa.c2 { animation-delay:2s; } .escena .chispa.c3 { animation-delay:4s; }
-    }
-    @keyframes bob { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-9px); } }
-    @keyframes sombraBob { 0%,100% { transform:translateX(-50%) scale(1); opacity:1; } 50% { transform:translateX(-50%) scale(.8); opacity:.6; } }
-    @keyframes ola { 0%,100% { background-position:0 0, 0 0, 0 0; } 50% { background-position:0 3px, 0 -2px, 0 2px; } }
-    @keyframes brisa { from { transform:translateX(-60px); } to { transform:translateX(420px); } }
-    @keyframes ondea { 0%,100% { transform:rotate(0deg) scaleX(1); } 50% { transform:rotate(-7deg) scaleX(.86); } }
-    @keyframes vuela { 0%,100% { opacity:0; transform:translateY(0); } 15% { opacity:.9; } 50% { opacity:.5; transform:translateY(-34px) translateX(8px); } 80% { opacity:0; } }
-
-    /* ---- Clima según el evento del día ---- */
-    .clima { position:absolute; inset:0; pointer-events:none; overflow:hidden; }
-    .clima span { position:absolute; top:-22px; }
-    .clima.lluvia span { width:1.5px; height:13px; background:rgba(200,225,245,.45); animation:cae linear infinite; }
-    @keyframes cae { from { transform:translateY(-22px); } to { transform:translateY(380px); } }
-    .clima.viento span { top:auto; animation:hoja linear infinite; opacity:.85; }
-    @keyframes hoja { 0% { transform:translateX(-34px) translateY(0) rotate(0); }
-      50% { transform:translateX(190px) translateY(16px) rotate(170deg); }
-      100% { transform:translateX(420px) translateY(-8px) rotate(340deg); } }
-    .clima.neblina span { width:250px; height:28px; border-radius:99px; background:rgba(215,228,240,.09);
-      filter:blur(6px); animation:niebla ease-in-out infinite alternate; }
-    @keyframes niebla { from { transform:translateX(-70px); } to { transform:translateX(190px); } }
-    .clima.confeti span { width:5px; height:7px; border-radius:1px; animation:papel linear infinite; }
-    @keyframes papel { 0% { transform:translateY(-16px) rotate(0); }
-      50% { transform:translateY(180px) translateX(18px) rotate(280deg); }
-      100% { transform:translateY(375px) rotate(560deg); } }
-    .clima.fugaces span { width:48px; height:2px; border-radius:2px; opacity:0;
-      background:linear-gradient(90deg, rgba(255,255,255,.95), transparent); animation:fugaz ease-in infinite; }
-    @keyframes fugaz { 0%,88% { opacity:0; transform:translate(0,0) rotate(24deg); }
-      90% { opacity:1; } 100% { opacity:0; transform:translate(95px,45px) rotate(24deg); } }
-    .clima.rayos::after { content:""; position:absolute; inset:0 0 56% 0; background:rgba(240,245,255,.5);
-      opacity:0; animation:relampago 9s infinite; }
-    @keyframes relampago { 0%,93%,100% { opacity:0; } 94% { opacity:.4; } 95% { opacity:.06; } 96% { opacity:.3; } 97% { opacity:0; } }
-    @media (prefers-reduced-motion: reduce) { .clima { display:none; } }
-
-    /* ---- La escena CRECE con tu rango (y al colgar botines vuelves al potrero) ---- */
-    /* esc0 · potrero: atardecer, sin gradas ni luces, pasto seco */
-    #campo.esc0 .grada, #campo.esc0 .luz, #campo.esc0 .bandera, #campo.esc0 .luna, #campo.esc0 .porteria { display:none; }
-    #campo.esc0 .cielo { background:linear-gradient(180deg,#241f33 0%,#5a3b46 55%,#96603a 100%); }
-    #campo.esc0 .cielo::after { display:none; }
-    #campo.esc0 .pasto { background:repeating-linear-gradient(180deg,#2d4a28 0 24px,#26401f 24px 48px); }
-    #campo.esc0 .pasto::before { display:none; }
-    /* esc1 · llano: portería y banderines, grada rala, aún sin luces */
-    #campo.esc1 .luz, #campo.esc1 .luna { display:none; }
-    #campo.esc1 .cielo { background:linear-gradient(180deg,#1c2140 0%,#3d3a55 60%,#6a4a44 100%); }
-    #campo.esc1 .grada { opacity:.45; background-size:24px 15px, 36px 19px, 46px 17px; }
-    #campo.esc1 .pasto::before { display:none; }
-    /* esc2 · estadio (la base actual) */
-    #campo.esc2 .grada { opacity:.8; }
-    /* esc3 · estadio LLENO */
-    #campo.esc3 .grada { background-size:11px 8px, 17px 11px, 23px 9px; }
-    /* esc4 · noche de gala: tribuna doble, todo brilla */
-    #campo.esc4 .grada { background-size:9px 7px, 14px 9px, 19px 8px; top:24%; height:20%; }
-    #campo.esc4 .porteria { box-shadow:0 0 16px rgba(232,238,244,.25); }
-    #campo.esc4 .luz::after { box-shadow:0 0 26px 9px rgba(255,233,168,.55); }
-    /* esc5 · más allá del fútbol: cielo cósmico con aurora */
-    #campo.esc5 .cielo { background:linear-gradient(180deg,#070b1e 0%,#231150 55%,#14283f 100%); }
-    #campo.esc5 .cielo::before { content:""; position:absolute; inset:0;
-      background-image:radial-gradient(circle at 22% 30%, rgba(255,255,255,.8) 1px, transparent 1.5px),
-        radial-gradient(circle at 52% 8%, rgba(255,255,255,.6) 1px, transparent 1.4px),
-        radial-gradient(circle at 78% 34%, rgba(180,160,255,.7) 1px, transparent 1.5px),
-        linear-gradient(115deg, transparent 30%, rgba(120,80,220,.16) 46%, rgba(52,209,127,.12) 60%, transparent 76%); }
-    #campo.esc5 .grada { background-size:9px 7px, 14px 9px, 19px 8px; top:24%; height:20%; }
-    #campo.esc5 .luna { box-shadow:inset -7px -4px 0 rgba(150,140,200,.6), 0 0 24px rgba(200,190,255,.5); }
-    #balon {
-      position:relative; z-index:2;
-      font-size:6rem; line-height:1; background:none; border:none; cursor:pointer; padding:18px;
-      transition: transform .07s ease; filter: drop-shadow(0 14px 16px rgba(0,0,0,.45));
-      touch-action:manipulation; -webkit-tap-highlight-color: transparent;
-    }
-    #balon:active { transform: scale(.88); }
-    .flotante {
-      position:absolute; font-weight:800; color:var(--verde); pointer-events:none;
-      animation: sube .8s ease-out forwards; font-size:1.05rem; z-index:3;
-    }
-    @keyframes sube { from { opacity:1; transform:translateY(0); } to { opacity:0; transform:translateY(-70px); } }
-    #dorado {
-      position:absolute; font-size:2.4rem; cursor:pointer; z-index:4; border:none; background:none; padding:6px;
-      animation: brilla 1s ease-in-out infinite alternate; -webkit-tap-highlight-color: transparent;
-      filter: drop-shadow(0 0 10px var(--amarillo));
-    }
-    @keyframes brilla { from { transform:scale(1) rotate(-8deg); } to { transform:scale(1.18) rotate(8deg); } }
-    #evento-dia {
-      position:absolute; bottom:8px; left:50%; transform:translateX(-50%);
-      background:rgba(0,0,0,.5); color:var(--amarillo); font-size:.76rem; font-weight:800;
-      padding:5px 14px; border-radius:12px; width:max-content; max-width:92%;
-      text-align:center; line-height:1.35; z-index:2; pointer-events:none;
-      border:1px solid rgba(245,197,24,.35);
-    }
-
-    .fila-stats { display:flex; justify-content:center; gap:20px; flex-wrap:wrap; margin:12px 0 4px; }
-    .stat { text-align:center; }
-    .stat .n { font-size:1.15rem; font-weight:800; }
-    .stat .e { font-size:.68rem; color:var(--texto-tenue); text-transform:uppercase; letter-spacing:.03em; }
-    .acciones { display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin:10px 0; }
-
-    /* ---- Tienda ---- */
-    .tienda h2 { font-size:1.02rem; margin:14px 0 8px; display:flex; align-items:center; justify-content:space-between; gap:8px; }
-    .tienda h2:first-child { margin-top:0; }
-    .cant-toggle { display:flex; gap:4px; }
-    .cant-toggle button {
-      border:1px solid var(--borde); background:var(--bg-elev); color:var(--texto-tenue);
-      border-radius:8px; font-weight:800; font-size:.72rem; padding:4px 9px; cursor:pointer;
-    }
-    .cant-toggle button.on { background:var(--verde); border-color:var(--verde); color:#04150b; }
-
-    .item {
-      display:flex; align-items:center; gap:10px; width:100%; text-align:left;
-      background:var(--card); border:1px solid var(--borde); border-radius:12px;
-      padding:10px 12px; margin-bottom:8px; cursor:pointer; color:var(--texto);
-      transition: border-color .12s ease, background .12s ease;
-    }
-    .item:hover:not(:disabled) { background:var(--card-hover); border-color:var(--verde); }
-    .item:disabled { opacity:.45; cursor:default; }
-    .item .ic { font-size:1.6rem; width:38px; text-align:center; flex:none; }
-    .item .info { flex:1; min-width:0; }
-    .item .nom { font-weight:800; font-size:.92rem; }
-    .item .det { color:var(--texto-tenue); font-size:.76rem; }
-    .item .lado { text-align:right; flex:none; }
-    .item .precio { font-weight:800; color:var(--amarillo); font-size:.9rem; white-space:nowrap; }
-    .item .tiene { color:var(--texto-tenue); font-size:.74rem; font-weight:700; }
-    .item.comprada { border-color:var(--verde); opacity:.6; cursor:default; }
-    .item.comprada .precio { color:var(--verde); }
-
-    /* ---- Logros ---- */
-    .logros { margin-top:20px; }
-    .grid-logros { display:grid; grid-template-columns:repeat(auto-fill, minmax(44px, 1fr)); gap:8px; }
-    .logro {
-      aspect-ratio:1; display:flex; align-items:center; justify-content:center; font-size:1.4rem;
-      background:var(--card); border:1px solid var(--borde); border-radius:10px;
-      position:relative; cursor:help;
-    }
-    .logro.no { opacity:.25; filter:grayscale(1); }
-    .logro.si { border-color:var(--verde); }
-    /* burbuja al pasar el mouse (y con tap sale como aviso) */
-    .logro:hover { opacity:1; filter:none; }
-    .logro:hover::after {
-      content:attr(data-nombre);
-      position:absolute; bottom:calc(100% + 8px); left:50%; transform:translateX(-50%);
-      background:var(--bg-elev); border:1px solid var(--verde); color:var(--texto);
-      font-size:.72rem; font-weight:700; padding:5px 10px; border-radius:8px;
-      white-space:nowrap; z-index:30; box-shadow:var(--sombra); pointer-events:none;
-    }
-
-    /* ---- Toasts / modal offline ---- */
-    #toasts { position:fixed; bottom:16px; left:50%; transform:translateX(-50%); z-index:130; display:flex; flex-direction:column; gap:8px; align-items:center; width:min(92vw, 380px); }
-    .toast {
-      background:var(--bg-elev); border:1px solid var(--verde); border-radius:12px; box-shadow:var(--sombra);
-      padding:10px 16px; font-weight:700; font-size:.88rem; text-align:center; width:100%;
-      animation: toastIn .25s ease;
-    }
-    @keyframes toastIn { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:translateY(0); } }
-
-    .off-ov { position:fixed; inset:0; background:rgba(0,0,0,.6); z-index:125; display:flex; align-items:center; justify-content:center; padding:16px; }
-    .off-caja { background:var(--bg-elev); border:1px solid var(--borde); border-radius:16px; max-width:360px; width:100%; padding:22px; text-align:center; box-shadow:var(--sombra); }
-    .off-caja .grande { font-size:2rem; font-weight:800; color:var(--verde); margin:6px 0; }
-
-    .peligro { color:var(--texto-tenue); font-size:.78rem; background:none; border:none; text-decoration:underline; cursor:pointer; margin-top:14px; }
-
-    /* ================== Toques 2.0 ================== */
-    /* Animaciones del balón (respetan "reducir movimiento") */
-    @media (prefers-reduced-motion: no-preference) {
-      #balon { animation: bob 2.6s ease-in-out infinite; }
-      #balon.pop { animation: pop .19s ease; }
-    }
-    @keyframes bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
-    @keyframes pop { 0% { transform: scale(.85); } 45% { transform: scale(1.14); } 100% { transform: scale(1); } }
-    .ripple {
-      position:absolute; width:14px; height:14px; border-radius:50%; border:2px solid var(--verde);
-      transform:translate(-50%,-50%) scale(.4); opacity:.7; pointer-events:none; z-index:2;
-      animation: rip .45s ease-out forwards;
-    }
-    @keyframes rip { to { transform:translate(-50%,-50%) scale(4.2); opacity:0; } }
-    .parti {
-      position:absolute; pointer-events:none; z-index:5; transform:translate(-50%,-50%);
-      animation: parti .72s ease-out forwards;
-    }
-    @keyframes parti { to { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) rotate(35deg); opacity:0; } }
-    #campo.flash { animation: flash .6s ease; }
-    @keyframes flash { 30% { box-shadow: inset 0 0 44px 6px color-mix(in srgb, var(--verde) 55%, transparent); } 100% { box-shadow: inset 0 0 0 0 transparent; } }
-
-    /* Palmarés / prestigio */
-    .palmares {
-      background: radial-gradient(120% 140% at 50% 0%, color-mix(in srgb, var(--amarillo) 12%, transparent), transparent 60%), var(--card);
-      border:1px solid var(--borde); border-radius:var(--radio); padding:14px; margin-top:12px;
-    }
-    .pal-top { display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:10px; }
-    .pal-est { font-weight:800; font-size:1.1rem; color:var(--amarillo); }
-    .pal-mult { font-weight:800; color:var(--verde); font-size:.9rem; }
-    .pal-car { color:var(--texto-tenue); font-size:.78rem; font-weight:700; }
-    .palmares .boton { width:100%; }
-    .pal-nota { color:var(--texto-tenue); font-size:.75rem; margin-top:8px; line-height:1.4; text-align:center; }
-    .pal-nota b { color:var(--verde); }
-
-    /* Estilos de balón (skins) */
-    .grid-skins { display:grid; grid-template-columns:repeat(auto-fill, minmax(80px,1fr)); gap:8px; }
-    .skin {
-      display:flex; flex-direction:column; align-items:center; gap:3px; padding:10px 6px; cursor:pointer;
-      background:var(--card); border:1px solid var(--borde); border-radius:12px; color:var(--texto);
-    }
-    .skin:hover:not(:disabled) { border-color:var(--verde); }
-    .skin.lock { opacity:.55; cursor:default; }
-    .skin.eq { border-color:var(--verde); background:color-mix(in srgb, var(--verde) 14%, transparent); }
-    .skin .sk-em { font-size:1.8rem; line-height:1; }
-    .skin .sk-nom { font-size:.72rem; font-weight:800; }
-    .skin .sk-badge { font-size:.6rem; font-weight:800; color:var(--verde); text-transform:uppercase; letter-spacing:.04em; }
-    .skin .sk-req { font-size:.6rem; color:var(--texto-tenue); text-align:center; line-height:1.15; }
-
-    /* Modo pruebas (dev) */
-    #devbar { position:fixed; left:8px; right:8px; bottom:8px; z-index:150; background:var(--bg-elev); border:1px solid var(--amarillo); border-radius:12px; padding:10px; box-shadow:var(--sombra); max-width:520px; margin:0 auto; }
-    #devbar .dtit { font-weight:800; font-size:.76rem; color:var(--amarillo); margin-bottom:8px; display:flex; justify-content:space-between; align-items:center; gap:8px; }
-    #devbar .dgrid { display:flex; flex-wrap:wrap; gap:6px; }
-    #devbar button.d { border:1px solid var(--borde); background:var(--card); color:var(--texto); border-radius:8px; font-weight:700; font-size:.75rem; padding:6px 9px; cursor:pointer; }
-    #devbar button.d:hover { border-color:var(--verde); }
-    #devbar .dx { background:none; border:none; color:var(--texto-tenue); cursor:pointer; font-size:1rem; }
-    .dev-banner { text-align:center; font-size:.72rem; color:var(--amarillo); font-weight:800; margin-top:8px; }
-  </style>
+  <link rel="stylesheet" href="../assets/nuevo.css">
+  <link rel="stylesheet" href="../assets/juego.css">
+  <link rel="preload" href="/assets/fuentes/lilita-one.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="toques.css">
+  <link rel="preload" href="img/jugador-pie.webp" as="image">
 </head>
 <body>
 
   <header class="barra">
     <a class="logo" href="/"><img src="/assets/cascara/listo.webp" alt="" width="46" height="46">Cascarita</a>
-    <span class="creced">Toques</span>
   </header>
 
-  <main class="contenedor">
-    <div class="encabezado"><h1>👟 Toques</h1></div>
-    <div class="sub">Haz dominadas, junta toques y sube del potrero al Mundial. Tu carrera sigue aunque cierres la página.</div>
+  <main class="contenedor tq">
+    <div class="encabezado"><h1>Toques</h1><p>Haz dominadas, junta toques y sube del potrero al Mundial. Tu carrera sigue aunque cierres la página.</p></div>
 
     <div class="juego">
-
-      <section>
-        <div class="rango">
-          <div class="titulo"><b id="rangoNombre">Llanero ⛺</b><small id="rangoSig"></small></div>
-          <div class="barra-prog"><div class="rel" id="rangoBarra"></div></div>
+      <div class="mesa">
+        <div class="marcador">
+          <div class="bolsa"><b id="nToques">0</b><small>toques</small></div>
+          <div class="ritmo"><span><b id="nTps">0</b> por segundo</span><span><b id="nClick">1</b> por toque</span></div>
+          <div class="rango"><div class="r-top"><b id="rangoNombre">Llanero</b><small id="rangoSig"></small></div><div class="linea"><i id="rangoBarra"></i></div></div>
         </div>
 
-        <div class="contador">
-          <div class="num"><span id="nToques">0</span> <small>toques</small></div>
-          <div class="ritmo"><b id="nTps">0</b>/seg · <b id="nClick">1</b> por toque</div>
-        </div>
-
-        <div id="campo">
-          <div class="escena" aria-hidden="true">
-            <div class="cielo"></div>
-            <div class="luna"></div>
-            <div class="nube n1"></div><div class="nube n2"></div>
-            <div class="grada"></div>
-            <div class="porteria"></div>
-            <div class="pasto"></div>
-            <div class="bandera i"></div><div class="bandera d"></div>
-            <div class="chispa c1"></div><div class="chispa c2"></div><div class="chispa c3"></div>
-            <div class="luz i"></div><div class="luz d"></div>
-          </div>
-          <div class="balon-wrap"><button id="balon" aria-label="Hacer un toque">⚽</button></div>
+        <div id="campo" class="esc0">
+          <div class="escena" aria-hidden="true"><div class="fondo"></div><div class="cosmos"></div></div>
+          <div class="sombra-j" id="sombraJ"></div>
+          <div class="jugador" id="jugador"></div>
+          <div class="sombra" id="sombra"></div>
+          <div class="pelota bal b-classic" id="pelota"></div>
+          <button id="balon" type="button" aria-label="Hacer un toque"></button>
+          <div class="seguidas" id="seguidas" hidden aria-hidden="true"></div>
           <div id="evento-dia"></div>
         </div>
 
-        <div class="fila-stats">
-          <div class="stat"><div class="n" id="sTotal">0</div><div class="e">Totales</div></div>
-          <div class="stat"><div class="n" id="sClicks">0</div><div class="e">Dominadas</div></div>
-          <div class="stat"><div class="n" id="sLogros">0/0</div><div class="e">Logros</div></div>
+        <div class="cifras">
+          <div><b id="sTotal">0</b><small>Totales</small></div>
+          <div><b id="sClicks">0</b><small>Dominadas</small></div>
+          <div><b id="sLogros">0/0</b><small>Logros</small></div>
         </div>
-        <div class="acciones">
-          <button class="boton boton-primario" id="btnCompartir">📤 Presumir</button>
-          <button class="boton" id="btnRanking">🏆 Ranking</button>
+        <div class="par">
+          <button class="b" id="btnCompartir" type="button">Presumir</button>
+          <button class="b s" id="btnRanking" type="button">Ranking</button>
         </div>
 
         <div class="palmares" id="palmares"></div>
+      </div>
+
+      <section class="tienda" aria-label="Tienda">
+        <div class="pestanas">
+          <div class="tabs" role="tablist">
+            <button class="on" type="button" role="tab" aria-selected="true" data-hoja="hCarrera">Carrera</button>
+            <button type="button" role="tab" aria-selected="false" data-hoja="hMejoras">Mejoras</button>
+            <button type="button" role="tab" aria-selected="false" data-hoja="hEstilos">Balones</button>
+            <button type="button" role="tab" aria-selected="false" data-hoja="hLogros">Logros</button>
+          </div>
+          <p class="mini">Tienes <b id="miniToques">0</b> toques</p>
+        </div>
+        <div class="hoja-t on" id="hCarrera" role="tabpanel">
+          <div class="hoja-cab"><p>Tu gente junta toques sola, cada segundo.</p>
+            <span class="cant-toggle" id="cantToggle"><button type="button" data-c="1" class="on">×1</button><button type="button" data-c="10">×10</button><button type="button" data-c="max">Máx</button></span>
+          </div>
+          <div id="listaGens"></div>
+        </div>
+        <div class="hoja-t" id="hMejoras" role="tabpanel">
+          <div class="hoja-cab"><p>Cada mejora duplica lo que ganas por toque.</p></div>
+          <div id="listaUps"></div>
+        </div>
+        <div class="hoja-t" id="hEstilos" role="tabpanel">
+          <div class="hoja-cab"><p>Se ganan con hitos; no cuestan toques.</p></div>
+          <div class="grid-skins" id="listaSkins"></div>
+        </div>
+        <div class="hoja-t" id="hLogros" role="tabpanel">
+          <div class="hoja-cab"><p>Se quedan aunque cuelgues los botines.</p></div>
+          <div class="grid-logros" id="gridLogros" role="list"></div>
+        </div>
       </section>
-
-      <section class="tienda">
-        <h2>⚡ Mejoras de toque</h2>
-        <div id="listaUps"></div>
-
-        <h2>🏟️ Tu carrera
-          <span class="cant-toggle" id="cantToggle">
-            <button data-c="1" class="on">×1</button>
-            <button data-c="10">×10</button>
-            <button data-c="max">MAX</button>
-          </span>
-        </h2>
-        <div id="listaGens"></div>
-
-        <h2>🎨 Estilos de balón</h2>
-        <div class="grid-skins" id="listaSkins"></div>
-      </section>
-
     </div>
 
-    <section class="logros">
-      <h2 style="font-size:1.02rem">🏅 Logros</h2>
-      <div class="grid-logros" id="gridLogros"></div>
-    </section>
+    <aside class="lado" aria-label="Más juegos"></aside>
 
     <div class="anuncio">Espacio para anuncio</div>
   </main>
 
   <footer class="pie">
-    <a href="../">← Volver a Cascarita</a> · Toques, el clicker futbolero
-    <div><button class="peligro" id="btnReset">Reiniciar carrera desde cero</button></div>
+    <a href="/">Volver a Cascarita</a> · Toques, el clicker futbolero
+    <div><button class="peligro" id="btnReset" type="button">Reiniciar carrera desde cero</button></div>
   </footer>
 
-  <div id="toasts"></div>
+  <div id="toasts" aria-live="polite"></div>
 
   <script src="../assets/hub.js"></script>
-  <script src="/assets/marco.js" data-sinabajo></script>
+  <script src="/assets/marco.js"></script>
+  <script src="../assets/juego.js" data-sigue="penales,dt,carrera,trivia"></script>
   <script>
   (function () {
     const $ = id => document.getElementById(id);
     const CLAVE = "toques:estado";
+    // Los rangos y los datos traen emojis para el texto de compartir; en pantalla van sin ellos.
+    const sinEmoji = t => String(t).replace(/[\p{Extended_Pictographic}\p{Regional_Indicator}\uFE0F\u200D]/gu, "").replace(/\s+/g, " ").trim();
+    // Arte del kit (img/): equipo-<n>.webp o la tira de un balón (b-<n>, el cuadro 0)
+    const icono = a => a.startsWith("b-") ? '<span class="bal ' + a + '"></span>' : '<img src="img/equipo-' + a + '.webp" alt="" width="40" height="40" loading="lazy">';
+    const ARTE_UP = { agujetas: "classic-boots", espinilleras: "training-gear", botines: "pro-boots", balonpro: "b-perfect", control: "energy-gear",
+      adn: "emerald", leyenda: "legendary-boots", aura: "star", mito: "legendary", divino: "mastery-trophy" };
+    const ARTE_LOGRO = { l1: "classic-boots", l2: "coin", l3: "b-street", l4: "training-gear", l5: "coin", l6: "energy", l7: "emerald", l8: "training-gear",
+      l9: "b-golden", l10: "emerald", l11: "legendary-boots", l12: "legendary", l13: "legendary", l14: "pro-boots", l15: "mastery-trophy", l16: "star", l17: "star",
+      l18: "b-arcade", l19: "energy", l20: "training-gear", l21: "mastery-trophy" };
+    const SKIN_ARTE = { clasico: "b-classic", naranja: "b-perfect", rojo: "b-perfect f-rojo", fuego: "b-perfect f-fuego", dorado: "b-golden", estelar: "b-arcade f-estelar",
+      mundial: "b-street", goat: "b-legendary", cosmico: "b-legendary f-cosmico", trofeo: "b-golden f-trofeo", aureo: "b-golden f-aureo", eterno: "b-legendary f-eterno" };
+    const COLOR_GEN = ["#e9a06a", "#f0b27a", "#ffd05f", "#ffd23a", "#2fdc7c", "#4fe0b5", "#6fd3ff", "#9fb8ff", "#c4a1ff", "#ff9478", "#ff7ac0", "#fffdf0"];
 
     /* ================== Datos del juego ================== */
 
@@ -545,8 +249,8 @@
       return ops[Math.floor(r() * ops.length)];
     })();
     const EVENTO_TXT = EVENTO === "clicks"
-      ? "📅 Hoy: ¡dominadas ×2! Dale al balón"
-      : (() => { const g = GENS.find(x => x.id === EVENTO); return "📅 Hoy: " + g.ic + " " + g.nom + " ×2"; })();
+      ? "Hoy: ¡dominadas ×2! Dale al balón"
+      : (() => { const g = GENS.find(x => x.id === EVENTO); return "Hoy: " + g.nom + " ×2"; })();
     const EVENTO_DESC = EVENTO === "clicks"
       ? "Evento del día: cada dominada (tu toque manual al balón) vale el DOBLE. Hoy conviene machacar el balón con tus propios dedos."
       : (() => { const g = GENS.find(x => x.id === EVENTO); return "Evento del día: cada \"" + g.nom + "\" que tengas produce el DOBLE de toques por segundo. Hoy conviene invertir en ellos. Mañana el evento cambia."; })();
@@ -583,7 +287,7 @@
         // delay NEGATIVO: la partícula nace ya a mitad de su vuelo (sin el
         // arranque estático que se veía al refrescar la página)
         s.style.animationDelay = "-" + (Math.random() * dur).toFixed(2) + "s";
-        if (tipo === "viento") { s.textContent = "🍃"; s.style.fontSize = (9 + Math.random() * 6) + "px"; s.style.bottom = (18 + Math.random() * 50) + "%"; }
+        if (tipo === "viento") { s.style.width = (8 + Math.random() * 6) + "px"; s.style.bottom = (18 + Math.random() * 50) + "%"; }
         if (tipo === "confeti") s.style.background = colores[i % colores.length];
         if (tipo === "neblina") s.style.top = (44 + i * 15) + "%";
         if (tipo === "fugaces") s.style.top = (4 + Math.random() * 15) + "%";
@@ -660,27 +364,26 @@
     function pintarUps() {
       $("listaUps").innerHTML = UPS.map(u => {
         const tiene = st.ups.includes(u.id);
-        return `<button class="item ${tiene ? "comprada" : ""}" data-up="${u.id}" ${tiene ? "disabled" : ""}>
-          <span class="ic">${u.ic}</span>
-          <span class="info"><span class="nom">${u.nom}</span><br><span class="det">Duplica tus toques por dominada</span></span>
-          <span class="lado"><span class="precio">${tiene ? "✔ Tuya" : "⚽ " + fmt(u.costo)}</span></span>
+        return `<button class="item ${tiene ? "comprada" : ""}" type="button" data-up="${u.id}" ${tiene ? "disabled" : ""}>
+          <span class="ic">${icono(ARTE_UP[u.id])}</span>
+          <span class="info"><span class="nom">${u.nom}</span><span class="det">Duplica tus toques por dominada</span></span>
+          <span class="lado-p"><span class="precio${tiene ? " ya" : ""}">${tiene ? "Ya es tuya" : fmt(u.costo)}</span></span>
         </button>`;
       }).join("");
       $("listaUps").querySelectorAll("[data-up]").forEach(b =>
-        b.addEventListener("click", () => comprarUp(b.dataset.up)));
+        b.addEventListener("click", () => { const antes = st.ups.length; comprarUp(b.dataset.up); if (st.ups.length > antes) Vista.mejora(); }));
     }
 
     function pintarGens() {
-      $("listaGens").innerHTML = GENS.map(g => {
-        const tiene = st.gens[g.id]||0;
-        return `<button class="item" data-gen="${g.id}">
-          <span class="ic">${g.ic}</span>
-          <span class="info"><span class="nom">${g.nom}</span><br><span class="det">${g.det} · +${fmtTps(g.tps)}/seg</span></span>
-          <span class="lado"><span class="precio" id="precio-${g.id}"></span><br><span class="tiene" id="tiene-${g.id}"></span></span>
+      $("listaGens").innerHTML = GENS.map((g, i) => {
+        return `<button class="item" type="button" data-gen="${g.id}">
+          <span class="ic cnt" id="cnt-${g.id}" style="--c:${COLOR_GEN[i]}"></span>
+          <span class="info"><span class="nom">${g.nom}</span><span class="det">${g.det} · +${fmtTps(g.tps)}/seg</span></span>
+          <span class="lado-p"><span class="precio" id="precio-${g.id}"></span><span class="tiene" id="tiene-${g.id}"></span></span>
         </button>`;
       }).join("");
       $("listaGens").querySelectorAll("[data-gen]").forEach(b =>
-        b.addEventListener("click", () => comprarGen(b.dataset.gen)));
+        b.addEventListener("click", () => { const id = b.dataset.gen, antes = st.gens[id] || 0; comprarGen(id); if ((st.gens[id] || 0) > antes) Vista.compro(b); }));
       refrescarPrecios();
     }
 
@@ -691,8 +394,10 @@
         const costo = costoLote(g, n);
         const btn = document.querySelector(`[data-gen="${g.id}"]`);
         const eq = cantidad === "max" ? maxComprables(g) : cantidad;
-        $("precio-" + g.id).textContent = "⚽ " + fmt(costo) + (n > 1 ? ` (×${n})` : "");
-        $("tiene-" + g.id).textContent = tiene > 0 ? `Tienes ${tiene}` : "";
+        $("precio-" + g.id).textContent = fmt(costo);
+        $("tiene-" + g.id).textContent = n > 1 ? "por " + n : "";
+        const cnt = $("cnt-" + g.id); cnt.textContent = tiene; cnt.classList.toggle("cero", !tiene);
+        btn.setAttribute("aria-label", g.nom + ", tienes " + tiene + ", cuesta " + fmt(costo) + (n > 1 ? " por " + n : ""));
         btn.disabled = cantidad === "max" ? eq === 0 : st.toques < costo;
       });
       UPS.forEach(u => {
@@ -718,7 +423,7 @@
       if (!u || st.ups.includes(id) || st.toques < u.costo) return;
       st.toques -= u.costo;
       st.ups.push(id);
-      toast(`${u.ic} ${u.nom}: ¡ahora ganas ${fmt(porToque())} por toque!`);
+      toast(`${u.nom}: ¡ahora ganas ${fmt(porToque())} por toque!`);
       pintarUps();
       refrescarPrecios();
       guardar();
@@ -745,6 +450,7 @@
 
     function pintarContadores() {
       $("nToques").textContent = fmt(st.toques);
+      $("miniToques").textContent = fmt(st.toques);
       $("nTps").textContent = fmtTps(tps());
       $("nClick").textContent = fmt(porToque());
       $("sTotal").textContent = fmt(st.total);
@@ -752,22 +458,22 @@
       $("sLogros").textContent = st.logros.length + "/" + LOGROS.length;
 
       const { r, sig } = rangoActual();
-      $("rangoNombre").textContent = r[1];
+      $("rangoNombre").textContent = sinEmoji(r[1]);
       if (sig) {
         const desde = r[0], hasta = sig[0];
         const pct = Math.min(100, ((st.total - desde) / (hasta - desde)) * 100);
         $("rangoBarra").style.width = pct + "%";
-        $("rangoSig").textContent = `Siguiente: ${sig[1]} (${fmt(hasta)})`;
+        $("rangoSig").textContent = `Siguiente: ${sinEmoji(sig[1])} · ${fmt(hasta)}`;
       } else {
         $("rangoBarra").style.width = "100%";
         $("rangoSig").textContent = "¡Rango máximo!";
       }
       if (r[1] !== rangoPrevio) {
-        toast(`🎉 ¡Subiste de rango! Ahora eres ${r[1]}`);
-        burst(["🎉","✨","⚽","🔥"], 16); flashCampo();
+        toast(`¡Subiste de rango! Ahora eres ${sinEmoji(r[1])}`);
+        burst("record"); flashCampo();
         rangoPrevio = r[1];
       }
-      document.title = "⚽ " + fmt(st.toques) + " — Toques | Cascarita";
+      document.title = fmt(st.toques) + " toques — Toques | Cascarita";
     }
 
     /* ================== Logros ================== */
@@ -775,18 +481,15 @@
     function pintarLogros() {
       $("gridLogros").innerHTML = LOGROS.map(l => {
         const tiene = st.logros.includes(l[0]);
-        return `<div class="logro ${tiene ? "si" : "no"}" data-nombre="${l[2]}${tiene ? " ✔" : ""}" title="${l[2]}">${l[1]}</div>`;
+        return `<div class="logro ${tiene ? "si" : "no"}" role="listitem" aria-label="${l[2]}${tiene ? ", logrado" : ", pendiente"}">${icono(ARTE_LOGRO[l[0]])}<span>${l[2]}</span></div>`;
       }).join("");
-      // en celular no hay hover: tocar el logro lo cuenta en un aviso
-      $("gridLogros").querySelectorAll(".logro").forEach(el =>
-        el.addEventListener("click", () => toast(el.textContent + " " + el.dataset.nombre)));
     }
     function revisarLogros() {
       let nuevo = false;
       LOGROS.forEach(l => {
         if (!st.logros.includes(l[0]) && l[3](st)) {
           st.logros.push(l[0]);
-          toast(`🏅 Logro: ${l[2]}`);
+          toast(`Logro: ${l[2]}`);
           nuevo = true;
         }
       });
@@ -799,26 +502,27 @@
       const est = st.estrellas || 0, gan = estrellasGanables();
       const mult = Math.round((multPrestigio() - 1) * 100);
       const next = metaSiguienteEstrella();
+      const estrellas = n => n + (n === 1 ? " estrella" : " estrellas");
       $("palmares").innerHTML =
         `<div class="pal-top">
-           <span class="pal-est">⭐ ${est}</span>
+           <span class="pal-est"><img src="img/equipo-star.webp" alt="" width="34" height="34">${est}<span class="oculto"> estrellas</span></span>
            <span class="pal-mult">+${mult}% producción</span>
-           <span class="pal-car">Carrera #${(st.carreras || 0) + 1}</span>
+           <span class="pal-car">Carrera ${(st.carreras || 0) + 1}</span>
          </div>
-         <button class="boton ${gan > 0 ? "boton-primario" : ""}" id="btnColgar" ${gan > 0 ? "" : "disabled"}>
-           ${gan > 0 ? `🥇 Cuelga los botines (+${gan} ⭐)` : "🥇 Aún no hay estrella nueva"}
+         <button class="b ancho${gan > 0 ? "" : " s"}" type="button" id="btnColgar" ${gan > 0 ? "" : "disabled"}>
+           ${gan > 0 ? `Cuelga los botines (+${estrellas(gan)})` : "Aún no hay estrella nueva"}
          </button>
          <div class="pal-nota">${gan > 0
-            ? `Reinicias la carrera pero ganas <b>${gan} ⭐ permanentes</b> (+${gan * 10}% para siempre).`
-            : `Próxima ⭐ al juntar ${fmt(next)} toques <b>sin gastar</b> (ahorra, no compres) · tienes ${fmt(st.toques || 0)}.`}</div>
-         ${st.dev ? '<div class="dev-banner">🧪 Modo pruebas · esta partida no cuenta para el ranking</div>' : ""}`;
+            ? `Reinicias la carrera pero ganas <b>${estrellas(gan)} para siempre</b> (+${gan * 10}% de producción).`
+            : `Próxima estrella al juntar ${fmt(next)} toques <b>sin gastar</b> (ahorra, no compres) · tienes ${fmt(st.toques || 0)}.`}</div>
+         ${st.dev ? '<div class="dev-banner">Modo pruebas · esta partida no cuenta para el ranking</div>' : ""}`;
       const b = $("btnColgar");
       if (b && gan > 0) b.addEventListener("click", pedirColgar);
     }
     function pedirColgar() {
       const gan = estrellasGanables();
       if (gan < 1) return;
-      if (!confirm(`¿Colgar los botines? 🥇\n\nReinicias toques, mejoras y la carrera actual — PERO ganas ${gan} ⭐ permanentes que dan +${gan * 10}% de producción para siempre. Tus logros, estilos y estrellas se conservan.`)) return;
+      if (!confirm(`¿Colgar los botines?\n\nReinicias toques, mejoras y la carrera actual, PERO ganas ${gan} ${gan === 1 ? "estrella permanente" : "estrellas permanentes"} que dan +${gan * 10}% de producción para siempre. Tus logros, estilos y estrellas se conservan.`)) return;
       colgarBotines();
     }
     function colgarBotines() {
@@ -829,8 +533,8 @@
       st.toques = 0; st.total = 0; st.gens = {}; st.ups = [];
       rangoPrevio = rangoActual().r[1];
       guardar();
-      burst(["⭐","🌟","🏆","✨","🥇"], 26); flashCampo();
-      toast(`🥇 ¡Colgaste los botines! +${gan} ⭐ · ahora +${Math.round((multPrestigio() - 1) * 100)}% de producción`);
+      burst("mastery"); flashCampo();
+      toast(`¡Colgaste los botines! +${gan} ${gan === 1 ? "estrella" : "estrellas"} · ahora +${Math.round((multPrestigio() - 1) * 100)}% de producción`);
       ultimoGanables = estrellasGanables();
       pintarUps(); pintarGens(); pintarPrestigio(); pintarSkins(); pintarContadores(); refrescarPrecios();
     }
@@ -839,18 +543,19 @@
 
     function skinEmoji() { const s = SKINS.find(x => x.id === (st.skin || "clasico")); return (s || SKINS[0]).emoji; }
     function pintarSkins() {
+      const req = t => t.replace(/(\d+) ⭐/, (m, n) => n + (n === "1" ? " estrella" : " estrellas"));
       $("listaSkins").innerHTML = SKINS.map(sk => {
         const ok = sk.cond(st), eq = (st.skin || "clasico") === sk.id;
-        return `<button class="skin ${ok ? "" : "lock"} ${eq ? "eq" : ""}" data-skin="${sk.id}" ${ok ? "" : "disabled"}>
-          <span class="sk-em">${ok ? sk.emoji : "🔒"}</span>
+        return `<button class="skin ${ok ? "" : "lock"} ${eq ? "eq" : ""}" type="button" data-skin="${sk.id}" ${ok ? "" : "disabled"} aria-pressed="${eq}">
+          <span class="bal ${SKIN_ARTE[sk.id] || SKIN_ARTE.clasico}"></span>
           <span class="sk-nom">${sk.nom}</span>
-          ${ok ? (eq ? '<span class="sk-badge">En uso</span>' : "") : `<span class="sk-req">${sk.req}</span>`}
+          ${ok ? (eq ? '<span class="sk-badge">En uso</span>' : "") : `<span class="sk-req">${req(sk.req)}</span>`}
         </button>`;
       }).join("");
       $("listaSkins").querySelectorAll("[data-skin]").forEach(b => b.addEventListener("click", () => {
         const sk = SKINS.find(x => x.id === b.dataset.skin);
         if (!sk || !sk.cond(st)) return;
-        st.skin = sk.id; $("balon").textContent = sk.emoji; guardar(); pintarSkins();
+        st.skin = sk.id; Vista.skin(); guardar(); pintarSkins();
       }));
     }
     function revisarSkins() {
@@ -858,7 +563,7 @@
       SKINS.forEach(sk => {
         if (sk.cond(st) && !st.skinsVistas.includes(sk.id)) {
           st.skinsVistas.push(sk.id);
-          if (sk.id !== "clasico") { toast(`🎨 Nuevo estilo: ${sk.emoji} ${sk.nom}`); nuevo = true; }
+          if (sk.id !== "clasico") { toast(`Nuevo balón: ${sk.nom}`); nuevo = true; }
         }
       });
       if (nuevo) { pintarSkins(); guardar(); }
@@ -867,30 +572,13 @@
     /* ================== Toques (click) ================== */
 
     // ---- Efectos visuales (juice) ----
-    function popBalon() {
-      const b = $("balon");
-      b.classList.add("pop"); clearTimeout(b._pt);
-      b._pt = setTimeout(() => b.classList.remove("pop"), 190);
-    }
+    function popBalon() { Vista.toque(); }
     function ripple(x, y) {
       const r = document.createElement("span");
       r.className = "ripple"; r.style.left = x + "px"; r.style.top = y + "px";
       $("campo").appendChild(r); setTimeout(() => r.remove(), 450);
     }
-    function burst(emojis, n, x, y) {
-      const host = $("campo"), rect = host.getBoundingClientRect();
-      const cx = x != null ? x : rect.width / 2, cy = y != null ? y : rect.height / 2;
-      for (let i = 0; i < n; i++) {
-        const p = document.createElement("span");
-        p.className = "parti"; p.textContent = emojis[i % emojis.length];
-        const ang = Math.random() * Math.PI * 2, dist = 45 + Math.random() * 95;
-        p.style.setProperty("--dx", (Math.cos(ang) * dist) + "px");
-        p.style.setProperty("--dy", (Math.sin(ang) * dist - 30) + "px");
-        p.style.left = cx + "px"; p.style.top = cy + "px";
-        p.style.fontSize = (0.9 + Math.random() * 0.8) + "rem";
-        host.appendChild(p); setTimeout(() => p.remove(), 760);
-      }
-    }
+    function burst(tipo, n, x, y) { Vista.festejo(tipo, x, y); }
     function flashCampo() {
       const c = $("campo");
       c.classList.remove("flash"); void c.offsetWidth; c.classList.add("flash");
@@ -925,15 +613,15 @@
       if (document.hidden) { programarDorado(); return; }
       const campo = $("campo");
       const b = document.createElement("button");
-      b.id = "dorado"; b.textContent = "🌟"; b.setAttribute("aria-label", "Balón dorado");
+      b.id = "dorado"; b.type = "button"; b.setAttribute("aria-label", "Balón dorado");
       b.style.left = (10 + Math.random() * 70) + "%";
       b.style.top = (8 + Math.random() * 55) + "%";
       b.addEventListener("pointerdown", e => {
         e.stopPropagation();
         const bono = Math.ceil(Math.max(porToque() * 100, tps() * 90));
         ganar(bono); st.dorados = (st.dorados||0) + 1;
-        toast(`🌟 ¡Balón dorado! +${fmt(bono)} toques`);
-        burst(["🌟","✨","💫","⭐"], 14, b.offsetLeft + b.offsetWidth / 2, b.offsetTop + b.offsetHeight / 2);
+        toast(`¡Balón dorado! +${fmt(bono)} toques`);
+        burst("perfect", 14, b.offsetLeft + b.offsetWidth / 2, b.offsetTop + b.offsetHeight / 2);
         b.remove();
         guardar();
       }, { once: true });
@@ -968,10 +656,10 @@
       const ov = document.createElement("div");
       ov.className = "off-ov";
       ov.innerHTML = `<div class="off-caja">
-        <div style="font-size:2.2rem">🛌⚽</div>
-        <p style="margin:6px 0 0">Mientras no estabas, tu equipo siguió entrenando:</p>
+        <img src="img/jugador-quieto.webp" alt="" width="130" height="130">
+        <p>Mientras no estabas, tu equipo siguió entrenando:</p>
         <div class="grande">+${fmt(gan)} toques</div>
-        <button class="boton boton-primario" id="btnCobrar">¡A darle!</button>
+        <button class="b" type="button" id="btnCobrar">¡A darle!</button>
       </div>`;
       document.body.appendChild(ov);
       ov.querySelector("#btnCobrar").addEventListener("click", () => ov.remove());
@@ -982,7 +670,8 @@
     function toast(msg) {
       const t = document.createElement("div");
       t.className = "toast"; t.textContent = msg;
-      $("toasts").appendChild(t);
+      const caja = $("toasts"); caja.appendChild(t);
+      while (caja.children.length > 3) caja.firstChild.remove();
       setTimeout(() => t.remove(), 3200);
     }
 
@@ -996,15 +685,15 @@
     });
 
     $("btnReset").addEventListener("click", () => {
-      if (!confirm("¿Seguro? Se borra TODA tu carrera desde cero: toques, mejoras, estrellas ⭐, estilos y logros.")) return;
+      if (!confirm("¿Seguro? Se borra TODA tu carrera desde cero: toques, mejoras, estrellas, estilos y logros.")) return;
       st = estadoNuevo();
       st.skinsVistas = SKINS.filter(s => s.cond(st)).map(s => s.id);
       rangoPrevio = rangoActual().r[1];
       ultimoGanables = estrellasGanables();
-      $("balon").textContent = skinEmoji();
+      Vista.skin();
       guardar();
       pintarUps(); pintarGens(); pintarLogros(); pintarPrestigio(); pintarSkins(); pintarContadores();
-      toast("Carrera reiniciada. ¡Del potrero otra vez! ⛺");
+      toast("Carrera reiniciada. ¡Del potrero otra vez!");
     });
 
     /* ================== Guardado y ciclo ================== */
@@ -1063,13 +752,13 @@
           if (nube && typeof nube === "object" && !st.dev &&
               (nube.totalVida || 0) > (st.totalVida || 0)) {
             st = Object.assign(estadoNuevo(), nube);
-            $("balon").textContent = skinEmoji();
+            Vista.skin();
             rangoPrevio = rangoActual().r[1];
             ultimoGanables = estrellasGanables();
             pintarUps(); pintarGens(); pintarLogros(); pintarPrestigio(); pintarSkins(); pintarContadores(); refrescarPrecios();
             cobrarOffline();          // inactividad desde la última vez en la CUENTA
             guardar();
-            toast("☁️ Tu carrera se cargó desde tu cuenta.");
+            toast("Tu carrera se cargó desde tu cuenta.");
           }
         }
       } catch (e) { }
@@ -1103,17 +792,17 @@
         const lista = ["viento", "lluvia", "neblina", "confeti", "fugaces", "rayos"];
         devClimaIdx = (devClimaIdx + 1) % lista.length;
         montarClima(lista[devClimaIdx], ["#0f8a46", "#f2f5f7", "#e23b3b"]);
-        toast("🌦️ Clima de prueba: " + lista[devClimaIdx]);
+        toast("Clima de prueba: " + lista[devClimaIdx]);
         return;
       }
       else if (a === "skins") { st.totalVida = Math.max(st.totalVida || 0, 30e9); st.dorados = Math.max(st.dorados || 0, 10); st.estrellas = Math.max(st.estrellas || 0, 10); }
       guardar(); refrescarTodo();
-      toast("🧪 Modo pruebas aplicado (no cuenta para el ranking)");
+      toast("Modo pruebas aplicado (no cuenta para el ranking)");
     }
     function abrirDev() {
       if (document.getElementById("devbar")) return;
       const bar = document.createElement("div"); bar.id = "devbar";
-      bar.innerHTML = `<div class="dtit"><span>🧪 Modo pruebas · no cuenta para el ranking</span><button class="dx" id="devClose" aria-label="Cerrar">✕</button></div>
+      bar.innerHTML = `<div class="dtit"><span>Modo pruebas · no cuenta para el ranking</span><button class="dx" id="devClose" type="button">Cerrar</button></div>
         <div class="dgrid">
           <button class="d" data-a="mil">+1 K</button>
           <button class="d" data-a="millon">+1 M</button>
@@ -1121,7 +810,7 @@
           <button class="d" data-a="vida">+ estrellas</button>
           <button class="d" data-a="rango">Subir rango</button>
           <button class="d" data-a="dorado">Soltar dorado</button>
-          <button class="d" data-a="clima">🌦️ Clima</button>
+          <button class="d" data-a="clima">Clima</button>
           <button class="d" data-a="skins">Todos los estilos</button>
           <button class="d" data-a="reset">Reiniciar</button>
         </div>`;
@@ -1129,19 +818,155 @@
       bar.querySelector("#devClose").addEventListener("click", () => bar.remove());
       bar.querySelectorAll("[data-a]").forEach(btn => btn.addEventListener("click", () => devAccion(btn.dataset.a)));
     }
-    // Gesto secreto: toca el título 👟 Toques 5 veces (o abre con #dev en la URL)
+    // Gesto secreto: toca el título Toques 5 veces (o abre con #dev en la URL)
     let taps = 0, tapTimer = null;
     const h1 = document.querySelector(".encabezado h1");
     if (h1) h1.addEventListener("click", () => {
       taps++; clearTimeout(tapTimer); tapTimer = setTimeout(() => taps = 0, 1200);
-      if (taps >= 5) { taps = 0; abrirDev(); toast("🧪 Modo pruebas abierto"); }
+      if (taps >= 5) { taps = 0; abrirDev(); toast("Modo pruebas abierto"); }
     });
     if (location.hash === "#dev") abrirDev();
+
+    /* ================== El campo: el personaje y el balón (solo vista) ================== */
+    // Nada de esto toca las reglas: cada toque ya se cobró en tocar(). Aquí el personaje
+    // hace dominadas con el balón; si tocas muy rápido, los toques se juntan y el balón va más bajo.
+    const Vista = (() => {
+      const campo = $("campo"), jug = $("jugador"), pel = $("pelota"), som = $("sombra"), somJ = $("sombraJ"), seg = $("seguidas");
+      const calma = matchMedia("(prefers-reduced-motion: reduce)");
+      // Medidas en unidades del cuadro del personaje (384 de lado; los pies pisan en y = 367).
+      // golpe: el cuadro del contacto · cx: dónde queda el balón · ch: altura del centro del balón al tocarlo
+      const SEQ = { quieto: { n: 1 }, pie: { n: 4, golpe: 2, cx: 290, ch: 97 }, control: { n: 4, golpe: 2, cx: 264, ch: 145 }, festejo: { n: 4 }, mejora: { n: 4 } };
+      const SUELO = 367, R = 32, G = 4400, X_QUIETO = 306;
+      const DUR = { contact: 320, perfect: 480, combo: 640, counter: 650, upgrade: 720, record: 900, drop: 420, mastery: 1050 };
+      let S = 200, k = S / 384, ox = 0, oy = 0, d = 33;
+      let h = R, v = 0, x = X_QUIETO, xMeta = X_QUIETO, enAire = false, pendiente = 0, seguidas = 0, sigPose = "pie";
+      let pose = "quieto", cuadro = 0, hasta = 0, cola = [], rot = 0, ultimo = 0, corriendo = false, pintado = "";
+
+      function medir() {
+        const W = campo.clientWidth, H = campo.clientHeight;
+        if (!W || !H) return;
+        S = Math.round(Math.min(H * 0.72, W * 0.74)); k = S / 384;
+        ox = Math.round(W * 0.5 - S * 0.62); oy = Math.round(H * 0.965 - SUELO * k);
+        jug.style.width = jug.style.height = S + "px";
+        jug.style.transform = "translate(" + ox + "px," + oy + "px)";
+        d = Math.round(2 * R * k);
+        pel.style.width = pel.style.height = d + "px";
+        som.style.width = Math.round(d * 1.15) + "px"; som.style.height = Math.round(d * 0.32) + "px";
+        somJ.style.width = Math.round(S * 0.46) + "px"; somJ.style.height = Math.round(S * 0.075) + "px";
+        somJ.style.transform = "translate(" + Math.round(ox + 192 * k - S * 0.23) + "px," + Math.round(oy + SUELO * k - S * 0.04) + "px)";
+        pintado = ""; pintar();
+      }
+      function pintar() {
+        const px = ox + x * k - d / 2, py = oy + (SUELO - h) * k - d / 2;
+        pel.style.transform = "translate(" + px.toFixed(1) + "px," + py.toFixed(1) + "px)";
+        pel.style.backgroundPosition = (-Math.floor(rot) * d) + "px 0";
+        const esc = Math.max(0.35, 1 - (h - R) / 420);
+        som.style.transform = "translate(" + (ox + x * k - d * 0.575).toFixed(1) + "px," + (oy + SUELO * k - d * 0.16).toFixed(1) + "px) scale(" + esc.toFixed(2) + ")";
+        som.style.opacity = (0.3 + 0.7 * esc).toFixed(2);
+        const clave = pose + cuadro;
+        if (clave !== pintado) {
+          pintado = clave;
+          const n = SEQ[pose].n;
+          jug.style.backgroundImage = "url(img/jugador-" + pose + ".webp)";
+          jug.style.backgroundSize = (n * 100) + "% 100%";
+          jug.style.backgroundPosition = (n > 1 ? cuadro / (n - 1) * 100 : 0) + "% 0";
+        }
+      }
+      function arranca() { if (!corriendo) { corriendo = true; ultimo = performance.now(); requestAnimationFrame(paso); } }
+      function paso(t) {
+        const dt = Math.min(0.05, Math.max(0, (t - ultimo) / 1000)); ultimo = t;
+        // El personaje: los cuadros en cola y, al acabar, de vuelta a quieto
+        if (t >= hasta) {
+          if (cola.length) { const c = cola.shift(); pose = c[0]; cuadro = c[1]; hasta = t + c[2]; }
+          else if (pose !== "quieto") { pose = "quieto"; cuadro = 0; }
+        }
+        // El balón
+        if (enAire) {
+          v -= G * dt; h += v * dt;
+          x += (xMeta - x) * Math.min(1, dt * 4);
+          rot = (rot + dt * 24) % 16;
+          const sp = SEQ[sigPose];
+          if (v < 0 && pendiente > 0) {
+            if (h <= sp.ch) golpe(t);
+            else if ((h - sp.ch) / -v < 0.09 && !cola.length && pose !== sigPose) { pose = sigPose; cuadro = 1; hasta = t + 200; }
+          } else if (v < 0 && pendiente === 0) xMeta = X_QUIETO;
+          if (enAire && h <= R) {
+            h = R;
+            if (seguidas >= 10) fx("drop", ox + x * k, oy + SUELO * k - d * 0.2);
+            seguidas = 0; pintaSeguidas();
+            if (v < -520) v = -v * 0.3; else { v = 0; enAire = false; }
+          }
+        }
+        pintar();
+        if (enAire || cola.length || pose !== "quieto" || t < hasta) requestAnimationFrame(paso); else corriendo = false;
+      }
+      function golpe(t) {
+        const sp = SEQ[sigPose];
+        pose = sigPose; cuadro = sp.golpe; hasta = t + 110; cola = [[sigPose, 3, 160]];
+        pendiente = Math.max(0, pendiente - 1);
+        const cima = Math.max(sp.ch + 70, 330 - 45 * pendiente + (Math.random() * 40 - 20));
+        h = Math.max(h, R); v = Math.sqrt(2 * G * Math.max(40, cima - h)); enAire = true;
+        fx("contact", ox + x * k, oy + (SUELO - h) * k, S * 0.42);
+        sigPose = Math.random() < 0.35 ? "control" : "pie"; xMeta = SEQ[sigPose].cx;
+        seguidas++; pintaSeguidas();
+        if (seguidas % 25 === 0) fx("combo", seg.offsetLeft + seg.offsetWidth / 2, seg.offsetTop + seg.offsetHeight / 2, 120);
+      }
+      function pintaSeguidas() {
+        seg.hidden = seguidas < 3;
+        if (seguidas >= 3) { seg.innerHTML = "<b>" + seguidas + "</b><small>seguidas</small>"; seg.classList.remove("pum"); void seg.offsetWidth; seg.classList.add("pum"); }
+      }
+      function toque() {
+        if (calma.matches) {   // sin movimiento: solo el cuadro del contacto
+          pose = "pie"; cuadro = 2; hasta = performance.now() + 160; cola = []; pintar(); arranca(); return;
+        }
+        pendiente = Math.min(pendiente + 1, 4);
+        if (!enAire || (v <= 0 && h <= SEQ[sigPose].ch + 40)) golpe(performance.now());
+        arranca();
+      }
+      // Un destello del kit (tira de 16 cuadros) centrado en x, y del campo, o dentro de otro elemento
+      function fx(tipo, px, py, lado, host) {
+        if (calma.matches || !DUR[tipo]) return;
+        const L = Math.round(lado || S * 0.9), e = document.createElement("div");
+        e.className = "fx";
+        e.style.cssText = "width:" + L + "px;height:" + L + "px;left:" + px + "px;top:" + py + "px;background-image:url(img/fx-" + tipo + ".webp)";
+        (host || campo).appendChild(e);
+        const fin = () => e.remove();
+        if (e.animate) e.animate([{ backgroundPosition: "0 0" }, { backgroundPosition: (-16 * L) + "px 0" }], { duration: DUR[tipo], easing: "steps(16, end)" }).onfinish = fin;
+        setTimeout(fin, DUR[tipo] + 250);
+      }
+      function secuencia(nombre, ms) { cola = [0, 1, 2, 3].map(i => [nombre, i, ms[i]]); hasta = 0; arranca(); }
+      // Subir de rango, colgar los botines o un balón dorado (este, solo el destello donde estaba)
+      function festejo(tipo, px, py) {
+        if (px != null) { fx(tipo, px, py, 150); return; }
+        fx(tipo, ox + 192 * k, oy + 200 * k);
+        if (calma.matches) { pose = "festejo"; cuadro = 2; hasta = performance.now() + 900; cola = []; arranca(); return; }
+        secuencia("festejo", [180, 200, 220, 320]);
+      }
+      function mejora() {
+        fx("upgrade", ox + 192 * k, oy + 210 * k);
+        if (calma.matches) { pose = "mejora"; cuadro = 3; hasta = performance.now() + 700; cola = []; arranca(); return; }
+        secuencia("mejora", [140, 170, 170, 300]);
+      }
+      function compro(boton) { const ic = boton && boton.querySelector(".ic"); if (ic) fx("counter", 25, 25, 90, ic); }
+      function skin() { pel.className = "pelota bal " + (SKIN_ARTE[st.skin] || SKIN_ARTE.clasico); }
+
+      if (window.ResizeObserver) new ResizeObserver(medir).observe(campo); else addEventListener("resize", medir);
+      medir();
+      // Que el primer toque y los festejos no parpadeen
+      setTimeout(() => ["jugador-control", "jugador-festejo", "jugador-mejora", "fx-contact", "fx-upgrade", "fx-record"].forEach(n => { new Image().src = "img/" + n + ".webp"; }), 600);
+      return { toque, festejo, mejora, compro, fx, skin, medir, get estado() { return { h, v, x, enAire, pendiente, seguidas, pose, cuadro, S }; } };
+    })();
+
+    // Pestañas de la tienda
+    document.querySelectorAll(".tabs [data-hoja]").forEach(b => b.addEventListener("click", () => {
+      document.querySelectorAll(".tabs [data-hoja]").forEach(x => { x.classList.toggle("on", x === b); x.setAttribute("aria-selected", String(x === b)); });
+      document.querySelectorAll(".hoja-t").forEach(hj => hj.classList.toggle("on", hj.id === b.dataset.hoja));
+    }));
 
     /* ================== Arranque ================== */
 
     cobrarOffline();
-    $("balon").textContent = skinEmoji();
+    Vista.skin();
     pintarUps();
     pintarGens();
     pintarSkins();
@@ -1150,6 +975,7 @@
     ultimoGanables = estrellasGanables();
     pintarContadores();
     programarDorado();
+    window.__tq = { get st() { return st; }, Vista, tps, porToque, estrellasGanables, ganar, aparecerDorado, colgarBotines, rangoActual };
   })();
   </script>
 </body>
