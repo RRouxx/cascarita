@@ -20,238 +20,64 @@
   <meta name="twitter:image" content="https://cascaritas.com.mx/assets/og.png">
   <link rel="stylesheet" href="../assets/hub.css">
   <link rel="stylesheet" href="/assets/marco.css">
-  <style>
-    .sub { text-align:center; color:var(--texto-tenue); margin:-14px 0 14px; font-size:.9rem; }
-
-    /* ---- Selector de modo ---- */
-    .modos { display:flex; justify-content:center; gap:8px; margin-bottom:14px; }
-    .modo-btn {
-      border:1px solid var(--borde); background:var(--card); color:var(--texto-tenue);
-      border-radius:999px; font-weight:800; font-size:.85rem; padding:8px 18px; cursor:pointer;
-      transition:filter .1s ease;
-    }
-    .modo-btn:hover { filter:brightness(1.1); }
-    .modo-btn.on { background:var(--verde); border-color:var(--verde); color:#04150b; }
-
-    /* ---- Marcadores arriba ---- */
-    .chips { display:flex; justify-content:center; gap:10px; flex-wrap:wrap; margin-bottom:14px; }
-    .chip {
-      background:var(--card); border:1px solid var(--borde); border-radius:12px;
-      padding:8px 14px; text-align:center; min-width:86px;
-    }
-    .chip .v { font-size:1.35rem; font-weight:800; line-height:1.1; }
-    .chip .e { font-size:.66rem; color:var(--texto-tenue); text-transform:uppercase; letter-spacing:.04em; }
-    .chip.verde .v { color:var(--verde); }
-    .chip.amarillo .v { color:var(--amarillo); }
-
-    /* ---- Cancha ---- */
-    #cancha {
-      position:relative; max-width:470px; margin:0 auto; padding:18px 10px 14px;
-      border-radius:var(--radio); border:1px solid var(--borde);
-      background:
-        radial-gradient(ellipse at 50% 0%, rgba(255,255,255,.05), transparent 60%),
-        repeating-linear-gradient(180deg, #17693a 0 52px, #145e34 52px 104px);
-    }
-    #lineas { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; z-index:1; }
-    .fila { display:flex; justify-content:center; gap:10px; margin-bottom:12px; position:relative; z-index:2; }
-    .fila:last-child { margin-bottom:0; }
-
-    /* ---- Cartas / huecos ---- */
-    .slot {
-      width:88px; min-height:104px; border-radius:12px; border:none; padding:0;
-      cursor:pointer; position:relative; font-family:inherit;
-      -webkit-tap-highlight-color:transparent;
-    }
-    @media (max-width:420px){ .slot { width:80px; min-height:98px; } }
-    .slot.vacio {
-      border:2px dashed rgba(255,255,255,.55); background:rgba(0,0,0,.25);
-      color:#fff; font-weight:800; font-size:1rem; letter-spacing:.02em;
-      display:flex; align-items:center; justify-content:center;
-      transition: transform .1s ease, border-color .1s ease;
-    }
-    .slot.vacio:hover { border-color:var(--amarillo); transform:scale(1.04); }
-    .slot.vacio:disabled { opacity:.55; cursor:default; }
-
-    .carta {
-      width:100%; height:100%; min-height:104px; border-radius:12px; padding:6px 6px 5px;
-      display:flex; flex-direction:column; align-items:center; justify-content:space-between;
-      color:#2a2107; text-align:center; position:relative;
-    }
-    .carta .top { display:flex; width:100%; justify-content:space-between; align-items:center; }
-    .carta .media { font-size:1.25rem; font-weight:800; line-height:1; }
-    .carta .posc { font-size:.62rem; font-weight:800; opacity:.75; display:block; }
-    .carta .bandera { width:20px; height:14px; object-fit:cover; border-radius:2px; box-shadow:0 0 0 1px rgba(0,0,0,.25); }
-    .carta svg { height:34px; }
-    .carta .abajo { width:100%; }
-    .carta .nombre {
-      font-size:.66rem; font-weight:800; text-transform:uppercase; width:100%;
-      white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
-    }
-    .carta .club { font-size:.6rem; font-weight:700; opacity:.8; }
-
-    .bronce { background:linear-gradient(160deg,#d29a67,#9c6636 70%); }
-    .plata  { background:linear-gradient(160deg,#e8edf2,#a9b4c0 70%); }
-    .oro    { background:linear-gradient(160deg,#ffe27a,#d9a406 75%); }
-    .heroe  {
-      background:linear-gradient(160deg,#7fe3ff,#4aa4e0 75%);
-      box-shadow:0 0 0 2px #fff, 0 0 14px rgba(127,227,255,.8);
-    }
-
-    /* ---- Panel de tirada (la ruleta) ---- */
-    #panelTirada {
-      max-width:470px; margin:0 auto 14px; background:var(--card); border:1px solid var(--borde);
-      border-radius:var(--radio); padding:12px 12px 10px;
-    }
-    .pt-top { display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; }
-    .pt-top b { font-size:.95rem; }
-    .pt-top .boton { padding:7px 12px; font-size:.8rem; }
-    .aviso-t { text-align:center; color:var(--texto-tenue); font-size:.78rem; margin-top:8px; min-height:1.2em; font-weight:700; }
-
-    .ops { display:grid; grid-template-columns:repeat(4, 1fr); gap:8px; }
-    @media (max-width:390px){ .ops { grid-template-columns:repeat(2, 1fr); } }
-    .carta-op {
-      border:3px solid transparent; border-radius:14px; padding:8px 6px 7px; cursor:pointer;
-      display:flex; flex-direction:column; align-items:center; gap:2px; color:#2a2107; text-align:center;
-      font-family:inherit; transition:transform .1s ease, border-color .1s ease, box-shadow .1s ease;
-      -webkit-tap-highlight-color:transparent;
-    }
-    .carta-op:hover { transform:translateY(-2px); }
-    .carta-op.sel { border-color:var(--verde); box-shadow:0 0 14px rgba(23,201,100,.55); transform:translateY(-3px) scale(1.03); }
-    .carta-op .top { display:flex; width:100%; justify-content:space-between; align-items:flex-start; }
-    .carta-op .media { font-size:1.35rem; font-weight:800; line-height:1; }
-    .carta-op .bandera { width:20px; height:14px; object-fit:cover; border-radius:2px; box-shadow:0 0 0 1px rgba(0,0,0,.25); }
-    .carta-op .posc { display:block; font-size:.55rem; font-weight:800; opacity:.75; }
-    .carta-op svg { height:42px; }
-    .carta-op .nombre { font-size:.62rem; font-weight:800; text-transform:uppercase; width:100%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-    .carta-op .club { font-size:.58rem; font-weight:700; opacity:.85; }
-    .carta-op .datos { font-size:.56rem; font-weight:700; opacity:.75; }
-    .carta-op.girando { pointer-events:none; }
-    .carta-op.pum { animation:pum .3s ease; }
-    @keyframes pum { 0% { transform:scale(.85); } 60% { transform:scale(1.08); } 100% { transform:scale(1); } }
-
-    /* posición iluminada cuando hay carta elegida */
-    .slot.vacio.destino { border-color:var(--amarillo); border-style:solid; animation:pulsa 1s ease-in-out infinite; }
-    @keyframes pulsa {
-      0%,100% { box-shadow:0 0 0 rgba(245,197,24,0); transform:scale(1); }
-      50% { box-shadow:0 0 16px rgba(245,197,24,.75); transform:scale(1.05); }
-    }
-    .slot.vacio.apagado { opacity:.35; }
-
-    /* ---- Partido ---- */
-    .partido-ov { position:fixed; inset:0; background:rgba(0,0,0,.7); z-index:125; display:flex; align-items:center; justify-content:center; padding:14px; }
-    .partido {
-      background:var(--bg-elev); border:1px solid var(--borde); border-radius:18px;
-      width:100%; max-width:430px; padding:18px; box-shadow:var(--sombra);
-      display:flex; flex-direction:column; max-height:88vh;
-    }
-    .marcador-sim { display:flex; align-items:center; justify-content:center; gap:12px; font-weight:800; }
-    .marcador-sim .eq { flex:1; text-align:center; font-size:.82rem; line-height:1.25; }
-    .marcador-sim .goles { font-size:2rem; background:var(--card); border:1px solid var(--borde); border-radius:10px; padding:2px 14px; white-space:nowrap; }
-    .minuto { text-align:center; color:var(--amarillo); font-weight:800; margin:6px 0; min-height:1.3em; }
-
-    /* cancha animada de la simulación */
-    #simCancha {
-      position:relative; width:100%; aspect-ratio:10/12; max-height:48vh; margin:2px 0 8px; border-radius:12px; overflow:hidden;
-      background:
-        radial-gradient(ellipse at 50% 50%, rgba(255,255,255,.04), transparent 65%),
-        repeating-linear-gradient(180deg, #17693a 0 38px, #145e34 38px 76px);
-      border:1px solid var(--borde);
-    }
-    .raya-media { position:absolute; top:50%; left:0; right:0; border-top:2px solid rgba(255,255,255,.3); }
-    .circulo-central { position:absolute; top:50%; left:50%; width:70px; height:70px; margin:-35px 0 0 -35px; border:2px solid rgba(255,255,255,.3); border-radius:50%; }
-    .porteria { position:absolute; left:37%; width:26%; height:12px; border:2px solid rgba(255,255,255,.7); }
-    .porteria.arriba { top:-2px; border-top:none; border-radius:0 0 6px 6px; }
-    .porteria.abajo { bottom:-2px; border-bottom:none; border-radius:6px 6px 0 0; }
-    .ficha {
-      position:absolute; width:30px; height:36px; margin:-18px 0 0 -15px; border-radius:7px;
-      display:flex; flex-direction:column; align-items:center; justify-content:flex-start; overflow:hidden;
-      font-weight:800; font-size:.7rem; color:#2a2107; padding-top:1px;
-      transition:left .5s ease, top .5s ease; box-shadow:0 2px 6px rgba(0,0,0,.4); z-index:2;
-    }
-    .ficha svg { height:23px; flex:none; }
-    .ficha .fnum {
-      position:absolute; bottom:0; left:0; right:0; text-align:center;
-      font-size:.56rem; line-height:1.25; background:rgba(0,0,0,.3); color:#fff;
-    }
-    .ficha.rival { background:linear-gradient(160deg,#46525f,#232c36 75%); color:#e6ecf2; box-shadow:0 2px 6px rgba(0,0,0,.5); justify-content:center; }
-    .ficha.festeja { animation:festejo 1s ease; z-index:4; }
-    @keyframes festejo {
-      0%,100% { transform:scale(1); }
-      30% { transform:scale(1.55) rotate(-8deg); }
-      60% { transform:scale(1.4) rotate(8deg); }
-    }
-    #bola { position:absolute; margin:-8px 0 0 -8px; font-size:16px; line-height:1; z-index:3; transition:left .42s ease, top .42s ease; filter:drop-shadow(0 2px 3px rgba(0,0,0,.55)); }
-
-    .feed { overflow-y:auto; flex:1; min-height:0; max-height:112px; display:flex; flex-direction:column; gap:6px; padding:4px 2px; }
-    .evento { background:var(--card); border:1px solid var(--borde); border-radius:10px; padding:7px 10px; font-size:.84rem; animation:llega .25s ease; }
-    .evento b { color:var(--verde); }
-    .evento.gol { border-color:var(--verde); }
-    .evento.golr { border-color:var(--acento); }
-    @keyframes llega { from { opacity:0; transform:translateY(-6px); } to { opacity:1; transform:none; } }
-    .fin-partido { text-align:center; margin-top:10px; }
-    .fin-partido .frase { font-weight:800; font-size:1.05rem; margin-bottom:10px; }
-    .fin-partido .acciones { display:flex; gap:8px; justify-content:center; flex-wrap:wrap; }
-
-    /* ---- Resumen final ---- */
-    .resumen { text-align:center; max-width:470px; margin:14px auto 0; background:var(--card); border:1px solid var(--borde); border-radius:var(--radio); padding:16px; }
-    .resumen .grande { font-size:1.5rem; font-weight:800; }
-    .resumen .verde { color:var(--verde); } .resumen .rojo { color:var(--acento); }
-    .resumen .stats { display:flex; justify-content:center; gap:20px; margin:10px 0 4px; }
-    .resumen .stat .n { font-size:1.3rem; font-weight:800; }
-    .resumen .stat .e { font-size:.66rem; color:var(--texto-tenue); text-transform:uppercase; }
-    .acciones-draft { display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-top:12px; }
-  </style>
+  <link rel="stylesheet" href="../assets/nuevo.css">
+  <link rel="stylesheet" href="../assets/juego.css">
+  <link rel="preload" href="/assets/fuentes/lilita-one.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="draft.css">
 </head>
 <body>
 
   <header class="barra">
     <a class="logo" href="/"><img src="/assets/cascara/listo.webp" alt="" width="46" height="46">Cascarita</a>
-    <span class="creced">El Draft</span>
   </header>
 
-  <main class="contenedor">
-    <div class="encabezado"><h1>🎴 Draft de la Liga MX</h1></div>
-    <div class="sub">Arma tu draft de la Liga MX carta por carta: la ruleta te suelta 4 cartas, quédate una, colócala en su posición y arma tu 11. Al final, el partido animado contra el rival del día. Dos retos diarios: Liga MX y Global.</div>
+  <main class="contenedor drf">
+    <div class="encabezado"><h1>Draft</h1><p>La ruleta te da cuatro cartas: quédate una y ponla en tu once. Al final, el partido contra el rival del día.</p></div>
 
-    <div class="modos">
-      <button class="modo-btn" id="modoMx">⚽ Liga MX</button>
-      <button class="modo-btn" id="modoGlobal">🌍 Global</button>
-    </div>
+    <div class="juego">
+      <div class="mesa">
+        <div class="modos" role="group" aria-label="Modo">
+          <button class="modo-btn" id="modoMx" type="button">Liga MX</button>
+          <button class="modo-btn" id="modoGlobal" type="button">Global</button>
+        </div>
 
-    <div class="chips">
-      <div class="chip verde"><div class="v" id="chipMedia">--</div><div class="e">Media</div></div>
-      <div class="chip amarillo"><div class="v" id="chipQuimica">--</div><div class="e">Química</div></div>
-      <div class="chip"><div class="v" id="chipRerolls">1</div><div class="e">🔄 Reroll</div></div>
-    </div>
+        <div class="marcador">
+          <div class="med"><b id="chipMedia">--</b><small>Media</small></div>
+          <div class="qui"><b id="chipQuimica">--</b><small>Química</small></div>
+          <div><b id="chipRerolls">1</b><small>Otra tirada</small></div>
+        </div>
 
-    <div id="panelTirada" hidden>
-      <div class="pt-top">
-        <b>🎰 La tirada</b>
-        <button class="boton" id="btnReroll">🔄 Otra tirada (1)</button>
+        <section id="panelTirada" hidden aria-label="La tirada">
+          <div class="pt-top">
+            <h2>La tirada</h2>
+            <button class="b s" id="btnReroll" type="button">Otra tirada (1)</button>
+          </div>
+          <div class="ops" id="ops"></div>
+          <div class="aviso-t" id="avisoT" role="status"></div>
+        </section>
+
+        <div id="cancha">
+          <svg id="lineas" aria-hidden="true"></svg>
+          <div class="fila" id="fila-ata"></div>
+          <div class="fila" id="fila-med"></div>
+          <div class="fila" id="fila-def"></div>
+          <div class="fila" id="fila-por"></div>
+        </div>
+
+        <div id="zonaFinal"></div>
       </div>
-      <div class="ops" id="ops"></div>
-      <div class="aviso-t" id="avisoT"></div>
+      <aside class="lado" aria-label="Tabla y más juegos"></aside>
     </div>
-
-    <div id="cancha">
-      <svg id="lineas" aria-hidden="true"></svg>
-      <div class="fila" id="fila-ata"></div>
-      <div class="fila" id="fila-med"></div>
-      <div class="fila" id="fila-def"></div>
-      <div class="fila" id="fila-por"></div>
-    </div>
-
-    <div id="zonaFinal"></div>
 
     <div class="anuncio">Espacio para anuncio</div>
   </main>
 
-  <footer class="pie">
-    <a href="../">← Volver a Cascarita</a> · datos de ESPN · un draft nuevo cada día
-  </footer>
+  <footer class="pie">Jugadores reales de la Liga MX y de las cinco grandes ligas, con datos de ESPN<br><a href="/">Volver a Cascarita</a> · <a href="/aprende/como-jugar/">Cómo jugar</a></footer>
 
   <script src="../assets/hub.js"></script>
   <script src="/assets/marco.js"></script>
+  <script src="../assets/juego.js" data-tabla="draft" data-sigue="dt,carrera,quiniela,trivia"></script>
+  <script src="../assets/jugador.js"></script>
   <script src="../data/jugadores.js"></script>
   <script src="../data/jugadores_global.js"></script>
   <script>
@@ -260,7 +86,7 @@
     const DATA_MX = window.CASCARITA_DATA;
     const DATA_GL = window.CASCARITA_DATA_GLOBAL;
     if (!DATA_MX || !DATA_MX.jugadores || DATA_MX.jugadores.length < 100) {
-      $("cancha").innerHTML = "<p style='text-align:center;color:#fff;padding:30px'>No se pudieron cargar los datos.</p>"; return;
+      $("cancha").innerHTML = "<p style='text-align:center;padding:30px;font-weight:800'>No se pudieron cargar los jugadores. Recarga la página.</p>"; return;
     }
     const hayGlobal = !!(DATA_GL && DATA_GL.jugadores && DATA_GL.jugadores.length > 300);
     const EQUIPOS_GL = (DATA_GL && DATA_GL.equipos) ? DATA_GL.equipos : {};
@@ -343,32 +169,11 @@
       QRO:["#1a1a1a","#4a90d9"], SAN:["#009150","#ffffff"], TIJ:["#c8102e","#111111"],
       TOL:["#e30613","#ffffff"], UANL:["#fdb913","#0b2240"], UNAM:["#0b2240","#c5a05c"]
     };
-    const PIELES = ["#f6cfa6","#e3b183","#c68a54","#96602f","#6e4522"];
-    const PELOS = ["#17110c","#3a2a18","#6b4a2a","#0d0d0d","#5a5a5a","#8a5a20"];
-
-    // Muñeco determinista por id: piel, peinado y camiseta con colores del club
-    function avatar(j) {
-      const h = Number(j.id) || 7;
-      const piel = PIELES[h % PIELES.length];
-      const pelo = PELOS[Math.floor(h / 7) % PELOS.length];
-      const estilo = Math.floor(h / 3) % 4;
-      // en global los colores vienen del dataset (por nombre de club); en mx del mapa local
-      const cc = (modo === "global" ? EQUIPOS_GL[j.equipo] : COLORES_EQUIPO[j.abbr]) || ["#39424d", "#ffffff"];
-      let peinado = "";
-      if (estilo === 0) peinado = `<rect x="11" y="4" width="18" height="7" rx="3" fill="${pelo}"/>`;
-      else if (estilo === 1) peinado = `<circle cx="20" cy="7" r="7" fill="${pelo}"/><rect x="11" y="6" width="18" height="5" fill="${pelo}"/>`;
-      else if (estilo === 2) peinado = `<rect x="12" y="5" width="16" height="4" rx="2" fill="${pelo}"/>`;
-      else peinado = `<rect x="10" y="4" width="20" height="9" rx="4" fill="${pelo}"/><rect x="10" y="9" width="3.5" height="9" fill="${pelo}"/><rect x="26.5" y="9" width="3.5" height="9" fill="${pelo}"/>`;
-      return `<svg viewBox="0 0 40 44" aria-hidden="true">
-        <rect x="12" y="5" width="16" height="15" rx="4" fill="${piel}"/>
-        ${peinado}
-        <rect x="17" y="19" width="6" height="4" fill="${piel}"/>
-        <rect x="7" y="22" width="26" height="20" rx="5" fill="${cc[0]}"/>
-        <rect x="7" y="22" width="5.5" height="12" rx="2.5" fill="${cc[1]}"/>
-        <rect x="27.5" y="22" width="5.5" height="12" rx="2.5" fill="${cc[1]}"/>
-        <circle cx="14.8" cy="10.8" r="1.4" fill="#1c1410"/>
-        <circle cx="25.2" cy="10.8" r="1.4" fill="#1c1410"/>
-      </svg>`;
+    // El muñeco del DT con los colores del club (los porteros, de amarillo; el rival, de gris y su portero de naranja)
+    function avatar(j, rival) {
+      const cc = rival ? (j.pos === "POR" ? ["#ff8a3c", "#ff8a3c"] : ["#5d6975", "#2c343d"])
+        : j.pos === "POR" ? ["", ""] : ((modo === "global" ? EQUIPOS_GL[j.equipo] : COLORES_EQUIPO[j.abbr]) || ["#39424d", "#ffffff"]);
+      return CasJugador.html({ id: j.id, pos: j.pos, a: cc[0], b: cc[1] });
     }
 
     // Pozo de cartas del modo activo (se llena en iniciarModo)
@@ -478,25 +283,22 @@
     }
 
     function cartaMini(j, et) {
-      return `<div class="carta ${tier(j.r)}">
-        <div class="top"><span class="media">${j.r}<span class="posc">${et}</span></span>${imgBandera(j, "bandera")}</div>
-        ${avatar(j)}
-        <div class="abajo"><div class="nombre">${apellido(j)}</div><div class="club">${j.abbr}</div></div>
-      </div>`;
+      return `<span class="carta ${tier(j.r)}"><b class="niv">${j.r}</b><i class="ps">${et}</i>${imgBandera(j, "bandera")}${avatar(j)}<span class="nm">${apellido(j)}</span><span class="cl">${j.abbr}</span></span>`;
     }
 
+    const POS_CORTA = { POR: "Portero", DEF: "Defensa", MED: "Medio", DEL: "Delantero" };
     function pintarCancha() {
       SLOTS.forEach(s => { const f = $(s.fila); if (f && !$( "slot-" + s.id)) {
         const b = document.createElement("button");
-        b.id = "slot-" + s.id; b.className = "slot";
+        b.id = "slot-" + s.id; b.className = "slot"; b.type = "button"; b.dataset.cat = s.cat;
         b.addEventListener("click", () => intentarColocar(s));
         f.appendChild(b);
       }});
       SLOTS.forEach(s => {
         const b = $("slot-" + s.id);
         const j = jugadorEn(s.id);
-        if (j) { b.className = "slot"; b.innerHTML = cartaMini(j, s.et); b.disabled = true; }
-        else { b.className = "slot vacio"; b.textContent = s.et; b.disabled = st.terminado; }
+        if (j) { if (b.dataset.j !== String(j.id)) { b.className = "slot nuevo"; b.innerHTML = cartaMini(j, s.et); b.dataset.j = j.id; } b.classList.remove("vacio", "destino", "apagado"); b.disabled = true; b.setAttribute("aria-label", s.et + ": " + j.nombre); }
+        else { b.className = "slot vacio"; b.innerHTML = '<span class="et">' + s.et + "</span><small>" + POS_CORTA[s.cat] + "</small>"; delete b.dataset.j; b.disabled = st.terminado; b.setAttribute("aria-label", s.et + ", vacío"); }
       });
       marcarDestinos();
       pintarChips();
@@ -566,12 +368,9 @@
     function nombrePos(cat) { return { POR:"portero", DEF:"defensa", MED:"mediocampista", DEL:"atacante" }[cat]; }
 
     function htmlCartaOp(j, i, extra) {
-      return `<button class="carta-op ${tier(j.r)}${extra || ""}" data-op="${i}">
-        <div class="top"><span class="media">${j.r}<span class="posc">${j.pos}</span></span>${imgBandera(j, "bandera")}</div>
-        ${avatar(j)}
-        <div class="nombre">${apellido(j)}</div>
-        <div class="club">${j.equipo}</div>
-        <div class="datos">${j.partidos || 0} PJ · ${j.goles || 0} G</div>
+      return `<button class="carta-op ${tier(j.r)}${extra || ""}" type="button" data-op="${i}" aria-label="${j.nombre}, ${nombrePos(j.pos)}, ${j.r}">
+        <b class="niv">${j.r}</b><i class="ps">${j.pos}</i>${imgBandera(j, "bandera")}${avatar(j)}
+        <span class="nm">${apellido(j)}</span><span class="cl">${j.equipo}</span><span class="datos">${j.partidos || 0} PJ · ${j.goles || 0} G</span>
       </button>`;
     }
 
@@ -587,7 +386,7 @@
       const { cartas } = tiradaActual();
       const ops = $("ops");
       ops.innerHTML = cartas.map((j, i) => htmlCartaOp(j, i, " girando")).join("");
-      $("avisoT").textContent = "🎰 Girando...";
+      $("avisoT").textContent = "Girando…";
 
       const timers = [];
       cartas.forEach((j, i) => {
@@ -623,7 +422,7 @@
 
     function actualizarBotonReroll() {
       const b = $("btnReroll");
-      b.textContent = `🔄 Otra tirada (${st.rerolls})`;
+      b.textContent = `Otra tirada (${st.rerolls})`;
       b.disabled = girando || st.rerolls <= 0;
     }
 
@@ -693,17 +492,18 @@
       return js[1];
     }
 
-    const FRASES_GOL = ["¡GOOOL! {n} la manda a las redes 🥅", "¡Golazo de {n}! 🚀", "{n} define como los grandes ⚽", "¡{n} aparece solito y no perdona! 🎯"];
-    const FRASES_CASI = ["¡La tuvo {n}! La estrella en el poste 😱", "{n} remata... ¡y el portero la saca! 🧤", "Disparo de {n} que se va rozando el ángulo 💨"];
-    const FRASES_COLOR = ["Se calienta el medio campo 🔥", "La afición no deja de cantar 📣", "Balón dividido, nadie afloja 💪", "El árbitro pide calma 🟨", "Tocan y tocan, buscan el hueco 🔄"];
+    const FRASES_GOL = ["¡GOOOL! {n} la manda a las redes", "¡Golazo de {n}!", "{n} define como los grandes", "¡{n} aparece solito y no perdona!"];
+    const FRASES_CASI = ["¡La tuvo {n}! Se estrella en el poste", "{n} remata… ¡y el portero la saca!", "Disparo de {n} que se va rozando el ángulo"];
+    const FRASES_COLOR = ["Se calienta el medio campo", "La afición no deja de cantar", "Balón dividido, nadie afloja", "El árbitro pide calma", "Tocan y tocan, buscan el hueco"];
 
-    // Posiciones "casa" en % de la cancha (tu equipo abajo, ataca hacia arriba)
+    // Posiciones "casa" en % de la cancha (tu equipo abajo, ataca hacia arriba). En pantalla la cancha va acostada: ver aPantalla
     const CASA = {
       gk:[50,92], lb:[16,78], cb1:[38,81], cb2:[62,81], rb:[84,78],
       lm:[18,60], cm:[50,63], rm:[82,60],
       lw:[18,42], st:[50,38], rw:[82,42]
     };
     const espeja = p => [100 - p[0], 100 - p[1]];
+    const aPantalla = (x, y) => "left:" + (100 - y) + "%;top:" + x + "%";   // solo vista: tu portería queda a la izquierda
     const clampX = x => Math.max(7, Math.min(93, x));
     const clampY = y => Math.max(6, Math.min(94, y));
 
@@ -718,25 +518,23 @@
       const fichasHtml = SLOTS.map(s => {
         const jm = porId[mioP[s.id]], jr = porId[rivalP[s.id]];
         const pm = CASA[s.id], pr = espeja(CASA[s.id]);
-        return `<div class="ficha ${tier(jm.r)}" id="fm-${s.id}" title="${jm.nombre}" style="left:${pm[0]}%;top:${pm[1]}%">${avatar(jm)}<span class="fnum">${jm.r}</span></div>` +
-               `<div class="ficha rival" id="fr-${s.id}" title="${jr.nombre}" style="left:${pr[0]}%;top:${pr[1]}%">${jr.r}</div>`;
+        return `<div class="ficha ${tier(jm.r)}" id="fm-${s.id}" title="${jm.nombre}" style="${aPantalla(pm[0], pm[1])}">${avatar(jm)}<span class="fnum">${jm.r}</span></div>` +
+               `<div class="ficha rival" id="fr-${s.id}" title="${jr.nombre}" style="${aPantalla(pr[0], pr[1])}">${avatar(jr, true)}<span class="fnum">${jr.r}</span></div>`;
       }).join("");
 
       let gu = 0, gr = 0, min = 0;
       const ov = document.createElement("div");
       ov.className = "partido-ov";
-      ov.innerHTML = `<div class="partido">
+      ov.innerHTML = `<div class="partido" role="dialog" aria-modal="true" aria-label="El partido">
         <div class="marcador-sim">
-          <div class="eq">TU ONCE<br><small style="color:var(--texto-tenue)">${media(mioP)} media</small></div>
-          <div class="goles"><span id="simGu">0</span> - <span id="simGr">0</span></div>
-          <div class="eq">${nombreRival.toUpperCase()}<br><small style="color:var(--texto-tenue)">${media(rivalP)} media</small></div>
+          <div class="eq"><b>Tu once</b><small>Media ${media(mioP)}</small></div>
+          <div class="goles"><span id="simGu">0</span>–<span id="simGr">0</span></div>
+          <div class="eq"><b>${nombreRival}</b><small>Media ${media(rivalP)}</small></div>
         </div>
-        <div class="minuto" id="simMin">🏟️ ¡Arranca el partido!</div>
-        <div id="simCancha">
-          <div class="raya-media"></div><div class="circulo-central"></div>
-          <div class="porteria arriba"></div><div class="porteria abajo"></div>
+        <div class="minuto" id="simMin" role="status">¡Arranca el partido!</div>
+        <div id="simCancha" data-modo="${modo}">
           ${fichasHtml}
-          <div id="bola" style="left:50%;top:50%">⚽</div>
+          <img id="bola" src="/penales/img/balon.webp" alt="" style="left:50%;top:50%">
         </div>
         <div class="feed" id="simFeed"></div>
         <div class="fin-partido" id="simFin"></div>
@@ -762,11 +560,11 @@
 
       function mueveFicha(id, x, y) {
         const f = $(id);
-        if (f) { f.style.left = clampX(x) + "%"; f.style.top = clampY(y) + "%"; }
+        if (f) { f.style.left = (100 - clampY(y)) + "%"; f.style.top = clampX(x) + "%"; }
       }
       function bolaA(x, y) {
         const b = $("bola");
-        if (b) { b.style.left = clampX(x) + "%"; b.style.top = clampY(y) + "%"; }
+        if (b) { b.style.left = (100 - clampY(y)) + "%"; b.style.top = clampX(x) + "%"; }
       }
       function coreografia() {
         if (Math.random() < 0.32) poss = poss === "m" ? "r" : "m";
@@ -800,8 +598,8 @@
       const iv = setInterval(() => {
         if (pausa > 0) { pausa--; return; }
         min++;
-        $("simMin").textContent = "⏱️ " + min + "'";
-        if (min === 45) { evento("🥤 Descanso. A rehidratarse.", ""); bolaA(50, 50); pausa = 5; }
+        $("simMin").textContent = min + "'";
+        if (min === 45) { evento("Descanso. A rehidratarse.", ""); bolaA(50, 50); pausa = 5; }
 
         const pGolM = lamM / 93, pGolR = lamR / 93;
         const r = rnd();
@@ -815,7 +613,7 @@
         } else if (r < pGolM + pGolR) {
           gr++; $("simGr").textContent = gr;
           const an = eligeAnotador(rivalP, rnd);
-          evento(min + "' ⚠️ Gol del rival... " + frase(FRASES_GOL, apellido(an)), "golr");
+          evento(min + "' Gol del rival. " + frase(FRASES_GOL, apellido(an)), "golr");
           bolaA(50, 98);             // a tu portería
           festeja("r", an);
           poss = "m"; pausa = 8;
@@ -829,15 +627,15 @@
 
         if (min >= 90) {
           clearInterval(iv);
-          $("simMin").textContent = "🏁 ¡Final del partido!";
+          $("simMin").textContent = "¡Final del partido!";
           bolaA(50, 50);
           const gana = gu > gr, empata = gu === gr;
           if (gana) SLOTS.forEach(s => { const f = $("fm-" + s.id); if (f) f.classList.add("festeja"); });
-          const fraseFin = gana ? "¡VICTORIA! 🏆 Tu draft es de respeto." : empata ? "Empate. Sabor a poco... 😐" : "Nos llevaron al baile 😅 Mañana hay revancha.";
+          const fraseFin = gana ? "¡Victoria! Tu draft es de respeto." : empata ? "Empate. Sabor a poco…" : "Nos llevaron al baile. Mañana hay revancha.";
           $("simFin").innerHTML = `<div class="frase">${fraseFin}</div>
             <div class="acciones">
-              <button class="boton boton-primario" id="btnCompartirSim">📤 Compartir</button>
-              <button class="boton" id="btnCerrarSim">Cerrar</button>
+              <button class="b" id="btnCompartirSim" type="button">Compartir</button>
+              <button class="b s" id="btnCerrarSim" type="button">Ver mi once</button>
             </div>`;
           $("btnCerrarSim").addEventListener("click", () => ov.remove());
           $("btnCompartirSim").addEventListener("click", () => compartirResultado(gu, gr, nombreRival));
@@ -867,27 +665,29 @@
       const rival = rivalDelDia();
       const yaJugado = st.marcador != null;
       const s = Cascarita.cargar(CFG.stats, statsDefault());
-      let resultadoHtml = "";
+      let resultadoHtml = "", cas = "senalar";
       if (yaJugado) {
         const [gu, gr] = st.marcador;
         const clase = gu > gr ? "verde" : gu === gr ? "" : "rojo";
-        resultadoHtml = `<div class="grande ${clase}">${gu} - ${gr}</div>
-          <div style="color:var(--texto-tenue);font-size:.85rem">vs ${rival.nombre} (${media(rival.puestos)} media)</div>`;
+        cas = gu > gr ? "celebrar" : gu === gr ? "pensar" : "agotado";
+        resultadoHtml = `<div class="resultado ${clase}"><b>${gu}–${gr}</b><span>contra ${rival.nombre} · media ${media(rival.puestos)}</span></div>`;
       }
       $("zonaFinal").innerHTML = `<div class="resumen">
-        <div style="font-weight:800">${modoLibre ? "🔄 Draft libre completo" : `✅ ¡Plantilla del día completa! · ${CFG.nombre}`}</div>
+        <img class="cas" src="/assets/cascara/${cas}.webp" alt="" width="108" height="108">
+        <h2>${modoLibre ? "Draft libre completo" : "¡Tu once del día está listo!"}</h2>
+        <p class="modo-t">${modoLibre ? "Este no cuenta para la tabla" : CFG.nombre}</p>
         <div class="stats">
-          <div class="stat"><div class="n" style="color:var(--verde)">${m}</div><div class="e">Media</div></div>
-          <div class="stat"><div class="n" style="color:var(--amarillo)">${q}%</div><div class="e">Química</div></div>
-          ${!modoLibre ? `<div class="stat"><div class="n">${s.mejorMedia || m}</div><div class="e">Mejor media</div></div>` : ""}
+          <div class="stat med"><b>${m}</b><small>Media</small></div>
+          <div class="stat qui"><b>${q}%</b><small>Química</small></div>
+          ${!modoLibre ? `<div class="stat"><b>${s.mejorMedia || m}</b><small>Mejor media</small></div>` : ""}
         </div>
         ${resultadoHtml}
         <div class="acciones-draft">
-          ${!yaJugado ? `<button class="boton boton-primario" id="btnPartido">▶️ Jugar vs ${rival.nombre}</button>` : ""}
-          <button class="boton" id="btnCompartirDraft">📤 Compartir</button>
-          <button class="boton" id="btnLibre">🔄 ${modoLibre ? "Otro draft libre" : "Draft libre"}</button>
+          ${!yaJugado ? `<button class="b" id="btnPartido" type="button">Jugar contra ${rival.nombre}</button>` : ""}
+          <button class="b s" id="btnCompartirDraft" type="button">Compartir</button>
+          <button class="b s" id="btnLibre" type="button">${modoLibre ? "Otro draft libre" : "Draft libre"}</button>
         </div>
-        ${!modoLibre ? `<p style="color:var(--texto-tenue);font-size:.82rem;margin-bottom:0">Mañana hay cartas nuevas para todos.</p>` : ""}
+        ${!modoLibre ? `<p class="nota">Mañana hay cartas nuevas para todos.</p>` : ""}
       </div>`;
       const bp = $("btnPartido");
       if (bp) bp.addEventListener("click", () => jugarPartido(rival));
@@ -951,6 +751,8 @@
     function pintarSelector() {
       $("modoMx").classList.toggle("on", modo === "mx");
       $("modoGlobal").classList.toggle("on", modo === "global");
+      $("modoMx").setAttribute("aria-pressed", String(modo === "mx")); $("modoGlobal").setAttribute("aria-pressed", String(modo === "global"));
+      $("cancha").dataset.modo = modo;
     }
 
     function arrancarVista() {
@@ -978,6 +780,7 @@
     const modoGuardado = Cascarita.cargar("draft:modo", "mx");
     iniciarModo(hayGlobal && modoGuardado === "global" ? "global" : "mx");
     arrancarVista();
+    window.__drf = { get st() { return st; }, get modo() { return modo; }, tiradaActual, intentarColocar: id => intentarColocar(SLOTS.find(s => s.id === id)), SLOTS, porId: () => porId, draftLibre };
   })();
   </script>
 </body>

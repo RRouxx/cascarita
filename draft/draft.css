@@ -1,0 +1,99 @@
+/* Cascarita — Draft (rediseño, Fase 5). Va después de juego.css. Cartas, cancha y jugadores: el arte del DT (/dt/img), que el kit del Draft comparte */
+@media (min-width: 821px) and (max-width: 1080px) { .drf .juego { grid-template-columns: minmax(0, 1fr); } }
+@media (min-width: 1081px) { .drf .juego { grid-template-columns: minmax(0, 540px) minmax(0, 1fr); } }
+.mesa { width: 100%; max-width: 540px; margin-inline: auto; display: grid; gap: 14px; min-width: 0; }
+cas-jugador { display: block; aspect-ratio: 1; } cas-jugador canvas { display: block; width: 100%; height: 100%; }
+.bronce { --r: #e9a06a; --f: url(/dt/img/fondo-bronce.webp); } .plata { --r: #c6d6df; --f: url(/dt/img/fondo-plata.webp); }
+.oro { --r: #ffd05f; --f: url(/dt/img/fondo-oro.webp); } .heroe { --r: #6cc4ff; --f: url(/dt/img/fondo-totw.webp); }
+
+/* ---------- Modo y marcador ---------- */
+.modos { display: flex; gap: 6px; background: var(--hondo); border-radius: 16px; padding: 5px; }
+.modo-btn { flex: 1; border: 0; border-radius: 12px; background: none; color: var(--texto-tenue); font: 1.1rem var(--titulo); padding: 9px 8px 10px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.modo-btn.on { background: var(--amarillo); color: var(--noche); }
+.marcador { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); background: var(--card); border-radius: 18px; padding: 9px 4px 10px; text-align: center; }
+.marcador div + div { border-left: 2px solid var(--hondo); }
+.marcador b { display: block; font: 1.75rem/1.05 var(--titulo); font-variant-numeric: tabular-nums; } .marcador small { font-weight: 800; color: var(--texto-tenue); font-size: .86rem; }
+.marcador .med b { color: var(--verde); } .marcador .qui b { color: var(--amarillo); }
+
+/* ---------- La tirada: se queda arriba mientras bajas a la cancha ---------- */
+#panelTirada { position: sticky; top: 72px; z-index: 20; background: var(--hondo); border-radius: 20px; padding: 10px 12px 9px; box-shadow: 0 0 0 4px var(--bg), 0 12px 18px rgba(4,21,11,.45); }
+@media (min-width: 821px) { #panelTirada { top: 84px; } }
+.pt-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 9px; }
+.pt-top h2 { font-size: 1.3rem; } .pt-top .b { min-height: 0; padding: 6px 14px 8px; font-size: 1rem; box-shadow: 0 4px 0 #0a3a28; }
+.pt-top .b:disabled { opacity: .45; cursor: default; }
+.ops { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.aviso-t { text-align: center; color: var(--texto-tenue); font-weight: 700; font-size: .92rem; margin-top: 8px; min-height: 1.3em; line-height: 1.3; }
+
+/* ---------- Cartas (el arte del DT) ---------- */
+.carta-op, .carta { position: relative; display: block; width: 100%; aspect-ratio: 200/283; border: 0; padding: 0; border-radius: 9% / 6.5%; background: var(--f) center/100% 100% no-repeat; box-shadow: inset 0 0 0 3px var(--r); color: #fff; text-align: center; font: inherit; container-type: inline-size; }
+.carta-op { cursor: pointer; transition: transform .12s, box-shadow .12s; -webkit-tap-highlight-color: transparent; }
+.carta-op .niv, .carta .niv { position: absolute; left: 8%; top: 4%; font: 22cqw/1 var(--titulo); color: var(--r); }
+.carta-op .ps, .carta .ps { position: absolute; right: 9%; top: 5%; font-size: 13cqw; font-weight: 900; font-style: normal; }
+.carta-op .bandera, .carta .bandera { position: absolute; right: 9%; top: 18%; width: 20%; height: auto; border-radius: 2px; box-shadow: 0 0 0 1px rgba(0,0,0,.3); }
+.carta-op cas-jugador, .carta cas-jugador { position: absolute; left: 17%; right: 17%; top: 13%; }
+.carta-op .nm, .carta .nm { position: absolute; left: 5%; right: 5%; bottom: 27%; font-size: max(.72rem, 14cqw); font-weight: 900; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.carta-op .cl, .carta .cl { position: absolute; left: 5%; right: 5%; bottom: 15.5%; font-size: max(.66rem, 12cqw); font-weight: 800; line-height: 1.1; color: var(--r); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.carta-op .datos { position: absolute; left: 0; right: 0; bottom: 2.5%; font-size: max(.62rem, 11cqw); font-weight: 800; color: #b9cfc2; }
+.carta .nm { bottom: 21%; } .carta .cl { bottom: 8%; }
+.carta-op:hover { transform: translateY(-3px); }
+.carta-op.sel { transform: translateY(-4px) scale(1.04); box-shadow: inset 0 0 0 3px var(--r), 0 0 0 3px var(--verde), 0 0 18px rgba(53,230,139,.6); }
+.carta-op.sel::after { content: ""; position: absolute; left: 50%; bottom: -9px; width: 22px; height: 22px; margin-left: -11px; border-radius: 50%; background: var(--verde) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2304150b' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/15px no-repeat; }
+.carta-op.girando { pointer-events: none; filter: brightness(.78) saturate(.6); }
+.carta-op.pum { animation: pum .3s ease; } @keyframes pum { 0% { transform: scale(.85); } 60% { transform: scale(1.08); } }
+
+/* ---------- La cancha ---------- */
+#cancha { position: relative; display: grid; gap: clamp(8px, 2.6vw, 14px); padding: 16px 8px; border-radius: 20px; background: #147a47 url(/dt/img/cancha-clasica.webp) center/cover no-repeat; box-shadow: 0 0 0 5px var(--noche), 0 11px 0 5px var(--hondo); }
+#cancha[data-modo="global"] { background-image: url(/dt/img/cancha-estadio.webp); }
+#lineas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; }
+.fila { display: flex; justify-content: center; gap: clamp(6px, 2.4vw, 14px); position: relative; z-index: 2; }
+.slot { --c: #ffca51; width: clamp(62px, 19.5vw, 96px); aspect-ratio: 200/283; border: 0; padding: 0; background: none; border-radius: 9% / 6.5%; cursor: pointer; font: inherit; color: var(--texto); -webkit-tap-highlight-color: transparent; }
+.slot[data-cat="DEF"] { --c: #43c9ff; } .slot[data-cat="MED"] { --c: #35e68b; } .slot[data-cat="DEL"] { --c: #ff805d; }
+.slot:disabled { cursor: default; }
+.slot.vacio { display: grid; place-items: center; align-content: center; gap: 6px; background: rgba(9,24,30,.8); box-shadow: inset 0 0 0 2px var(--c); transition: transform .12s, opacity .2s; }
+.slot.vacio .et { display: grid; place-items: center; width: 60%; aspect-ratio: 1; border-radius: 50%; border: 2px solid var(--c); color: var(--c); font: 1.05rem var(--titulo); background: rgba(255,255,255,.04); }
+.slot.vacio small { font-size: .7rem; font-weight: 900; color: var(--c); background: rgba(255,255,255,.07); border-radius: 6px; padding: 1px 6px 2px; }
+.slot.vacio:not(:disabled):hover { transform: scale(1.04); }
+.slot.vacio.destino { box-shadow: inset 0 0 0 3px var(--amarillo), 0 0 18px rgba(255,210,58,.75); animation: pulsa 1s ease-in-out infinite; }
+.slot.vacio.destino .et { border-color: var(--amarillo); color: var(--amarillo); }
+.slot.vacio.apagado { opacity: .38; }
+@keyframes pulsa { 50% { transform: scale(1.05); } }
+.slot.nuevo .carta { animation: coloca .45s cubic-bezier(.2,1.3,.4,1); } @keyframes coloca { from { transform: translateY(-24px) scale(.6); opacity: 0; } }
+.slot .carta { box-shadow: inset 0 0 0 3px var(--r), 0 4px 0 rgba(4,21,11,.45); }
+
+/* ---------- El partido ---------- */
+.partido-ov { position: fixed; inset: 0; z-index: 125; display: grid; place-items: center; padding: 12px; background: rgba(4,21,11,.8); }
+.partido { width: 100%; max-width: 470px; max-height: calc(100svh - 24px); overflow-y: auto; background: var(--bg); border-radius: 22px; padding: 16px; display: grid; gap: 10px; box-shadow: 0 0 0 4px var(--hondo); }
+.marcador-sim { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 10px; text-align: center; }
+.marcador-sim b { display: block; font: 1.1rem/1.1 var(--titulo); overflow-wrap: anywhere; } .marcador-sim small { font-weight: 800; color: var(--texto-tenue); }
+.marcador-sim .goles { font: 2.2rem var(--titulo); background: var(--noche); border-radius: 14px; padding: 2px 16px 4px; font-variant-numeric: tabular-nums; }
+.minuto { text-align: center; font: 1.05rem var(--titulo); color: var(--amarillo); min-height: 1.3em; }
+#simCancha { position: relative; aspect-ratio: 1180/780; border-radius: 16px; overflow: hidden; background: #147a47 url(/dt/img/partido-clasica.webp) center/cover no-repeat; }
+#simCancha[data-modo="global"] { background-image: url(/dt/img/partido-estadio.webp); }
+.ficha { position: absolute; width: 10%; transform: translate(-50%, -80%); transition: left .5s ease, top .5s ease; z-index: 2; }
+.ficha::before { content: ""; position: absolute; left: 22%; right: 22%; top: 86%; height: 10%; border-radius: 50%; background: rgba(4,21,11,.35); }
+.ficha cas-jugador { position: relative; }
+.ficha .fnum { position: absolute; left: 50%; top: 92%; transform: translateX(-50%); font: .66rem/1.15 var(--titulo); color: var(--r, #fff); background: rgba(4,21,11,.8); border-radius: 5px; padding: 0 4px 1px; }
+.ficha.rival cas-jugador { transform: scaleX(-1); }
+.ficha.festeja { z-index: 4; } .ficha.festeja cas-jugador { animation: brinca .5s 2; } .ficha.rival.festeja cas-jugador { animation-name: brincar; }
+@keyframes brinca { 40% { transform: translateY(-28%); } } @keyframes brincar { 0%, 100% { transform: scaleX(-1); } 40% { transform: scaleX(-1) translateY(-28%); } }
+#bola { position: absolute; width: 4.4%; height: auto; transform: translate(-50%, -50%); z-index: 3; transition: left .42s ease, top .42s ease; filter: drop-shadow(0 2px 2px rgba(0,0,0,.5)); }
+.feed { max-height: 118px; overflow-y: auto; display: grid; gap: 6px; align-content: start; }
+.evento { background: var(--card); border-radius: 12px; padding: 7px 11px; font-weight: 700; font-size: .92rem; line-height: 1.3; animation: llega .25s ease; }
+.evento b { color: var(--amarillo); } .evento.gol { box-shadow: inset 4px 0 0 var(--verde); } .evento.golr { box-shadow: inset 4px 0 0 #ff7a6e; }
+@keyframes llega { from { opacity: 0; transform: translateY(-6px); } }
+.fin-partido:empty { display: none; } .fin-partido { display: grid; gap: 10px; text-align: center; }
+.fin-partido .frase { font: 1.3rem/1.2 var(--titulo); } .fin-partido .acciones { display: flex; gap: 10px; } .fin-partido .acciones .b { flex: 1; padding-inline: 10px; }
+
+/* ---------- Al terminar ---------- */
+.resumen { background: var(--card); border-radius: 22px; padding: 16px; text-align: center; display: grid; gap: 10px; justify-items: center; animation: llega .3s ease; }
+.resumen .cas { width: 108px; height: 108px; }
+.resumen h2 { font-size: 1.55rem; line-height: 1.1; } .resumen .modo-t { color: var(--texto-tenue); font-weight: 800; margin-top: -6px; }
+.resumen .stats { display: flex; justify-content: center; gap: 24px; } .resumen .stat b { display: block; font: 2rem/1.05 var(--titulo); } .resumen .stat small { font-weight: 800; color: var(--texto-tenue); font-size: .86rem; }
+.resumen .stat.med b { color: var(--verde); } .resumen .stat.qui b { color: var(--amarillo); }
+.resultado { display: grid; gap: 2px; background: var(--hondo); border-radius: 14px; padding: 8px 20px 10px; } .resultado b { font: 2.2rem/1 var(--titulo); } .resultado span { color: var(--texto-tenue); font-weight: 700; }
+.resultado.verde b { color: var(--verde); } .resultado.rojo b { color: #ff7a6e; }
+.acciones-draft { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; width: 100%; } .acciones-draft #btnPartido { grid-column: 1 / -1; }
+.acciones-draft .b { padding-inline: 10px; }
+.resumen .nota { color: var(--texto-tenue); font-weight: 700; font-size: .92rem; }
+@media (max-width: 380px) { .pt-top h2 { font-size: 1.1rem; } .pt-top .b { padding-inline: 10px; font-size: .92rem; } .ops { gap: 6px; } #panelTirada { padding-inline: 9px; } }
+@media (prefers-reduced-motion: reduce) { .mesa *, .partido * { animation-duration: .01s !important; transition-duration: .01s !important; } }
