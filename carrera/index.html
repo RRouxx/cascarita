@@ -20,267 +20,10 @@
   <meta name="twitter:image" content="https://cascaritas.com.mx/assets/og.png">
   <link rel="stylesheet" href="../assets/hub.css">
   <link rel="stylesheet" href="/assets/marco.css">
-  <style>
-    .sub { text-align:center; color:var(--texto-tenue); margin:-14px 0 14px; font-size:.9rem; }
-    .caja { max-width:560px; margin:0 auto; }
-
-    /* ---- salón de la fama ---- */
-    .salon-card { background:var(--card); border:1px solid var(--borde); border-left:4px solid var(--amarillo); border-radius:14px; padding:12px 14px; margin-bottom:16px; display:flex; align-items:center; gap:14px; }
-    .salon-ovr { background:var(--amarillo); color:#150f00; font-weight:900; font-size:1.7rem; border-radius:12px; padding:6px 16px; flex:none; }
-    .salon-txt .cab { font-size:.68rem; color:var(--texto-tenue); text-transform:uppercase; letter-spacing:.05em; font-weight:800; }
-    .salon-txt .ver { font-weight:800; margin:1px 0; }
-    .salon-txt .sub { font-size:.78rem; color:var(--texto-tenue); }
-    .record-nuevo { background:var(--amarillo); color:#150f00; font-weight:850; border-radius:999px; padding:6px 16px; display:inline-block; margin:8px 0; animation:pop .5s ease; }
-    .record-sub { color:var(--texto-tenue); font-size:.85rem; margin:6px 0; }
-
-    /* ---- setup ---- */
-    .paso-titulo { text-align:center; font-weight:800; margin:18px 0 10px; }
-    .fila-pos { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; margin-bottom:18px; }
-    .pos-btn {
-      background:var(--card); border:1px solid var(--borde); border-radius:12px; padding:14px 2px; font-size:clamp(.8rem, 3.4vw, 1rem);
-      text-align:center; cursor:pointer; font-weight:800; color:var(--texto);
-      transition:transform .1s ease, border-color .12s ease;
-    }
-    .pos-btn:hover { border-color:var(--verde); }
-    .pos-btn.sel { border-color:var(--verde); background:var(--card-hover); transform:scale(.97); }
-    .pos-btn .em { font-size:1.6rem; display:block; margin-bottom:4px; }
-    input#nombreJugador {
-      width:100%; box-sizing:border-box; padding:12px 14px; border-radius:12px; border:1px solid var(--borde);
-      background:var(--card); color:var(--texto); font-size:1rem; margin-bottom:10px; text-align:center;
-    }
-    .desafio-btn { width:100%; box-sizing:border-box; padding:12px 14px; border-radius:12px; border:1px solid var(--borde);
-      background:var(--card); color:var(--texto); font-size:.92rem; font-weight:800; margin-bottom:14px; cursor:pointer; text-align:center; -webkit-tap-highlight-color:transparent; }
-    .desafio-btn .dchk { font-size:1.05rem; }
-    .desafio-btn .dsub { display:block; font-size:.72rem; font-weight:500; color:var(--texto-tenue); margin-top:2px; }
-    .desafio-btn.on { border-color:var(--acento); color:var(--acento); background:color-mix(in srgb,var(--acento) 12%, var(--card)); }
-    .desafio-btn.on .dsub { color:color-mix(in srgb,var(--acento) 70%, var(--texto-tenue)); }
-    .btn-grande {
-      display:block; width:100%; padding:14px; border-radius:12px; border:0; background:var(--verde);
-      color:#04140b; font-weight:800; font-size:1rem; cursor:pointer; margin-top:6px;
-    }
-    .btn-grande:disabled { opacity:.4; cursor:default; }
-    .btn-grande:hover:not(:disabled) { background:var(--verde-hov); }
-
-    /* ---- juego ---- */
-    #pantalla-juego { display:none; }
-    .barra-edad {
-      display:flex; justify-content:space-between; align-items:center; background:var(--card);
-      border:1px solid var(--borde); border-radius:12px; padding:10px 14px; margin-bottom:6px; font-size:.85rem;
-    }
-    .barra-edad b { font-size:1.05rem; }
-    .barra-edad .club-actual { display:flex; align-items:center; gap:6px; }
-    .barra-edad .club-actual img { width:24px; height:24px; object-fit:contain; }
-    #progresoWrap { height:6px; background:var(--card); border-radius:6px; overflow:hidden; margin-bottom:14px; border:1px solid var(--borde); }
-    #progreso { height:100%; width:0%; background:linear-gradient(90deg,var(--verde),var(--amarillo)); transition:width .5s ease; }
-
-    #titular { text-align:center; min-height:20px; color:var(--amarillo); font-weight:700; font-size:.92rem; margin-bottom:12px; }
-    #escena { min-height:200px; }
-
-    /* resumen de temporadas (card con stats animadas) */
-    .resumen { background:var(--card); border:1px solid var(--borde); border-radius:16px; padding:16px; text-align:center; animation:subir .3s ease; }
-    @keyframes subir { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:translateY(0); } }
-    .resumen .cab { display:flex; align-items:center; justify-content:center; gap:8px; margin-bottom:4px; font-weight:800; }
-    .resumen .cab img { width:26px; height:26px; object-fit:contain; }
-    .resumen .anios { color:var(--texto-tenue); font-size:.8rem; margin-bottom:14px; }
-    .stat-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
-    .stat { background:var(--bg-elev); border:1px solid var(--borde); border-radius:12px; padding:12px 6px; }
-    .stat .em { font-size:1.5rem; }
-    .stat .n { font-size:1.8rem; font-weight:850; margin:2px 0; }
-    .stat .k { font-size:.66rem; color:var(--texto-tenue); text-transform:uppercase; letter-spacing:.03em; }
-    .rival-strip {
-      margin-top:12px; font-size:.82rem; font-weight:800; border-radius:10px; padding:8px 10px;
-      background:var(--bg-elev); border:1px solid var(--borde);
-    }
-    .rival-strip.gan { color:var(--verde); border-color:color-mix(in srgb,var(--verde) 45%, var(--borde)); }
-    .rival-strip.per { color:var(--acento); border-color:color-mix(in srgb,var(--acento) 45%, var(--borde)); }
-    .fase-badge { display:inline-block; font-size:.72rem; font-weight:800; color:var(--amarillo); background:color-mix(in srgb,var(--amarillo) 14%, transparent); border-radius:999px; padding:1px 9px; letter-spacing:.02em; }
-    .rival-hito { margin-top:8px; font-size:.82rem; font-weight:800; border-radius:10px; padding:8px 10px;
-      background:color-mix(in srgb,var(--amarillo) 14%, var(--bg-elev)); border:1px solid color-mix(in srgb,var(--amarillo) 45%, var(--borde));
-      color:var(--amarillo); animation:pop .45s ease; }
-    /* Repaso de highlights antes de la pantalla final */
-    .highlights { background:var(--card); border:1px solid var(--borde); border-radius:16px; padding:18px 16px; text-align:left; animation:subir .3s ease; }
-    .highlights h3 { text-align:center; margin:0 0 4px; font-size:1.15rem; }
-    .highlights .hl-sub { text-align:center; color:var(--texto-tenue); font-size:.8rem; margin:0 0 14px; }
-    .hl-item { display:flex; align-items:center; gap:11px; padding:9px 11px; margin-bottom:7px; border-radius:11px;
-      background:var(--bg-elev); border:1px solid var(--borde); font-size:.9rem; font-weight:700;
-      opacity:0; animation:subir .4s ease forwards; }
-    .hl-item .hl-em { font-size:1.35rem; flex:none; }
-    .hl-item.oro { border-color:color-mix(in srgb,var(--amarillo) 55%, var(--borde)); color:var(--amarillo); }
-    .hl-item.duelo.gan { border-color:color-mix(in srgb,var(--verde) 45%, var(--borde)); color:var(--verde); }
-    .hl-item.duelo.per { border-color:color-mix(in srgb,var(--acento) 45%, var(--borde)); color:var(--acento); }
-    .cartas.duelo2 { grid-template-columns:repeat(2,1fr); max-width:320px; margin-left:auto; margin-right:auto; }
-    .cartas.duelo1 { grid-template-columns:1fr; max-width:170px; margin-left:auto; margin-right:auto; }
-    #rivalFin { margin:8px 0 0; font-size:.92rem; }
-    .badge-titulo {
-      display:inline-block; margin-top:14px; background:var(--amarillo); color:#150f00; font-weight:850;
-      border-radius:999px; padding:6px 16px; font-size:.9rem; animation:pop .4s ease;
-    }
-    @keyframes pop { 0%{transform:scale(0)} 70%{transform:scale(1.15)} 100%{transform:scale(1)} }
-
-    /* momento / decisión */
-    .momento-cab { text-align:center; margin-bottom:12px; }
-    .momento-cab h3 { margin:0 0 4px; font-size:1.1rem; }
-    .momento-cab .desc { color:var(--texto-tenue); font-size:.85rem; margin:0; }
-
-    /* reveal cartas con flip 3D */
-    .cartas { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-bottom:14px; }
-    @media (max-width:420px) { .cartas { grid-template-columns:repeat(2,1fr); } }
-    .carta { aspect-ratio:3/4; perspective:700px; cursor:pointer; -webkit-tap-highlight-color:transparent; }
-    .carta .flip { position:relative; width:100%; height:100%; transition:transform .55s cubic-bezier(.2,.7,.2,1.3); transform-style:preserve-3d; }
-    .carta.rev .flip { transform:rotateY(180deg); }
-    .carta:hover:not(.rev) .flip { transform:translateY(-3px); }
-    .cara {
-      position:absolute; inset:0; backface-visibility:hidden; -webkit-backface-visibility:hidden;
-      border:2px solid var(--borde); border-radius:12px; display:flex; flex-direction:column;
-      align-items:center; justify-content:center; gap:6px; background:var(--card); padding:6px;
-    }
-    .cara.frente { font-size:2rem; color:var(--texto-tenue); }
-    .cara.atras { transform:rotateY(180deg); }
-    .carta.rev.elegida .cara.atras { border-color:var(--verde); background:var(--card-hover); box-shadow:0 0 0 2px var(--verde) inset; }
-    .carta.rev:not(.elegida) { opacity:.5; }
-    .cara.atras img { width:44px; height:44px; object-fit:contain; }
-    .cara.atras .nom { font-size:.68rem; font-weight:800; text-align:center; line-height:1.15; }
-    .cara.atras .em-big { font-size:1.8rem; }
-
-    /* decisión sí/no */
-    .botones-sn { display:flex; gap:10px; justify-content:center; margin-bottom:8px; }
-    .btn-sn { flex:1; max-width:180px; padding:15px; border-radius:12px; border:1px solid var(--borde); background:var(--card); color:var(--texto); font-weight:800; cursor:pointer; }
-    .btn-sn.si { border-color:var(--verde); color:var(--verde); }
-    .btn-sn.no { border-color:var(--acento); color:var(--acento); }
-    .btn-sn:hover { background:var(--card-hover); }
-    .btn-centro { max-width:220px; margin:0 auto; }
-
-    /* penales del Mundial */
-    .penal-btns { display:flex; gap:8px; justify-content:center; margin-bottom:8px; }
-    .penal-btn { flex:1; max-width:130px; padding:16px 6px; border-radius:12px; border:1px solid var(--borde); background:var(--card); color:var(--texto); font-weight:800; cursor:pointer; font-size:.85rem; -webkit-tap-highlight-color:transparent; }
-    .penal-btn .em { font-size:1.7rem; display:block; margin-bottom:3px; }
-    .penal-btn:hover { border-color:var(--verde); background:var(--card-hover); }
-    /* escena visual del penal */
-    .pk-wrap { margin-bottom:6px; animation:subir .3s ease; }
-    .pk-campo { position:relative; height:210px; max-width:340px; margin:0 auto; border-radius:14px; overflow:hidden; background:linear-gradient(#2f8149 0%, #1e5c33 100%); border:1px solid var(--borde); }
-    .pk-porteria { position:absolute; top:16px; left:50%; transform:translateX(-50%); width:76%; height:82px; border:5px solid #f4f7f4; border-bottom:none; border-radius:5px 5px 0 0; background:repeating-linear-gradient(90deg, transparent 0 13px, rgba(255,255,255,.16) 13px 14px), repeating-linear-gradient(0deg, transparent 0 13px, rgba(255,255,255,.16) 13px 14px); }
-    .pk-portero { position:absolute; bottom:52%; left:50%; margin-left:-17px; font-size:2.1rem; transition:left .5s cubic-bezier(.3,0,.5,1); z-index:2; }
-    .pk-balon { position:absolute; bottom:6%; left:50%; margin-left:-14px; font-size:1.9rem; transition:left .7s ease-out, bottom .8s cubic-bezier(.3,0,.4,1), font-size .8s ease-out; z-index:3; }
-    .pk-result { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:2rem; font-weight:900; text-shadow:0 2px 10px rgba(0,0,0,.65); opacity:0; }
-    .pk-result.gol { color:#9dffbd; opacity:1; animation:pop .4s ease; }
-    .pk-result.fallo { color:#ffb0b0; opacity:1; animation:pop .4s ease; }
-
-    /* Regate decisivo (final de club) — mismo lenguaje visual que el penal */
-    .regate-btns { display:flex; gap:8px; justify-content:center; margin-bottom:8px; }
-    .regate-btn { flex:1; max-width:130px; padding:16px 6px; border-radius:12px; border:1px solid var(--borde); background:var(--card); color:var(--texto); font-weight:800; cursor:pointer; font-size:.82rem; -webkit-tap-highlight-color:transparent; }
-    .regate-btn .em { font-size:1.7rem; display:block; margin-bottom:3px; }
-    .regate-btn:hover { border-color:var(--verde); background:var(--card-hover); }
-    .rg-wrap { margin-bottom:6px; animation:subir .3s ease; }
-    .rg-campo { position:relative; height:150px; max-width:340px; margin:0 auto; border-radius:14px; overflow:hidden; background:linear-gradient(90deg,#1e5c33,#2f8149); border:1px solid var(--borde); }
-    .rg-campo::after { content:""; position:absolute; top:0; right:9%; width:4px; height:100%; background:repeating-linear-gradient(0deg,#f4f7f4 0 10px, transparent 10px 20px); opacity:.55; }
-    .rg-def { position:absolute; top:50%; left:48%; transform:translate(-50%,-50%); font-size:2rem; transition:left .5s ease, transform .5s ease; z-index:2; }
-    .rg-def.lunge { transform:translate(-50%,-50%) rotate(-22deg) scale(1.05); }
-    .rg-balon { position:absolute; top:56%; left:12%; margin-left:-12px; font-size:1.7rem; transition:left .8s cubic-bezier(.25,.6,.3,1); z-index:3; }
-    .rg-result { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:1.9rem; font-weight:900; text-shadow:0 2px 10px rgba(0,0,0,.65); opacity:0; }
-    .rg-result.gol { color:#9dffbd; opacity:1; animation:pop .4s ease; }
-    .rg-result.fallo { color:#ffb0b0; opacity:1; animation:pop .4s ease; }
-    /* Prueba del visor: ronda rápida de ¿Quién es? (gate del fichaje a Europa) */
-    .qe-marcador { text-align:center; font-size:.8rem; font-weight:800; color:var(--texto-tenue); margin-bottom:10px; }
-    .qe-pistas { display:flex; flex-wrap:wrap; gap:6px; justify-content:center; margin-bottom:14px; animation:subir .3s ease; }
-    .qe-chip { background:var(--bg-elev); border:1px solid var(--borde); border-radius:999px; padding:6px 12px; font-size:.82rem; font-weight:700; }
-    .qe-chip.club { border-color:color-mix(in srgb,var(--amarillo) 45%, var(--borde)); color:var(--amarillo); }
-    .qe-ops { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px; }
-    .qe-op { padding:13px 8px; border-radius:12px; border:1px solid var(--borde); background:var(--card); color:var(--texto); font-weight:800; cursor:pointer; font-size:.85rem; -webkit-tap-highlight-color:transparent; }
-    .qe-op:hover:not(:disabled) { border-color:var(--verde); background:var(--card-hover); }
-    .qe-op:disabled { cursor:default; opacity:.55; }
-    .qe-op.ok { border-color:var(--verde); color:var(--verde); opacity:1; animation:pop .35s ease; }
-    .qe-op.mal { border-color:var(--acento); color:var(--acento); opacity:1; }
-    /* Bota de Oro: carrera de goleo con contadores corriendo (delantero) */
-    .bota { background:var(--card); border:1px solid var(--borde); border-radius:16px; padding:16px; text-align:center; animation:subir .3s ease; }
-    .bota .fila { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:10px 14px; border:1px solid var(--borde); border-radius:12px; margin-bottom:8px; background:var(--bg-elev); font-weight:800; font-size:.92rem; }
-    .bota .fila .g { font-size:1.7rem; font-weight:900; font-variant-numeric:tabular-nums; }
-    .bota .fila.gana { border-color:var(--verde); color:var(--verde); }
-    .bota .fila.pierde { opacity:.7; }
-    .bota .veredicto-bota { margin-top:10px; font-weight:900; font-size:1.05rem; animation:pop .4s ease; }
-    /* Dos botones enfrentados (negociación de contrato) */
-    .dos-botones { display:flex; gap:10px; justify-content:center; margin-bottom:8px; }
-    .dos-btn { flex:1; max-width:200px; padding:15px 10px; border-radius:12px; border:1px solid var(--borde); background:var(--card); color:var(--texto); font-weight:800; cursor:pointer; font-size:.9rem; -webkit-tap-highlight-color:transparent; }
-    .dos-btn.riesgo { border-color:var(--acento); color:var(--acento); }
-    .dos-btn.seguro { border-color:var(--verde); color:var(--verde); }
-    .dos-btn:hover { background:var(--card-hover); }
-    /* Recuperación de lesión (aprieta para volver) */
-    .rec-wrap { text-align:center; animation:subir .3s ease; }
-    .rec-timer { font-size:1.7rem; font-weight:900; margin-bottom:10px; font-variant-numeric:tabular-nums; }
-    .rec-timer.urgente { color:var(--acento); }
-    .rec-bar { height:22px; max-width:320px; margin:0 auto 14px; background:var(--card); border:1px solid var(--borde); border-radius:12px; overflow:hidden; }
-    .rec-bar > i { display:block; height:100%; width:0; background:linear-gradient(90deg,#e0a63a,#3ecf6a); transition:width .07s linear; }
-    .rec-meta { position:absolute; top:0; bottom:0; width:2px; background:rgba(255,255,255,.5); }
-    .rec-btn { display:block; width:100%; padding:18px; border-radius:12px; border:0; background:var(--verde); color:#04140b; font-weight:900; font-size:1.15rem; cursor:pointer; margin-top:6px; -webkit-tap-highlight-color:transparent; user-select:none; }
-    .rec-btn:active:not(:disabled) { transform:scale(.97); }
-    .rec-btn:disabled { opacity:.4; cursor:default; }
-
-    /* narrativa breve dentro de escena */
-    .beat { background:var(--card); border:1px solid var(--borde); border-radius:16px; padding:18px; text-align:center; animation:subir .3s ease; }
-    .beat .em-grande { font-size:3rem; display:block; margin-bottom:8px; animation:pop .4s ease; }
-    .beat p { margin:0 0 14px; font-size:.95rem; line-height:1.5; }
-
-    /* ---- fin ---- */
-    #pantalla-fin { display:none; text-align:center; }
-    .veredicto { font-size:1.5rem; font-weight:850; color:var(--amarillo); margin:10px 0 4px; animation:pop .5s ease; }
-    .trayectoria-row { display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin:14px 0; }
-    .trayectoria-row .paso { display:flex; flex-direction:column; align-items:center; gap:3px; }
-    .trayectoria-row img { width:36px; height:36px; object-fit:contain; }
-    .trayectoria-row span { font-size:.62rem; color:var(--texto-tenue); }
-    .tiles-fin { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin:14px 0; }
-    .tile-fin { background:var(--card); border:1px solid var(--borde); border-radius:10px; padding:12px 6px; }
-    .tile-fin .k { font-size:.62rem; color:var(--texto-tenue); text-transform:uppercase; }
-    .tile-fin .v { font-size:1.2rem; font-weight:850; margin-top:2px; }
-    .acciones-fin { display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-top:16px; }
-
-    /* ---- fin: cabecera premium + vitrina de trofeos ---- */
-    .fin-card { display:flex; gap:14px; align-items:center; text-align:left; background:linear-gradient(160deg,#12241a,#0c1a12); border:1px solid var(--borde); border-radius:18px; padding:16px; margin-bottom:10px; box-shadow:0 14px 30px -18px rgba(0,0,0,.6); }
-    .fin-ovr { flex:none; width:94px; border-radius:14px; padding:10px 6px; text-align:center; box-shadow:0 6px 16px -8px rgba(0,0,0,.6); background:linear-gradient(160deg,#f5c518,#caa010); color:#150f00; }
-    .fin-ovr .ov-n { display:block; font-size:2.5rem; font-weight:900; line-height:1; font-variant-numeric:tabular-nums; }
-    .fin-ovr .ov-t { display:block; font-size:.55rem; font-weight:800; letter-spacing:.1em; text-transform:uppercase; margin-top:1px; }
-    .fin-ovr .ov-p { display:inline-block; margin-top:6px; font-size:.64rem; font-weight:900; background:rgba(0,0,0,.22); border-radius:6px; padding:1px 7px; }
-    .fin-ovr.t-bronce { background:linear-gradient(160deg,#cd9457,#9c6b3a); color:#2a1705; }
-    .fin-ovr.t-plata  { background:linear-gradient(160deg,#e4e9ee,#aab4bd); color:#20272e; }
-    .fin-ovr.t-oro    { background:linear-gradient(160deg,#f5c518,#caa010); color:#150f00; }
-    .fin-ovr.t-elite  { background:linear-gradient(160deg,#5fe0cf,#2ba491); color:#052722; }
-    .fin-ovr.t-leyenda{ background:linear-gradient(160deg,#f7d774,#b8860b); color:#211500; box-shadow:0 0 0 2px rgba(247,215,116,.5), 0 8px 20px -8px rgba(0,0,0,.7); }
-    .fin-id { min-width:0; }
-    .fin-nombre { font-size:1.35rem; font-weight:900; letter-spacing:-.01em; line-height:1.05; word-break:break-word; }
-    #pantalla-fin .veredicto { font-size:1rem; margin:6px 0 3px; }
-    .fin-meta { margin:0; font-size:.78rem; }
-    .fin-sec-t { font-size:.66rem; letter-spacing:.14em; text-transform:uppercase; color:var(--texto-tenue); font-weight:800; margin:16px 0 8px; }
-    .vitrina { display:flex; gap:9px; justify-content:center; flex-wrap:wrap; }
-    .trofeo { display:flex; flex-direction:column; align-items:center; gap:1px; background:var(--card); border:1px solid var(--borde); border-radius:12px; padding:8px 9px 7px; min-width:68px; }
-    .trofeo canvas { display:block; }
-    .trofeo .tn { font-weight:900; font-size:.88rem; margin-top:2px; }
-    .trofeo .tl { font-size:.55rem; color:var(--texto-tenue); text-transform:uppercase; letter-spacing:.03em; text-align:center; }
-    .vitrina-vacia { color:var(--texto-tenue); font-size:.85rem; }
-    .sel-fin { display:flex; align-items:center; gap:12px; justify-content:center; background:linear-gradient(160deg,#0f2a1c,#0a1d13); border:1px solid var(--borde); border-radius:14px; padding:10px 16px; margin:12px 0; }
-    .sel-fin.campeon { border-color:#f5c518; box-shadow:0 0 0 1px rgba(245,197,24,.35) inset; }
-    .sel-fin .sf-t { font-weight:900; font-size:1rem; }
-    .sel-fin .sf-s { font-size:.76rem; color:var(--texto-tenue); }
-
-    /* OVR + valor en vivo (dopamina) */
-    .barra-edad { flex-wrap:wrap; }
-    .hud-ovr { font-size:.82rem; color:var(--texto-tenue); }
-    .hud-ovr b { color:var(--amarillo); font-weight:900; font-variant-numeric:tabular-nums; }
-    .hud-ovr .hv { color:var(--verde); font-weight:800; }
-    .ovr-strip { display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-top:12px; }
-    .ovr-strip > span { background:var(--card); border:1px solid var(--borde); border-radius:11px; padding:7px 13px; font-size:.92rem; font-weight:700; display:inline-flex; align-items:center; gap:5px; }
-    .ovr-strip b { font-weight:900; font-variant-numeric:tabular-nums; }
-    .ovr-strip .ovr-b b { color:var(--amarillo); }
-    .ovr-strip .delta { font-size:.8rem; font-weight:900; }
-    .ovr-strip .delta.up { color:var(--verde); }
-    .ovr-strip .delta.down { color:var(--acento); }
-    @media (prefers-reduced-motion: no-preference) {
-      .ovr-strip { animation: ovrIn .45s ease both; }
-      .ovr-strip > span { animation: ovrPop .5s ease both; }
-      .ovr-strip .val-b { animation-delay: .1s; }
-      .ovr-strip .delta { display:inline-block; animation: deltaPop .8s ease both; }
-    }
-    @keyframes ovrIn { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:none; } }
-    @keyframes ovrPop { 0% { transform:scale(.92); } 60% { transform:scale(1.05); } 100% { transform:scale(1); } }
-    @keyframes deltaPop { 0% { transform:scale(.3); opacity:0; } 45% { transform:scale(1.35); opacity:1; } 100% { transform:scale(1); } }
-  </style>
+  <link rel="stylesheet" href="../assets/nuevo.css">
+  <link rel="stylesheet" href="../assets/juego.css">
+  <link rel="preload" href="/assets/fuentes/lilita-one.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="carrera.css">
 </head>
 <body>
 
@@ -288,70 +31,75 @@
     <a class="logo" href="/"><img src="/assets/cascara/listo.webp" alt="" width="46" height="46">Cascarita</a>
   </header>
 
-  <main class="contenedor">
-    <div class="encabezado">
-      <h1>🧑‍🎓 Carrera</h1>
-    </div>
-    <p class="sub">De la cantera al sueño mundialista. Decide cada 2 años — un mundo nuevo cada día.</p>
+  <main class="contenedor car">
+    <div class="encabezado"><h1>Carrera</h1><p>De la cantera al Mundial, decisión por decisión. Cada carrera es distinta.</p></div>
 
-    <div class="caja">
+    <div class="juego">
+      <div class="mesa" data-fase="inicio">
 
-      <!-- SETUP -->
-      <div id="pantalla-setup">
-        <div id="salon"></div>
-        <p class="paso-titulo">1. Elige tu posición</p>
-        <div class="fila-pos" id="filaPos"></div>
-        <input id="nombreJugador" placeholder="Tu nombre (opcional)" maxlength="18" autocomplete="off">
-        <button class="desafio-btn" id="btnDesafio" type="button"><span class="dchk" id="dChk">☐</span> ⚔️ Modo Desafío <span class="dsub">empiezas peor · +35% de legado</span></button>
-        <button class="btn-grande" id="btnComenzar" disabled>⚽ Comenzar mi carrera</button>
-      </div>
-
-      <!-- JUEGO -->
-      <div id="pantalla-juego">
-        <div class="barra-edad">
-          <span>Edad: <b id="edadActual">16</b></span>
-          <span class="hud-ovr" id="hudOvr"></span>
-          <span class="club-actual"><img id="clubActualImg" src="" alt=""><b id="clubActualNombre"></b></span>
-        </div>
-        <div id="progresoWrap"><div id="progreso"></div></div>
-        <div id="titular"></div>
-        <div id="escena"></div>
-      </div>
-
-      <!-- FIN -->
-      <div id="pantalla-fin">
-        <div class="fin-card">
-          <div class="fin-ovr" id="finOvr"></div>
-          <div class="fin-id">
-            <div class="fin-nombre" id="finNombre"></div>
-            <div class="veredicto" id="veredictoTxt"></div>
-            <p class="sub fin-meta" id="resumenTxt"></p>
+        <section id="pantalla-setup" aria-label="Empieza tu carrera">
+          <div class="cuadro portada" style="background-image:url(img/lugar-potrero.webp)">
+            <img class="quien" src="img/scout-observa.webp" alt="">
+            <img class="yo" src="img/protagonist-determinacion.webp" alt="">
+            <div class="portada-txt"><b>Tu vida como futbolista</b><span>Cada decisión es una escena con tu entrenador, tu agente o la prensa.</span></div>
           </div>
-        </div>
-        <div id="recordFin"></div>
-        <div class="fin-sec-t">📈 Trayectoria</div>
-        <div class="trayectoria-row" id="trayectoriaRow"></div>
-        <div class="fin-sec-t" id="vitrinaT">🏆 Vitrina de trofeos</div>
-        <div class="vitrina" id="vitrina"></div>
-        <div id="selFin"></div>
-        <div class="fin-sec-t">📊 Números de la carrera</div>
-        <div class="tiles-fin" id="tilesFin"></div>
-        <div id="rivalFin" style="margin-top:8px"></div>
-        <div class="acciones-fin">
-          <button class="btn-grande" id="btnTarjeta" style="max-width:220px">🖼️ Tarjeta para compartir</button>
-          <button class="btn-grande" id="btnLeyenda" style="max-width:220px; background:var(--amarillo); color:#150f00">🏆 Leyenda del día</button>
-          <button class="btn-grande" id="btnOtra" style="max-width:220px; background:var(--gris-cas); color:var(--texto)">🔁 Jugar otra vez</button>
-        </div>
-      </div>
+          <div id="salon"></div>
+          <h2 class="paso">Elige tu posición</h2>
+          <div class="fila-pos" id="filaPos"></div>
+          <label class="nombre"><span>Tu nombre (opcional)</span><input id="nombreJugador" placeholder="Como te dirán en la tribuna" maxlength="18" autocomplete="off"></label>
+          <button class="desafio" id="btnDesafio" type="button" role="switch" aria-checked="false"><span class="sw" aria-hidden="true"></span><span><b>Modo Desafío</b><small>Empiezas peor y tu legado vale 35% más</small></span></button>
+          <button class="b ancho" id="btnComenzar" type="button" disabled>Comenzar mi carrera</button>
+        </section>
 
+        <section id="pantalla-juego" aria-label="Tu carrera">
+          <div class="hud" id="hud">
+            <div class="h-club"><img id="clubActualImg" src="" alt="" hidden><b id="clubActualNombre">Sin club</b></div>
+            <div class="h-dato"><b id="edadActual">16</b><small>Años</small></div>
+            <div class="h-dato"><b id="hudNivel">–</b><small>Nivel</small></div>
+            <div class="h-dato"><b id="hudValor">–</b><small>Valor</small></div>
+            <div class="linea"><i id="progreso"></i></div>
+          </div>
+          <p class="titular" id="titular" role="status"></p>
+          <div id="escena"></div>
+        </section>
+
+        <section id="pantalla-fin" aria-label="Tu carrera terminada">
+          <div class="fin-top">
+            <div class="cartota" id="finOvr"></div>
+            <div class="fin-id">
+              <h2 id="finNombre"></h2>
+              <div class="veredicto" id="veredictoTxt"></div>
+              <p id="resumenTxt"></p>
+              <div id="recordFin"></div>
+            </div>
+          </div>
+          <h2 class="fin-t">Trayectoria</h2>
+          <div class="trayectoria-row" id="trayectoriaRow"></div>
+          <h2 class="fin-t" id="vitrinaT">Vitrina</h2>
+          <div class="vitrina" id="vitrina"></div>
+          <div id="selFin"></div>
+          <h2 class="fin-t">Números de la carrera</h2>
+          <div class="tiles-fin" id="tilesFin"></div>
+          <div class="rival-fin" id="rivalFin"></div>
+          <div class="acciones-fin">
+            <button class="b" id="btnTarjeta" type="button">Tarjeta para compartir</button>
+            <button class="b s" id="btnLeyenda" type="button">Leyenda del día</button>
+            <button class="b s" id="btnOtra" type="button">Jugar otra vez</button>
+          </div>
+        </section>
+
+      </div>
+      <aside class="lado" aria-label="Tabla y más juegos"></aside>
     </div>
   </main>
 
-  <footer class="pie"></footer>
+  <footer class="pie">Clubes reales de la Liga MX y de Europa<br><a href="/">Volver a Cascarita</a> · <a href="/aprende/como-jugar/">Cómo jugar</a></footer>
 
   <script src="../data/clubes.js"></script>
   <script src="../assets/hub.js"></script>
   <script src="/assets/marco.js"></script>
+  <script src="../assets/estadio.js"></script>
+  <script src="../assets/juego.js" data-tabla="carrera" data-sigue="dt,draft,penales,quiniela"></script>
   <script>
   (function () {
     const $ = id => document.getElementById(id);
@@ -467,17 +215,519 @@
       actualizarBarra();
     }
 
-    function actualizarBarra() {
-      $("edadActual").textContent = ESTADO.edad;
-      if (ESTADO.clubActual) { $("clubActualImg").src = crest(ESTADO.clubActual); $("clubActualNombre").textContent = ESTADO.clubActual.nombre; }
-      const p = Math.max(0, Math.min(100, (ESTADO.edad - 16) / (ESTADO.retiroEdad - 16) * 100));
-      $("progreso").style.width = p + "%";
-      const _o = ovrActual(), _oe = $("hudOvr");
-      if (_oe) _oe.innerHTML = 'OVR <b>' + _o + '</b> · <span class="hv">' + valorFmt(valorDe(_o)) + '</span>';
-    }
-    function titular(txt) { $("titular").textContent = txt || ""; }
 
     // ---- Animaciones ----
+    // ===================== Vista (rediseño, Fase 5): solo dibuja. Las reglas siguen igual =====================
+    // Los textos del juego traen emojis; en pantalla no van.
+    const SIN_EMOJI = /\p{Extended_Pictographic}|\p{Regional_Indicator}|[\u{FE0F}\u{200D}\u{20E3}\u{1F3FB}-\u{1F3FF}]/gu;
+    function limpio(s) { return String(s == null ? "" : s).replace(SIN_EMOJI, "").replace(/\s*(→|->)\s*$/, "").replace(/(^|<br>)\s+/g, "$1").replace(/\(\s*\)/g, "").replace(/ {2,}/g, " ").trim(); }
+    const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+
+    // Cada momento es una escena: un lugar, quien te habla y tú. Se elige por lo que dice el texto.
+    const MAL = /😔|😕|😮‍💨|😬|📪|🌧|📺|🥈|😤|📉|🤕/u;
+    // [qué dice, lugar (o [bien, mal, neutro]), quién, poses [bien, mal, neutro], ícono]
+    const ESCENAS = [
+      [/visor|prueba/iu, "academia", "scout", ["aprobacion", "anota", "observa"], "opportunity"],
+      [/cantera|academias/iu, "academia", "scout", ["aprobacion", "anota", "observa"], "training"],
+      [/lesi[oó]n|recupera|mermado/iu, "vestidores", "doctor", ["aprobacion", "piensa", "revisa"], "recovery"],
+      [/oferta|destino|tel[eé]fono|patr[oó]n|patrocinio|contrat|negocia|responde|cede|firma|a d[oó]nde|europa|renuev|plant|rechazas/iu, "oficina", "agent", ["alegria", "revisa", "explica"], "contract"],
+      [/final se acerca|prime|los a[nñ]os|oficio/iu, ["academia", "vestidores", "vestidores"], "coach", ["celebracion", "serio", "instruccion"], "decision"],
+      [/selecci[oó]n/iu, ["tunel", "vestidores", "tunel"], "coach", ["celebracion", "serio", "indica"], "match"],
+      [/mundial|m[eé]xico|maleficio|historia!/iu, "estadio", "coach", ["celebracion", "serio", "indica"], "match"],
+      [/cl[aá]sico/iu, ["estadio", "tunel", "tunel"], "coach", ["celebracion", "serio", "indica"], "match"],
+      [/bal[oó]n de oro|bautiza|prensa|goleo|bota|cerebro|defensa del a[nñ]o|duelo|tu pase/iu, "estadio", "journalist", ["celebracion", "habla", "entusiasmo"], "press"],
+      [/ficha por|llega a|compa[nñ]eros|titularidad/iu, "vestidores", "rival", ["desplazamiento", "alerta", "preparacion"], "transfer"],
+      [/campe[oó]n|t[ií]tulo|retiras|despedida|final/iu, "estadio", "journalist", ["celebracion", "habla", "entusiasmo"], "match"],
+    ];
+    function contexto(t, k) {   // k: 0 bien, 1 mal, 2 una pregunta
+      const r = ESCENAS.find(e => e[0].test(String(t || "").replace(/<[^>]+>/g, "")));
+      return { lugar: r ? (Array.isArray(r[1]) ? r[1][k] : r[1]) : ["estadio", "vestidores", "academia"][k], quien: r ? r[2] : "coach",
+        pose: r ? r[3][k] : ["celebracion", "serio", "indica"][k], icono: r ? r[4] : null, yo: ["alegria", "decepcion", "determinacion"][k], k };
+    }
+    function cuadro(c, extra) {
+      return '<div class="cuadro" style="background-image:url(img/lugar-' + c.lugar + '.webp)">' +
+        (c.icono ? '<img class="icono" src="img/objeto-' + c.icono + '.webp" alt="" width="128" height="128">' : "") +
+        '<img class="quien" src="img/' + c.quien + "-" + c.pose + '.webp" alt="">' +
+        '<img class="yo" src="img/protagonist-' + c.yo + '.webp" alt="">' + (extra || "") + "</div>";
+    }
+    const sello = n => '<i class="sellito s-' + n + '" aria-hidden="true"></i>';
+    function globo(cab, desc) { return '<div class="globo">' + (cab ? "<h3>" + limpio(cab) + "</h3>" : "") + (desc ? "<p>" + limpio(desc) + "</p>" : "") + "</div>"; }
+    function momento(html) { limpiar(); const d = document.createElement("div"); d.className = "momento"; d.innerHTML = html; $("escena").appendChild(d); return d; }
+
+    function actualizarBarra() {
+      $("edadActual").textContent = ESTADO.edad;
+      if (ESTADO.clubActual) { $("clubActualImg").src = crest(ESTADO.clubActual); $("clubActualImg").hidden = false; $("clubActualNombre").textContent = ESTADO.clubActual.nombre; }
+      const p = Math.max(0, Math.min(100, (ESTADO.edad - 16) / (ESTADO.retiroEdad - 16) * 100));
+      $("progreso").style.width = p + "%";
+      const _o = ovrActual();
+      $("hudNivel").textContent = _o; $("hudValor").textContent = valorFmt(valorDe(_o));
+    }
+    function titular(txt) { $("titular").textContent = limpio(txt); }
+
+    // Cada pantalla nueva arranca arriba, con el marcador a la vista
+    function limpiar() {
+      $("escena").innerHTML = "";
+      const pj = $("pantalla-juego"); if (pj.style.display !== "block") return;
+      const y = pj.getBoundingClientRect().top, arriba = Math.max(0, y + scrollY - (innerWidth > 820 ? 84 : 72) - 6);
+      if (scrollY > arriba + 2 || y > innerHeight * .55) window.scrollTo({ top: arriba, behavior: "smooth" });
+    }
+    function botonContinuar(txt, cb) {
+      const b = document.createElement("button");
+      b.className = "b ancho"; b.type = "button"; b.textContent = limpio(txt || "Continuar") || "Continuar";
+      b.addEventListener("click", () => { limpiar(); cb(); });
+      const ult = $("escena").lastElementChild;
+      (ult && ult.classList.contains("momento") ? ult : $("escena")).appendChild(b);
+    }
+
+    function beat(emoji, texto, cb, txtBoton) {
+      const c = contexto(emoji + " " + texto, MAL.test(emoji) ? 1 : 0);
+      const hito = !c.k && /bal[oó]n de oro|campe[oó]n|mundo|historia|bautiza|goleo|selecci[oó]n mexicana|muro|cerebro|leyenda|cima|crack/iu.test(texto);
+      momento(cuadro(c, sello(c.k ? "negativo" : hito ? "hito" : "positivo")) + '<div class="globo"><p>' + limpio(texto) + "</p></div>");
+      botonContinuar(txtBoton || "Continuar", cb);
+    }
+
+    // Cuatro cartas boca abajo: tocas una y se voltean todas
+    function cartas(cab, desc, opciones, onElegir) {
+      const m = momento(cuadro(contexto(cab + " " + (desc || ""), 2)) + globo(cab, desc) + '<div class="cartas"></div><p class="pista">Toca una carta</p>');
+      const wrap = m.querySelector(".cartas");
+      const els = opciones.map(op => {
+        const div = document.createElement("button"); div.type = "button"; div.className = "carta"; div.setAttribute("aria-label", "Carta boca abajo");
+        div.innerHTML = '<span class="flip"><span class="cara frente"><b>?</b></span><span class="cara atras">' + (op.club ? '<img src="' + crest(op.club) + '" alt="">' : "") + '<span class="nom">' + limpio(op.nombre) + "</span></span></span>";
+        div.addEventListener("click", () => elegir(div, op));
+        wrap.appendChild(div); return div;
+      });
+      let hecho = false;
+      function elegir(divSel, op) {
+        if (hecho) return; hecho = true;
+        m.querySelector(".pista").style.visibility = "hidden";
+        els.forEach(d => { if (d === divSel) { d.classList.add("rev", "elegida"); } });
+        setTimeout(() => els.forEach(d => { if (d !== divSel) d.classList.add("rev"); }), 650);
+        setTimeout(() => onElegir(op), 1500);
+      }
+    }
+
+    function siNo(cab, desc, onSi, onNo) {
+      const m = momento(cuadro(contexto(cab + " " + (desc || ""), 2)) + globo(cab, desc) + '<div class="par"><button class="b" type="button">Sí</button><button class="b s" type="button">No</button></div>');
+      const [bSi, bNo] = m.querySelectorAll(".par .b");
+      bSi.addEventListener("click", () => { limpiar(); onSi(); });
+      bNo.addEventListener("click", () => { limpiar(); onNo(); });
+    }
+
+    // Revela UNA carta con un destino ya decidido (sin "elegir" un resultado que no toca).
+    function revelarUno(titulo, desc, emoji, texto, onDone) {
+      const m = momento(cuadro(contexto(titulo + " " + (desc || ""), 2)) + globo(titulo, desc) +
+        '<div class="cartas una"><button class="carta" type="button" aria-label="Carta boca abajo"><span class="flip"><span class="cara frente"><b>?</b></span><span class="cara atras ' + (MAL.test(emoji) ? "mal" : "bien") + '"><span class="nom">' + limpio(texto) + '</span></span></span></button></div><p class="pista">Toca la carta</p>');
+      const div = m.querySelector(".carta");
+      let hecho = false;
+      div.addEventListener("click", () => { if (hecho) return; hecho = true; m.querySelector(".pista").style.visibility = "hidden"; div.classList.add("rev", "elegida"); setTimeout(onDone, 1300); });
+    }
+
+    // Duelo cara a cara (tú vs el rival). El ganador ya viene decidido (aGana).
+    function duelo(titulo, desc, aGana, onDone) {
+      const m = momento(cuadro(contexto(titulo, 2)) + globo(titulo, desc) + '<div class="cartas dos"></div><p class="pista">Toca una carta</p>');
+      const datos = [{ nom: ESTADO.nombre, img: "protagonist-" + (aGana ? "alegria" : "decepcion"), ganador: aGana }, { nom: RIVAL.nombre, img: "rival-" + (aGana ? "alerta" : "desplazamiento"), ganador: !aGana }];
+      const wrap = m.querySelector(".cartas");
+      const els = datos.map(dd => {
+        const div = document.createElement("button"); div.type = "button"; div.className = "carta"; div.setAttribute("aria-label", "Carta boca abajo");
+        div.innerHTML = '<span class="flip"><span class="cara frente"><b>?</b></span><span class="cara atras"><img src="img/' + dd.img + '.webp" alt=""><span class="nom">' + dd.nom + "</span>" + (dd.ganador ? "<em>Gana</em>" : "") + "</span></span>";
+        div.addEventListener("click", revelar);
+        wrap.appendChild(div); return div;
+      });
+      let hecho = false;
+      function revelar() {
+        if (hecho) return; hecho = true;
+        m.querySelector(".pista").style.visibility = "hidden";
+        els.forEach((d, i) => { d.classList.add("rev"); if (datos[i].ganador) d.classList.add("elegida"); });
+        setTimeout(onDone, 1300);
+      }
+    }
+
+    // Muestra el resumen de 2 años con números animados, luego cb()
+    function mostrarResumen(d, cb) {
+      limpiar();
+      const fase = faseDeEdad(ESTADO.edad);
+      const _ovr = ovrActual(), _val = valorDe(_ovr);
+      const _ovrPrev = (ESTADO.ovrPrev == null ? _ovr : ESTADO.ovrPrev), _valPrev = (ESTADO.valPrev == null ? _val : ESTADO.valPrev);
+      const _dO = _ovr - _ovrPrev, _dV = _val - _valPrev;
+      const _flO = _dO > 0 ? '<span class="delta up">+' + _dO + "</span>" : _dO < 0 ? '<span class="delta down">' + _dO + "</span>" : "";
+      const _flV = Math.abs(_dV) < 0.0005 ? "" : _dV > 0 ? '<span class="delta up">sube</span>' : '<span class="delta down">baja</span>';
+      const sp = statPrincipal(), gan = sp.yo >= sp.rival;
+      const palmares = [RIVAL.balonDeOro ? RIVAL.balonDeOro + (RIVAL.balonDeOro > 1 ? " Balones de Oro" : " Balón de Oro") : "", RIVAL.titulos ? RIVAL.titulos + (RIVAL.titulos > 1 ? " títulos" : " título") : ""].filter(Boolean).join(" · ");
+      const rd = d.rival || {};   // noticia del rival ESTE bloque (por relevancia): sigue vivo toda tu carrera
+      let l = "";
+      if (rd.balon) l = RIVAL.nombre + " ganó el <b>Balón de Oro</b> este año";
+      else if (rd.fichaje) l = RIVAL.nombre + " fichó por <b>" + rd.fichaje + "</b>";
+      else if (rd.lesion) l = RIVAL.nombre + " pasó el año lesionado: es tu oportunidad";
+      else if (rd.titulos) l = RIVAL.nombre + " levantó un título: no te descuides";
+      const card = document.createElement("div"); card.className = "temporada";
+      card.innerHTML =
+        '<div class="t-cab"><img src="' + crest(ESTADO.clubActual) + '" alt="" width="56" height="56"><div><b>' + ESTADO.clubActual.nombre + "</b><span>Temporadas " + (ESTADO.edad - 2) + "–" + ESTADO.edad + '</span></div><em class="fase">' + fase.txt + "</em></div>" +
+        '<div class="t-stats">' + statsDePos(d).map(s => '<div><b class="n" data-n="' + s[1] + '">0</b><small>' + s[2] + "</small></div>").join("") + "</div>" +
+        '<div class="t-nivel"><div>Nivel<b class="ovrn">' + _ovrPrev + "</b>" + _flO + '</div><div>Valor<b class="valn">' + valorFmt(_valPrev) + "</b>" + _flV + "</div></div>" +
+        '<div class="t-rival ' + (gan ? "gan" : "per") + '"><img src="img/rival-' + (gan ? "alerta" : "desplazamiento") + '.webp" alt=""><div><b>Tu rival: ' + RIVAL.nombre + "</b><span>" + cap(sp.lbl) + ": tú " + sp.yo + ", él " + sp.rival + (palmares ? " · " + palmares : "") + "</span>" + (l ? '<span class="hito">' + l + "</span>" : "") + "</div></div>" +
+        (d.titulo ? '<div class="t-titulo"><img src="img/insignia-champion.webp" alt="" width="48" height="48">¡Campeón de liga!</div>' : "");
+      $("escena").appendChild(card);
+      card.querySelectorAll(".n").forEach(el => animarNum(el, +el.dataset.n));
+      const _ovrEl = card.querySelector(".ovrn"); if (_ovrEl) animarNumDesde(_ovrEl, _ovrPrev, _ovr, 1000);
+      const _valEl = card.querySelector(".valn"); if (_valEl) animarValor(_valEl, _valPrev, _val, 1000);
+      ESTADO.ovrPrev = _ovr; ESTADO.valPrev = _val; ESTADO.ovrPico = Math.max(ESTADO.ovrPico || 0, _ovr);
+      if (d.titulo) setTimeout(confeti, 250);
+      botonContinuar("Continuar", cb);
+    }
+
+    // Ronda rápida estilo ¿Quién es?: pistas reales (club, liga, posición, país, edad, dorsal)
+    // y 4 opciones. Distractores de la misma posición para que pique de verdad.
+    function rondaQuienEs(pozo, cfg, cb) {
+      let ronda = 0, aciertos = 0;
+      (function siguiente() {
+        limpiar();
+        ronda++;
+        const mist = pozo[Math.floor(RNG() * pozo.length)];
+        const opciones = [mist];
+        const mismos = pozo.filter(j => j.pos === mist.pos && j.nombre !== mist.nombre);
+        while (opciones.length < 4 && mismos.length) {
+          const cand = mismos.splice(Math.floor(RNG() * mismos.length), 1)[0];
+          if (!opciones.some(o => o.nombre === cand.nombre)) opciones.push(cand);
+        }
+        for (let i = opciones.length - 1; i > 0; i--) { const k = Math.floor(RNG() * (i + 1)); [opciones[i], opciones[k]] = [opciones[k], opciones[i]]; }
+
+        const m = momento(cuadro({ lugar: "academia", quien: "scout", pose: "analiza", yo: "determinacion", icono: null }) + globo(cfg.titulo, "Te enseña a un jugador de las cinco grandes ligas. ¿Quién es?") +
+          '<p class="qe-marcador"></p><div class="qe-pistas"></div><div class="qe-ops"></div>');
+        const marc = m.querySelector(".qe-marcador");
+        marc.textContent = "Ronda " + ronda + " de " + cfg.rondas + " · Aciertos: " + aciertos + " · Necesitas " + cfg.necesarias;
+
+        const posInfo = POSICIONES.find(p => p.id === mist.pos);
+        m.querySelector(".qe-pistas").innerHTML =
+          '<span class="club">' + mist.equipo + "</span>" +
+          (mist.liga ? "<span>" + mist.liga + "</span>" : "") +
+          "<span>" + (posInfo ? posInfo.nombre : mist.pos) + "</span>" +
+          "<span>" + Cascarita.paisES(mist.nac) + "</span>" +
+          "<span>" + mist.edad + " años</span>" +
+          "<span>Número " + mist.dorsal + "</span>";
+
+        const ops = m.querySelector(".qe-ops");
+        let resuelto = false;
+        opciones.forEach((op, idx) => {
+          const b = document.createElement("button"); b.type = "button"; b.className = "b s"; b.textContent = op.nombre;
+          if (op === mist) ops._correcta = idx;  // propiedad JS (no atributo): invisible en el HTML
+          b.addEventListener("click", () => {
+            if (resuelto) return; resuelto = true;
+            const bien = op === mist;
+            if (bien) { aciertos++; b.classList.add("ok"); }
+            else { b.classList.add("mal"); ops.children[ops._correcta].classList.add("ok"); }
+            [...ops.children].forEach(x => { x.disabled = true; });
+            marc.textContent = "Ronda " + ronda + " de " + cfg.rondas + " · Aciertos: " + aciertos + " · Necesitas " + cfg.necesarias;
+            setTimeout(() => { if (ronda < cfg.rondas) siguiente(); else { limpiar(); cb(aciertos); } }, 950);
+          });
+          ops.appendChild(b);
+        });
+      })();
+    }
+
+    // Solo DELANTEROS: la carrera de goleo, jornada a jornada, con contadores corriendo.
+    // En Europa persigues la Bota de Oro contra una estrella REAL (dataset del hub);
+    // en México, el título de goleo contra tu rival generacional.
+    function evBotaDeOro() {
+      const enEuropa = ESTADO.saltoAEuropa;
+      const nombreTitulo = enEuropa ? "la Bota de Oro" : "el título de goleo";
+      let estrella = RIVAL.nombre;
+      const gd = window.CASCARITA_DATA_GLOBAL;
+      if (enEuropa && gd && gd.jugadores) {
+        const tops = gd.jugadores.filter(j => j.pos === "DEL" && (j.goles || 0) >= 8).sort((a, b) => b.goles - a.goles).slice(0, 12);
+        if (tops.length) estrella = tops[Math.floor(RNG() * tops.length)].nombre;
+      }
+      const yo = Math.round((15 + RNG() * 12) * (0.55 + ESTADO.calidad * factorEdad(ESTADO.edad) * 0.55) * ESTADO.forma);
+      const el = Math.round(17 + RNG() * 13);
+      const gano = yo > el;
+
+      titular("La carrera por " + nombreTitulo);
+      const tope = Math.max(yo, el, 1);
+      const m = momento(cuadro({ lugar: "estadio", quien: "journalist", pose: "entusiasmo", yo: "determinacion", icono: "press" }) +
+        globo("La carrera por " + nombreTitulo, "Va jornada a jornada contra <b>" + estrella + "</b>. ¿Quién termina arriba?") +
+        '<div class="bota"><div class="fila" id="botaYo"><span>' + ESTADO.nombre + '</span><i><s style="--p:' + (yo / tope) + '"></s></i><b class="g" data-n="' + yo + '">0</b></div>' +
+        '<div class="fila" id="botaEl"><span>' + estrella + '</span><i><s style="--p:' + (el / tope) + '"></s></i><b class="g" data-n="' + el + '">0</b></div>' +
+        '<p class="veredicto-bota" id="botaVer"></p></div>');
+      const panel = m.querySelector(".bota");
+      panel.querySelectorAll(".g").forEach(x => animarNum(x, +x.dataset.n, 1500));
+      raf(() => raf(() => panel.classList.add("va")));
+
+      setTimeout(() => {
+        panel.querySelector("#botaYo").classList.add(gano ? "gana" : "pierde");
+        panel.querySelector("#botaEl").classList.add(gano ? "pierde" : "gana");
+        const v = panel.querySelector("#botaVer");
+        if (gano) {
+          ESTADO.botaDeOro++; ESTADO.goles += 3;  // el cierre en racha deja goles extra
+          v.textContent = "¡" + yo + " goles y " + (enEuropa ? "la Bota de Oro es tuya!" : "eres el campeón de goleo!");
+          v.style.color = "var(--amarillo)";
+          titular("¡Máximo goleador!"); setTimeout(confeti, 120);
+          botonContinuar("¡Soy el killer!", avanzar);
+        } else {
+          v.textContent = (el - yo <= 2 ? "Te quedas a " + (el - yo) + "… cerquísima. " : "") + "Se la lleva " + estrella + " con " + el + ".";
+          v.style.color = "var(--texto-tenue)";
+          botonContinuar("Habrá revancha", avanzar);
+        }
+      }, 1700);
+    }
+
+    // Tres jugadas para elegir; el rival se para distinto según lo que va a hacer
+    function tresJugadas(m, jugadas, alElegir) {
+      const row = m.querySelector(".tres");
+      jugadas.forEach(jg => {
+        const b = document.createElement("button"); b.type = "button"; b.className = "b s"; b.textContent = jg.nom;
+        b.addEventListener("click", () => alElegir(jg));
+        row.appendChild(b);
+      });
+    }
+    const escenaRival = pose => cuadro({ lugar: "estadio", quien: "rival", pose, yo: "determinacion", icono: null });
+
+    // Solo DEFENSAS: el duelo con el killer. Lees su amague y lo frenas → mejor defensa del año.
+    function jugadaDefensiva(titulo, cb) {
+      limpiar();
+      const tells = [
+        { txt: "amaga y se abre", vence: "achique" },
+        { txt: "encara de frente", vence: "barrida" },
+        { txt: "busca picártela", vence: "aguantar" },
+      ];
+      const tell = tells[Math.floor(RNG() * tells.length)];
+      const m = momento(escenaRival(["desplazamiento", "preparacion", "alerta"][tells.indexOf(tell)]) + globo(titulo, "El delantero <b>" + tell.txt + "</b>. ¿Cómo lo paras?") + '<div class="tres"></div>');
+      const jugadas = [
+        { id: "barrida", em: "🦵", nom: "Barrida" },
+        { id: "achique", em: "🛑", nom: "Achique" },
+        { id: "aguantar", em: "🧱", nom: "Aguantar" },
+      ];
+      tresJugadas(m, jugadas, jg => {
+        const exito = RNG() < (jg.id === tell.vence ? 0.75 : 0.33);
+        regateAnimacion(exito, () => cb(exito), { invertido: true, ok: "¡La cortas!", bad: "Te la ganan…", btnOk: "¡Muralla!" });
+      });
+    }
+
+    // Solo MEDIOCAMPO: el pase que define. Lees a la defensa y filtras el pase gol → cerebro del año.
+    function jugadaMaestra(titulo, cb) {
+      limpiar();
+      const tells = [
+        { txt: "adelanta la línea", vence: "hueco" },
+        { txt: "cierra el centro", vence: "banda" },
+        { txt: "se repliega atrás", vence: "filtrado" },
+      ];
+      const tell = tells[Math.floor(RNG() * tells.length)];
+      const m = momento(escenaRival(["alerta", "bloqueo", "preparacion"][tells.indexOf(tell)]) + globo(titulo, "La defensa <b>" + tell.txt + "</b>. ¿Qué pase inventas?") + '<div class="tres"></div>');
+      const jugadas = [
+        { id: "hueco", em: "🎯", nom: "Al hueco" },
+        { id: "filtrado", em: "🪡", nom: "Filtrado" },
+        { id: "banda", em: "↔️", nom: "Cambio de banda" },
+      ];
+      tresJugadas(m, jugadas, jg => {
+        const exito = RNG() < (jg.id === tell.vence ? 0.75 : 0.33);
+        regateAnimacion(exito, () => cb(exito), { ok: "¡Asistencia de oro!", bad: "La interceptan…", btnOk: "¡Golazo!" });
+      });
+    }
+
+    // Regate decisivo: el defensa muestra una postura (pista); una jugada la vence mejor. Skill + tensión.
+    function regateDecisivo(titulo, cb) {
+      limpiar();
+      const posturas = [
+        { txt: "se lanza al piso", vence: "sombrero" },
+        { txt: "cierra el hueco", vence: "pase" },
+        { txt: "aguanta de pie", vence: "cano" },
+      ];
+      const post = posturas[Math.floor(RNG() * posturas.length)];
+      const m = momento(escenaRival(["bloqueo", "alerta", "preparacion"][posturas.indexOf(post)]) + globo(titulo + ": jugada decisiva", "El defensa <b>" + post.txt + "</b>. ¿Cómo la defines?") + '<div class="tres"></div>');
+      const jugadas = [
+        { id: "cano", em: "🪄", nom: "Caño" },
+        { id: "sombrero", em: "🎩", nom: "Sombrero" },
+        { id: "pase", em: "↪️", nom: "Pase y pared" },
+      ];
+      tresJugadas(m, jugadas, jg => {
+        const correcta = jg.id === post.vence;
+        const exito = RNG() < (correcta ? 0.78 : 0.34);
+        regateAnimacion(exito, () => cb(exito));
+      });
+    }
+
+    // La jugada en la cancha: el balón pasa al defensa (defines) o se queda (te la quitan).
+    function regateAnimacion(exito, cb, opts) {
+      opts = opts || {};
+      const ata = opts.invertido ? "rival-desplazamiento" : "protagonist-determinacion", def = opts.invertido ? "protagonist-determinacion" : "rival-bloqueo";
+      const m = momento('<div class="jugada' + (opts.invertido ? " inv" : "") + '"><img class="ata" src="img/' + ata + '.webp" alt=""><img class="def" src="img/' + def + '.webp" alt=""><img class="bola" src="/penales/img/balon.webp" alt=""><b class="res" role="status"></b></div>');
+      const j = m.querySelector(".jugada");
+      const cruza = opts.invertido ? !exito : exito;  // defensa: éxito = el balón NO cruza (lo cortas)
+      raf(() => raf(() => j.classList.add(cruza ? "cruza" : "corta")));
+      setTimeout(() => {
+        const r = j.querySelector(".res");
+        r.textContent = limpio(exito ? (opts.ok || "¡Defines!") : (opts.bad || "¡Te la quitan!"));
+        r.className = "res " + (exito ? "gol" : "fallo");
+        j.insertAdjacentHTML("beforeend", sello(exito ? "positivo" : "negativo"));
+        botonContinuar(exito ? (opts.btnOk || "¡Golazo!") : "Continuar", cb);
+      }, 1000);
+    }
+
+    // ---- Penales: el estadio de Atajadas (assets/estadio.js). Solo vista ----
+    const ESQ = [{ x: 78, y: 122, lado: -1, pose: "alto", gx: 37, gy: 94 }, { x: 180, y: 169, lado: 0, pose: "atrapa", gx: 0, gy: 43 }, { x: 282, y: 122, lado: 1, pose: "alto", gx: 37, gy: 94 }];
+    let EST = null;
+    function estadioPenal(estado) {
+      if (!EST) {
+        const cv = document.createElement("canvas");
+        EST = { cv, st: {} };
+        EST.E = Estadio(cv, { tirador: "/penales/img/tirador.webp", rival: "/atajadas/img/rival.webp" }, () => pintaPenal());
+      }
+      EST.st = Object.assign({ t0: performance.now(), tiro: null }, estado);
+      if (!EST.vivo) { EST.vivo = true; (function bucle() { if (!EST.cv.isConnected) { EST.vivo = false; return; } pintaPenal(); raf(bucle); })(); }
+      return EST.cv;
+    }
+    function pintaPenal() {
+      if (!EST) return;
+      const E = EST.E, s = EST.st, ctx = E.ctx, PISO = E.PISO, reloj = (performance.now() - s.t0) / 1000;
+      const t = s.tiro ? reloj : null, p = t == null ? 0 : Math.min(1, t / .42), fin = t != null && t >= .42, tf = fin ? t - .42 : 0;
+      const kv = s.tiro ? ESQ[s.tiro.portero] : null, bv = s.tiro ? ESQ[s.tiro.balon] : null, atajo = !!s.tiro && s.tiro.portero === s.tiro.balon;
+      let b = { x: 180, y: 370, r: 15, piso: 383 };
+      if (bv) {
+        if (!fin) b = { x: 180 + (bv.x - 180) * p, y: 370 + (bv.y - 370) * p - Math.sin(p * Math.PI) * 30, r: 15 - 6.5 * p, piso: 383 + (PISO - 383) * p };
+        else if (atajo) { const c = E.tramo(tf, .16, .36); b = bv.pose === "alto" ? { x: bv.x - bv.lado * 8 * c, y: bv.y + (PISO - 18 - bv.y) * c, r: 8.5 } : { x: bv.x, y: bv.y, r: 8.5 }; }
+        else { const c = Math.min(1, tf / .5); b = { x: bv.x, y: bv.y + Math.max(0, PISO - 8 - bv.y) * c * c, r: 8.2 }; }
+      }
+      const enRed = fin && !atajo, balon = () => { if (b.piso) E.sombra(b.x, b.piso, b.r * .95, .3); E.balon(b.x, b.y, b.r, (t || 0) * 9); };
+      E.limpia(); E.capa("fondo"); if (fin && s.bueno) E.flashes(reloj); E.capa("red");
+      if (enRed) balon();
+      // el portero: espera cargado a un lado, y luego vuela
+      if (!kv) { const x = 180 + (s.carga == null ? 0 : (s.carga - 1) * 12); E.sombra(x, PISO + 1, 32); E.portero("listo", E.QUIETO ? 0 : Math.floor(reloj * 6) % 4, x, PISO, 1, 122); }
+      else if (!kv.lado) { E.sombra(180, PISO + 1, 32); if (fin) E.portero(atajo ? "atrapa" : "prepara", 3, 180, PISO, 1, 122); else E.portero("atrapa", p > .5 ? 1 : 0, 180, PISO, 1, 122); }
+      else {
+        const q = fin ? 1 : Math.min(1, t / .3), cae = fin ? E.tramo(tf, .16, .36) : 0;
+        const x = 180 + (kv.x - kv.lado * kv.gx - 180) * E.suave(q), arriba = PISO - (kv.y + kv.gy), n = cae > .5 ? 3 : q < .22 ? 0 : q < .55 ? 1 : 2, y = PISO - (n === 2 ? arriba * (1 - cae) : 0);
+        E.sombra(x, PISO + 1, 36, .34); E.portero(kv.pose, n, x, y, kv.lado, 138);
+      }
+      E.capa("postes");
+      if (t == null) balon();   // en el manchón, detrás de quien tira
+      // quien tira: tú de espaldas, o el delantero rival si eres el portero
+      if (s.pov) {
+        const q = t == null ? 0 : t / .42, n = t == null ? 0 : q < .22 ? 6 : q < .6 ? 7 : fin ? (tf < .1 ? 9 : tf < .2 ? 10 : 11) : 8;
+        E.sombra(146, 415, 32); E.cuadro("rival", n % 6, Math.floor(n / 6), 256, 146, 414, 158, 348 / 384);
+      } else if (E.lista("tirador")) {
+        const k = t == null ? 0 : Math.min(1, t / .16), T = 158;
+        E.sombra(132, 440, 32); ctx.save(); ctx.translate(130 + 17 * k, 440 - 10 * k); ctx.rotate(.09 * k); ctx.drawImage(E.img.tirador, -T / 2, -T * 246 / 256, T, T); ctx.restore();
+      }
+      if (t != null && !enRed) balon();
+      if (fin) {
+        E.efecto("fx", s.pov ? (s.bueno ? 2 : 3) : (s.bueno ? 0 : 2), tf, b.x, b.y, 150);
+        const e = E.QUIETO ? 1 : 1 + .35 * (1 - E.suave(E.tramo(tf, 0, .16)));
+        ctx.save(); ctx.translate(180, 262); ctx.scale(e, e); E.letrero(s.pov ? (s.bueno ? "¡Atajadón!" : "Te la clavan") : (s.bueno ? "¡Gol!" : "¡Atajada!"), 0, 0, 37, s.bueno ? E.AMARILLO : E.CREMA); ctx.restore();
+      }
+    }
+    // Secuencia del penal: el balón vuela a una esquina, el portero se lanza, y sale el resultado.
+    // exito = lo bueno PARA TI (gol si tiras, atajada si eres portero).
+    function penalAnimacion(cornerBall, cornerKeeper, exito, cb, povPortero) {
+      const m = momento('<div class="penal"></div>');
+      m.querySelector(".penal").appendChild(estadioPenal({ pov: !!povPortero, bueno: exito, tiro: { balon: cornerBall, portero: cornerKeeper } }));
+      setTimeout(() => botonContinuar(exito ? "¡Vamos!" : "Continuar", cb), 1000);
+    }
+
+    // Columna vertebral: practicar penales/atajadas en el hub sube tu acierto en el
+    // momento decisivo (tope +30%). Lo alimenta el juego Penales/Tiro al ángulo/Atajadas.
+    function penalHint(){ var b = penalBonus(); return b > 0 ? ' <span class="extra">+' + Math.round(b * 100) + "% por practicar en Penales, Atajadas y Tiro al Ángulo</span>" : ""; }
+
+    function rondaDePenal(titulo, desc, carga, pov, alElegir) {
+      const m = momento(globo(titulo, desc) + '<div class="penal"></div><div class="tres"></div>');
+      m.querySelector(".penal").appendChild(estadioPenal({ pov, carga }));
+      tresJugadas(m, [{ id: 0, nom: "Izquierda" }, { id: 1, nom: "Centro" }, { id: 2, nom: "Derecha" }], alElegir);
+    }
+    // Una tanda de penal: eliges esquina; el portero se "carga" a un lado (pista).
+    function penalRonda(nombre, cb) {
+      limpiar();
+      const corners = [{ id: 0, em: "⬅️", nom: "izquierda" }, { id: 1, em: "🎯", nom: "centro" }, { id: 2, em: "➡️", nom: "derecha" }];
+      const tend = corners[Math.floor(RNG() * 3)];
+      rondaDePenal("Mundial: " + nombre, "El portero se carga a su <b>" + tend.nom + "</b>. ¿A qué esquina tiras?" + penalHint(), tend.id, false, jg => {
+        const cor = corners[jg.id];
+        let dive = RNG() < 0.6 ? tend : corners[(tend.id + 1 + Math.floor(RNG() * 2)) % 3];
+        if (dive.id === cor.id && RNG() < penalBonus()) dive = corners[(cor.id + 1 + Math.floor(RNG() * 2)) % 3]; // practicaste: lo disfrazas
+        const gol = cor.id !== dive.id;
+        penalAnimacion(cor.id, dive.id, gol, () => cb(gol));
+      });
+    }
+    // La versión PORTERO: tú no tiras — ATAJAS. El delantero "abre el cuerpo" (pista)
+    // y eliges a dónde lanzarte. Lanzarte a donde va el balón = atajada.
+    function penalRondaPortero(titulo, cb) {
+      limpiar();
+      const corners = [{ id: 0, em: "⬅️", nom: "izquierda" }, { id: 1, em: "🎯", nom: "centro" }, { id: 2, em: "➡️", nom: "derecha" }];
+      const tend = corners[Math.floor(RNG() * 3)];
+      rondaDePenal(titulo, "Todo depende de ti. El delantero abre el cuerpo hacia tu <b>" + tend.nom + "</b>. ¿A dónde te lanzas?" + penalHint(), null, true, jg => {
+        const cor = corners[jg.id];
+        let tiro = RNG() < 0.75 ? tend : corners[(tend.id + 1 + Math.floor(RNG() * 2)) % 3];
+        let ataja = cor.id === tiro.id;
+        if (!ataja && RNG() < penalBonus()) { ataja = true; tiro = cor; }  // practicaste: te estiras y la sacas
+        if (ataja) ESTADO.atajadas++;
+        penalAnimacion(tiro.id, cor.id, ataja, () => cb(ataja), true);
+      });
+    }
+
+    // Minijuego de tensión: aprieta rápido para llenar la barra antes de que se acabe el tiempo.
+    // Reaching 100% termina al instante; si no, se evalúa al agotarse el tiempo.
+    function recuperacion(cb) {
+      const m = momento(cuadro({ lugar: "vestidores", quien: "doctor", pose: "asiste", yo: "determinacion", icono: "recovery" }) +
+        globo("Recuperación", "¡Aprieta rápido para llenar la barra antes de que se acabe el tiempo! Pasa la raya amarilla para volver bien.") +
+        '<div class="rec-wrap"><div class="rec-timer" id="recTimer">5.0 s</div><div class="rec-bar"><i id="recFill"></i><span class="rec-meta"></span></div><button class="b ancho rec-btn" id="recBtn" type="button">¡Aprieta!</button></div>');
+      const fill = m.querySelector("#recFill"), timerEl = m.querySelector("#recTimer"), btn = m.querySelector("#recBtn");
+      let prog = 0, fin = false; const total = 5000, t0 = ahora();
+      btn.addEventListener("click", () => {
+        if (fin) return;
+        prog = Math.min(100, prog + 6.5); fill.style.width = prog + "%";
+        if (prog >= 100) terminar();
+      });
+      const iv = setInterval(() => {
+        const rest = Math.max(0, total - (ahora() - t0));
+        timerEl.textContent = (rest / 1000).toFixed(1) + " s";
+        if (rest <= 1500) timerEl.classList.add("urgente");
+        if (rest <= 0) terminar();
+      }, 100);
+      function terminar() {
+        if (fin) return; fin = true; clearInterval(iv);
+        btn.disabled = true; btn.style.display = "none";
+        timerEl.classList.remove("urgente");
+        timerEl.textContent = prog >= 100 ? "¡Al 100%!" : Math.round(prog) + "% recuperado";
+        const nivel = prog >= 100 ? 1 : prog >= 55 ? 0.5 : 0;
+        botonContinuar(nivel >= 1 ? "¡Recuperado!" : "Continuar", () => cb(nivel));
+      }
+    }
+
+    // Dos opciones enfrentadas y etiquetadas (a diferencia de siNo). la/lb pueden llevar HTML.
+    function dosBotones(cab, desc, la, lb, oa, ob) {
+      const m = momento(cuadro(contexto(cab + " " + (desc || ""), 2)) + globo(cab, desc) + '<div class="par dos"><button class="b" type="button">' + limpio(la) + '</button><button class="b s" type="button">' + limpio(lb) + "</button></div>");
+      const [bA, bB] = m.querySelectorAll(".par .b");
+      bA.addEventListener("click", () => { limpiar(); oa(); });
+      bB.addEventListener("click", () => { limpiar(); ob(); });
+    }
+
+    // Repaso animado de los mejores momentos, en escena, ANTES de revelar la pantalla final.
+    function repasoHighlights(cb) {
+      limpiar();
+      const E = ESTADO, items = [];  // [ícono, texto, claseExtra] · ícono: i: insignia, o: objeto, t: trofeo dibujado, r: el rival
+      items.push(["i:captain", "Te apodaron <b>«" + calcularApodo() + "»</b>" + (E.desafio ? " · Modo Desafío" : ""), "oro"]);
+      if (E.trayectoria.length) items.push(["i:debut", "Debutaste con <b>" + E.trayectoria[0].club.nombre + "</b>", ""]);
+      if (E.champions) items.push(["t:orejona", "Campeón de Europa" + (E.champions > 1 ? " ×" + E.champions : ""), "oro"]);
+      if (E.titulosLiga) items.push(["t:copa", E.titulosLiga + (E.titulosLiga > 1 ? " títulos de liga" : " título de liga"), ""]);
+      if (E.balonDeOro) items.push(["t:balon", "Balón de Oro" + (E.balonDeOro > 1 ? " ×" + E.balonDeOro : ""), "oro"]);
+      if (E.botaDeOro) items.push(["t:bota", "Máximo goleador" + (E.botaDeOro > 1 ? " ×" + E.botaDeOro : ""), "oro"]);
+      if (E.murosDeOro) items.push(["t:muro", "Mejor defensa del año" + (E.murosDeOro > 1 ? " ×" + E.murosDeOro : ""), "oro"]);
+      if (E.batutasDeOro) items.push(["t:batuta", "Mejor mediocampista" + (E.batutasDeOro > 1 ? " ×" + E.batutasDeOro : ""), "oro"]);
+      if (E.clasicos) items.push(["t:clasico", E.clasicos + (E.clasicos > 1 ? " Clásicos ganados" : " Clásico ganado"), ""]);
+      if (E.mundialesGanados) items.push(["t:mundial", "Campeón del Mundo" + (E.mundialesGanados > 1 ? " ×" + E.mundialesGanados : ""), "oro"]);
+      else if (E.mundiales) items.push(["o:match", E.mundiales + (E.mundiales > 1 ? " Mundiales jugados" : " Mundial jugado"), ""]);
+      if (E.rompioQuintoPartido) items.push(["t:maleficio", "Rompiste el maleficio del quinto partido", "oro"]);
+      const sp = statPrincipal();
+      items.push(["i:goal", "<b>" + sp.yo + "</b> " + (sp.lbl === "asist." ? "asistencias" : sp.lbl) + " en tu carrera", ""]);
+      if (E.dinero) items.push(["i:contract", "$" + E.dinero + " millones en la cuenta", ""]);
+      const gan = legacyDe(E, true) >= legacyDe(RIVAL, false);
+      items.push(["r", "Contra <b>" + RIVAL.nombre + "</b>: " + (gan ? "le ganaste el duelo" : "viviste a su sombra"), "duelo " + (gan ? "gan" : "per")]);
+
+      const card = document.createElement("div"); card.className = "highlights";
+      card.innerHTML = "<h3>Tus mejores momentos</h3><p class='hl-sub'>" + E.nombre + " · el repaso de una carrera</p>" +
+        items.map((it, i) => '<div class="hl-item ' + it[2] + '" style="animation-delay:' + (i * 0.12).toFixed(2) + 's"><span class="ic">' +
+          (it[0][0] === "i" ? '<img src="img/insignia-' + it[0].slice(2) + '.webp" alt="">' : it[0][0] === "o" ? '<img src="img/objeto-' + it[0].slice(2) + '.webp" alt="">' : it[0] === "r" ? '<img src="img/rival-' + (gan ? "alerta" : "desplazamiento") + '.webp" alt="">' : "") +
+          "</span><span>" + it[1] + "</span></div>").join("");
+      card.querySelectorAll(".hl-item").forEach((d, i) => { if (items[i][0][0] === "t") d.firstChild.appendChild(trofeoCanvas(items[i][0].slice(2), 44)); });
+      $("escena").appendChild(card);
+      botonContinuar("Ver mi carta", cb);
+    }
+
     function animarNum(el, hasta, dur) {
       dur = dur || 700; const t0 = ahora();
       (function frame(t) {
@@ -534,99 +784,11 @@
       })();
     }
 
-    // ---- Escena: helpers de render ----
-    function limpiar() { $("escena").innerHTML = ""; }
-    function botonContinuar(txt, cb) {
-      const b = document.createElement("button");
-      b.className = "btn-grande btn-centro"; b.textContent = txt || "Continuar →";
-      b.addEventListener("click", () => { limpiar(); cb(); });
-      $("escena").appendChild(b);
-    }
 
-    function beat(emoji, texto, cb, txtBoton) {
-      limpiar();  // un beat reemplaza la escena (p.ej. tras revelar las cartas del Balón/Mundial)
-      const d = document.createElement("div"); d.className = "beat";
-      d.innerHTML = '<span class="em-grande">' + emoji + '</span><p>' + texto + '</p>';
-      $("escena").appendChild(d);
-      botonContinuar(txtBoton || "Continuar →", cb);
-    }
 
-    // reveal de cartas con flip (1 de 4). opciones: [{nombre, club?, emoji?}]
-    function cartas(cab, desc, opciones, onElegir) {
-      limpiar();
-      const head = document.createElement("div"); head.className = "momento-cab";
-      head.innerHTML = "<h3>" + cab + "</h3>" + (desc ? '<p class="desc">' + desc + "</p>" : "");
-      $("escena").appendChild(head);
-      const wrap = document.createElement("div"); wrap.className = "cartas";
-      const els = opciones.map(op => {
-        const back = op.club
-          ? '<img src="' + crest(op.club) + '" alt=""><span class="nom">' + op.nombre + "</span>"
-          : '<span class="em-big">' + (op.emoji || "⭐") + '</span><span class="nom">' + op.nombre + "</span>";
-        const div = document.createElement("div"); div.className = "carta";
-        div.innerHTML = '<div class="flip"><div class="cara frente">❓</div><div class="cara atras">' + back + "</div></div>";
-        div.addEventListener("click", () => elegir(div, op));
-        wrap.appendChild(div); return div;
-      });
-      $("escena").appendChild(wrap);
-      let hecho = false;
-      function elegir(divSel, op) {
-        if (hecho) return; hecho = true;
-        els.forEach(d => { if (d === divSel) { d.classList.add("rev", "elegida"); } });
-        setTimeout(() => els.forEach(d => { if (d !== divSel) d.classList.add("rev"); }), 650);
-        setTimeout(() => onElegir(op), 1500);
-      }
-    }
 
-    function siNo(cab, desc, onSi, onNo) {
-      limpiar();
-      const head = document.createElement("div"); head.className = "momento-cab";
-      head.innerHTML = "<h3>" + cab + "</h3>" + (desc ? '<p class="desc">' + desc + "</p>" : "");
-      $("escena").appendChild(head);
-      const fila = document.createElement("div"); fila.className = "botones-sn";
-      const bSi = document.createElement("button"); bSi.className = "btn-sn si"; bSi.textContent = "Sí";
-      const bNo = document.createElement("button"); bNo.className = "btn-sn no"; bNo.textContent = "No";
-      bSi.addEventListener("click", () => { limpiar(); onSi(); });
-      bNo.addEventListener("click", () => { limpiar(); onNo(); });
-      fila.appendChild(bSi); fila.appendChild(bNo); $("escena").appendChild(fila);
-    }
 
-    // Revela UNA carta con un destino ya decidido (sin "elegir" un resultado que no toca).
-    function revelarUno(titulo, desc, emoji, texto, onDone) {
-      limpiar();
-      const head = document.createElement("div"); head.className = "momento-cab";
-      head.innerHTML = "<h3>" + titulo + "</h3>" + (desc ? '<p class="desc">' + desc + "</p>" : "");
-      $("escena").appendChild(head);
-      const wrap = document.createElement("div"); wrap.className = "cartas duelo1";
-      const div = document.createElement("div"); div.className = "carta";
-      div.innerHTML = '<div class="flip"><div class="cara frente">❓</div><div class="cara atras"><span class="em-big">' + emoji + '</span><span class="nom">' + texto + "</span></div></div>";
-      let hecho = false;
-      div.addEventListener("click", () => { if (hecho) return; hecho = true; div.classList.add("rev", "elegida"); setTimeout(onDone, 1300); });
-      wrap.appendChild(div); $("escena").appendChild(wrap);
-    }
 
-    // Duelo cara a cara (tú vs el rival). El ganador ya viene decidido (aGana).
-    function duelo(titulo, desc, aGana, onDone) {
-      limpiar();
-      const head = document.createElement("div"); head.className = "momento-cab";
-      head.innerHTML = "<h3>" + titulo + "</h3>" + (desc ? '<p class="desc">' + desc + "</p>" : "");
-      $("escena").appendChild(head);
-      const datos = [{ nom: ESTADO.nombre, ganador: aGana }, { nom: RIVAL.nombre, ganador: !aGana }];
-      const wrap = document.createElement("div"); wrap.className = "cartas duelo2";
-      const els = datos.map(dd => {
-        const div = document.createElement("div"); div.className = "carta";
-        div.innerHTML = '<div class="flip"><div class="cara frente">❓</div><div class="cara atras">' +
-          '<span class="em-big">' + (dd.ganador ? "🥇" : "😔") + '</span><span class="nom">' + dd.nom + "</span></div></div>";
-        div.addEventListener("click", revelar);
-        wrap.appendChild(div); return div;
-      });
-      $("escena").appendChild(wrap);
-      let hecho = false;
-      function revelar() {
-        if (hecho) return; hecho = true;
-        els.forEach((d, i) => { d.classList.add("rev"); if (datos[i].ganador) d.classList.add("elegida"); });
-        setTimeout(onDone, 1300);
-      }
-    }
 
     // Arco de carrera: subes hasta tu prime (~26–31), plateau, y declive tras los 32.
     // Multiplica tu calidad EFECTIVA cada temporada (no borra tu talento base).
@@ -680,49 +842,6 @@
       return [["⚽", d.goles, "Goles"], ["🎯", d.asistencias, "Asist."], ["🎮", d.partidos, "Partidos"]];
     }
 
-    // Muestra el resumen de 2 años con números animados, luego cb()
-    function mostrarResumen(d, cb) {
-      limpiar();
-      const fase = faseDeEdad(ESTADO.edad);
-      const _ovr = ovrActual(), _val = valorDe(_ovr);
-      const _ovrPrev = (ESTADO.ovrPrev == null ? _ovr : ESTADO.ovrPrev), _valPrev = (ESTADO.valPrev == null ? _val : ESTADO.valPrev);
-      const _dO = _ovr - _ovrPrev, _dV = _val - _valPrev;
-      const _flO = _dO > 0 ? '<span class="delta up">▲ +' + _dO + '</span>' : _dO < 0 ? '<span class="delta down">▼ ' + _dO + '</span>' : '';
-      const _flV = Math.abs(_dV) < 0.0005 ? '' : _dV > 0 ? '<span class="delta up">▲</span>' : '<span class="delta down">▼</span>';
-      const card = document.createElement("div"); card.className = "resumen";
-      card.innerHTML =
-        '<div class="cab"><img src="' + crest(ESTADO.clubActual) + '" alt="">' + ESTADO.clubActual.nombre + "</div>" +
-        '<div class="anios">Temporadas ' + (ESTADO.edad - 2) + "–" + ESTADO.edad + ' · <span class="fase-badge">' + fase.em + " " + fase.txt + "</span></div>" +
-        '<div class="stat-grid">' + statsDePos(d).map(s =>
-          '<div class="stat"><div class="em">' + s[0] + '</div><div class="n" data-n="' + s[1] + '">0</div><div class="k">' + s[2] + "</div></div>"
-        ).join("") + "</div>" +
-        '<div class="ovr-strip"><span class="ovr-b">OVR <b class="ovrn">' + _ovrPrev + '</b> ' + _flO + '</span>' +
-        '<span class="val-b">💰 <b class="valn">' + valorFmt(_valPrev) + '</b> ' + _flV + '</span></div>' +
-        (function () {
-          const sp = statPrincipal();
-          const gan = sp.yo >= sp.rival;
-          const palmares = (RIVAL.balonDeOro ? ' · 🥇' + RIVAL.balonDeOro : "") + (RIVAL.titulos ? ' · 🏆' + RIVAL.titulos : "");
-          return '<div class="rival-strip ' + (gan ? "gan" : "per") + '">⚔️ vs ' + RIVAL.nombre +
-            ' · ' + sp.em + ' tú <b>' + sp.yo + '</b> · él <b>' + sp.rival + '</b> ' + (gan ? "▲" : "▼") + palmares + "</div>";
-        })() +
-        (function () {  // noticia del rival ESTE bloque (por relevancia): sigue vivo toda tu carrera
-          const rd = d.rival || {};
-          let l = "";
-          if (rd.balon) l = "🥇 " + RIVAL.nombre + " ganó el <b>Balón de Oro</b> este año";
-          else if (rd.fichaje) l = "🔄 " + RIVAL.nombre + " fichó por <b>" + rd.fichaje + "</b>";
-          else if (rd.lesion) l = "🤕 " + RIVAL.nombre + " pasó el año lesionado — tu oportunidad";
-          else if (rd.titulos) l = "🏆 " + RIVAL.nombre + " levantó un título — no te descuides";
-          return l ? '<div class="rival-hito">' + l + "</div>" : "";
-        })() +
-        (d.titulo ? '<div class="badge-titulo">🏆 ¡Campeón de liga!</div>' : "");
-      $("escena").appendChild(card);
-      card.querySelectorAll(".n").forEach(el => animarNum(el, +el.dataset.n));
-      const _ovrEl = card.querySelector(".ovrn"); if (_ovrEl) animarNumDesde(_ovrEl, _ovrPrev, _ovr, 1000);
-      const _valEl = card.querySelector(".valn"); if (_valEl) animarValor(_valEl, _valPrev, _val, 1000);
-      ESTADO.ovrPrev = _ovr; ESTADO.valPrev = _val; ESTADO.ovrPico = Math.max(ESTADO.ovrPico || 0, _ovr);
-      if (d.titulo) setTimeout(confeti, 250);
-      botonContinuar("Continuar →", cb);
-    }
 
     function muestraNClubes(pool, n, excluir) {
       const disp = pool.filter(c => !excluir || c.id !== excluir.id), copia = disp.slice(), out = [];
@@ -849,59 +968,6 @@
         () => beat("🇲🇽", "Decides que tu lugar está aquí. La Liga MX es tuya.", avanzar));
     }
 
-    // Ronda rápida estilo ¿Quién es?: pistas reales (club, liga, posición, país, edad, dorsal)
-    // y 4 opciones. Distractores de la misma posición para que pique de verdad.
-    function rondaQuienEs(pozo, cfg, cb) {
-      let ronda = 0, aciertos = 0;
-      (function siguiente() {
-        limpiar();
-        ronda++;
-        const mist = pozo[Math.floor(RNG() * pozo.length)];
-        const opciones = [mist];
-        const mismos = pozo.filter(j => j.pos === mist.pos && j.nombre !== mist.nombre);
-        while (opciones.length < 4 && mismos.length) {
-          const cand = mismos.splice(Math.floor(RNG() * mismos.length), 1)[0];
-          if (!opciones.some(o => o.nombre === cand.nombre)) opciones.push(cand);
-        }
-        for (let i = opciones.length - 1; i > 0; i--) { const k = Math.floor(RNG() * (i + 1)); [opciones[i], opciones[k]] = [opciones[k], opciones[i]]; }
-
-        const head = document.createElement("div"); head.className = "momento-cab";
-        head.innerHTML = "<h3>" + cfg.titulo + "</h3><p class='desc'>Te enseña a un jugador de las 5 grandes ligas. ¿Quién es?</p>";
-        $("escena").appendChild(head);
-        const marc = document.createElement("div"); marc.className = "qe-marcador";
-        marc.textContent = "Ronda " + ronda + "/" + cfg.rondas + " · Aciertos " + aciertos + " · necesitas " + cfg.necesarias;
-        $("escena").appendChild(marc);
-
-        const posInfo = POSICIONES.find(p => p.id === mist.pos);
-        const pistas = document.createElement("div"); pistas.className = "qe-pistas";
-        pistas.innerHTML =
-          '<span class="qe-chip club">🏟️ ' + mist.equipo + "</span>" +
-          '<span class="qe-chip">' + (mist.liga || "") + "</span>" +
-          '<span class="qe-chip">' + (posInfo ? posInfo.em + " " + posInfo.nombre : mist.pos) + "</span>" +
-          '<span class="qe-chip">' + Cascarita.bandera(mist.nac) + " " + Cascarita.paisES(mist.nac) + "</span>" +
-          '<span class="qe-chip">🎂 ' + mist.edad + " años</span>" +
-          '<span class="qe-chip"># ' + mist.dorsal + "</span>";
-        $("escena").appendChild(pistas);
-
-        const ops = document.createElement("div"); ops.className = "qe-ops";
-        let resuelto = false;
-        opciones.forEach((op, idx) => {
-          const b = document.createElement("button"); b.className = "qe-op"; b.textContent = op.nombre;
-          if (op === mist) ops._correcta = idx;  // propiedad JS (no atributo): invisible en el HTML
-          b.addEventListener("click", () => {
-            if (resuelto) return; resuelto = true;
-            const bien = op === mist;
-            if (bien) { aciertos++; b.classList.add("ok"); }
-            else { b.classList.add("mal"); ops.children[ops._correcta].classList.add("ok"); }
-            [...ops.children].forEach(x => { x.disabled = true; });
-            marc.textContent = "Ronda " + ronda + "/" + cfg.rondas + " · Aciertos " + aciertos + " · necesitas " + cfg.necesarias;
-            setTimeout(() => { if (ronda < cfg.rondas) siguiente(); else { limpiar(); cb(aciertos); } }, 950);
-          });
-          ops.appendChild(b);
-        });
-        $("escena").appendChild(ops);
-      })();
-    }
     function evSeleccion() {
       const prob = 0.35 + ESTADO.calidad * 0.5;
       ESTADO.seleccion = RNG() < prob;
@@ -919,112 +985,8 @@
       });
     }
 
-    // 👢 Solo DELANTEROS: la carrera de goleo, jornada a jornada, con contadores corriendo.
-    // En Europa persigues la Bota de Oro contra una estrella REAL (dataset del hub);
-    // en México, el título de goleo contra tu rival generacional.
-    function evBotaDeOro() {
-      const enEuropa = ESTADO.saltoAEuropa;
-      const nombreTitulo = enEuropa ? "la Bota de Oro" : "el título de goleo";
-      let estrella = RIVAL.nombre;
-      const gd = window.CASCARITA_DATA_GLOBAL;
-      if (enEuropa && gd && gd.jugadores) {
-        const tops = gd.jugadores.filter(j => j.pos === "DEL" && (j.goles || 0) >= 8).sort((a, b) => b.goles - a.goles).slice(0, 12);
-        if (tops.length) estrella = tops[Math.floor(RNG() * tops.length)].nombre;
-      }
-      const yo = Math.round((15 + RNG() * 12) * (0.55 + ESTADO.calidad * factorEdad(ESTADO.edad) * 0.55) * ESTADO.forma);
-      const el = Math.round(17 + RNG() * 13);
-      const gano = yo > el;
 
-      limpiar();
-      titular("👢 La carrera por " + nombreTitulo);
-      const head = document.createElement("div"); head.className = "momento-cab";
-      head.innerHTML = "<h3>👢 La carrera por " + nombreTitulo + "</h3><p class='desc'>Va jornada a jornada contra <b>" + estrella + "</b>. ¿Quién termina arriba?</p>";
-      $("escena").appendChild(head);
-      const panel = document.createElement("div"); panel.className = "bota";
-      panel.innerHTML =
-        '<div class="fila" id="botaYo"><span>⚡ ' + ESTADO.nombre + '</span><span class="g" data-n="' + yo + '">0</span></div>' +
-        '<div class="fila" id="botaEl"><span>🌟 ' + estrella + '</span><span class="g" data-n="' + el + '">0</span></div>' +
-        '<div class="veredicto-bota" id="botaVer" style="visibility:hidden">…</div>';
-      $("escena").appendChild(panel);
-      panel.querySelectorAll(".g").forEach(x => animarNum(x, +x.dataset.n, 1500));
 
-      setTimeout(() => {
-        panel.querySelector("#botaYo").classList.add(gano ? "gana" : "pierde");
-        panel.querySelector("#botaEl").classList.add(gano ? "pierde" : "gana");
-        const v = panel.querySelector("#botaVer"); v.style.visibility = "visible";
-        if (gano) {
-          ESTADO.botaDeOro++; ESTADO.goles += 3;  // el cierre en racha deja goles extra
-          v.textContent = "👢 ¡" + yo + " goles y " + (enEuropa ? "la BOTA DE ORO es tuya!" : "eres el CAMPEÓN DE GOLEO!");
-          v.style.color = "var(--amarillo)";
-          titular("👢 ¡Máximo goleador!"); setTimeout(confeti, 120);
-          botonContinuar("¡Soy el killer! →", avanzar);
-        } else {
-          v.textContent = (el - yo <= 2 ? "Te quedas a " + (el - yo) + "… cerquísima. " : "") + "Se la lleva " + estrella + " con " + el + ".";
-          v.style.color = "var(--texto-tenue)";
-          botonContinuar("Habrá revancha →", avanzar);
-        }
-      }, 1700);
-    }
-
-    // 🛡️ Solo DEFENSAS: el duelo con el killer. Lees su amague y lo frenas → mejor defensa del año.
-    function jugadaDefensiva(titulo, cb) {
-      limpiar();
-      const tells = [
-        { txt: "amaga y se abre", vence: "achique" },
-        { txt: "encara de frente", vence: "barrida" },
-        { txt: "busca picártela", vence: "aguantar" },
-      ];
-      const tell = tells[Math.floor(RNG() * tells.length)];
-      const head = document.createElement("div"); head.className = "momento-cab pos-mom def";
-      head.innerHTML = "<h3>🛡️ " + titulo + "</h3><p class='desc'>👀 El delantero <b>" + tell.txt + "</b>. ¿Cómo lo paras?</p>";
-      $("escena").appendChild(head);
-      const jugadas = [
-        { id: "barrida", em: "🦵", nom: "Barrida" },
-        { id: "achique", em: "🛑", nom: "Achique" },
-        { id: "aguantar", em: "🧱", nom: "Aguantar" },
-      ];
-      const row = document.createElement("div"); row.className = "regate-btns";
-      jugadas.forEach(jg => {
-        const b = document.createElement("button"); b.className = "regate-btn";
-        b.innerHTML = "<span class='em'>" + jg.em + "</span>" + jg.nom;
-        b.addEventListener("click", () => {
-          const exito = RNG() < (jg.id === tell.vence ? 0.75 : 0.33);
-          regateAnimacion(exito, () => cb(exito), { invertido: true, ok: "🛡️ ¡LA CORTAS!", bad: "⚽ Te la ganan…", btnOk: "¡Muralla! →" });
-        });
-        row.appendChild(b);
-      });
-      $("escena").appendChild(row);
-    }
-
-    // 🎼 Solo MEDIOCAMPO: el pase que define. Lees a la defensa y filtras el pase gol → cerebro del año.
-    function jugadaMaestra(titulo, cb) {
-      limpiar();
-      const tells = [
-        { txt: "adelanta la línea", vence: "hueco" },
-        { txt: "cierra el centro", vence: "banda" },
-        { txt: "se repliega atrás", vence: "filtrado" },
-      ];
-      const tell = tells[Math.floor(RNG() * tells.length)];
-      const head = document.createElement("div"); head.className = "momento-cab pos-mom med";
-      head.innerHTML = "<h3>🎼 " + titulo + "</h3><p class='desc'>👀 La defensa <b>" + tell.txt + "</b>. ¿Qué pase inventas?</p>";
-      $("escena").appendChild(head);
-      const jugadas = [
-        { id: "hueco", em: "🎯", nom: "Al hueco" },
-        { id: "filtrado", em: "🪡", nom: "Filtrado" },
-        { id: "banda", em: "↔️", nom: "Cambio de banda" },
-      ];
-      const row = document.createElement("div"); row.className = "regate-btns";
-      jugadas.forEach(jg => {
-        const b = document.createElement("button"); b.className = "regate-btn";
-        b.innerHTML = "<span class='em'>" + jg.em + "</span>" + jg.nom;
-        b.addEventListener("click", () => {
-          const exito = RNG() < (jg.id === tell.vence ? 0.75 : 0.33);
-          regateAnimacion(exito, () => cb(exito), { ok: "🅰️ ¡ASISTENCIA DE ORO!", bad: "🛑 La interceptan…", btnOk: "¡Golazo! →" });
-        });
-        row.appendChild(b);
-      });
-      $("escena").appendChild(row);
-    }
 
     // Estrella rival (real de las 5 grandes si estás en Europa; si no, tu rival generacional).
     function estrellaRival(posBusca) {
@@ -1062,84 +1024,14 @@
         }
       });
     }
-    // Secuencia visual del penal: el balón vuela a una esquina, el portero se lanza,
-    // y sale el resultado. exito = lo bueno PARA TI (gol si tiras, atajada si eres portero).
-    function penalAnimacion(cornerBall, cornerKeeper, exito, cb, povPortero) {
-      limpiar();
-      const xs = ["18%", "50%", "82%"];
-      const wrap = document.createElement("div"); wrap.className = "pk-wrap";
-      wrap.innerHTML =
-        '<div class="pk-campo"><div class="pk-porteria"></div>' +
-        '<div class="pk-portero" id="pkPortero">🧤</div>' +
-        '<div class="pk-balon" id="pkBalon">⚽</div>' +
-        '<div class="pk-result" id="pkResult"></div></div>';
-      $("escena").appendChild(wrap);
-      const portero = wrap.querySelector("#pkPortero"), balon = wrap.querySelector("#pkBalon");
-      raf(() => raf(() => {
-        portero.style.left = xs[cornerKeeper];
-        balon.style.left = xs[cornerBall]; balon.style.bottom = "58%"; balon.style.fontSize = "1.1rem";
-      }));
-      setTimeout(() => {
-        const r = wrap.querySelector("#pkResult");
-        r.textContent = povPortero ? (exito ? "🧤 ¡ATAJADÓN!" : "⚽ Te la clavan…") : (exito ? "⚽ ¡GOOOL!" : "🧤 ¡ATAJADA!");
-        r.className = "pk-result " + (exito ? "gol" : "fallo");
-        botonContinuar(exito ? "¡Vamos! →" : "Continuar →", cb);
-      }, 1000);
-    }
 
     // Una tanda de penal: eliges esquina; el portero se "carga" a un lado (pista).
     // Tirar a la esquina contraria = más chance de gol. Skill + tensión.
     // 🎯 Columna vertebral: practicar penales/atajadas en el hub sube tu acierto en el
     // momento decisivo (tope +30%). Lo alimenta el juego Penales/Tiro al ángulo/Atajadas.
     function penalBonus(){ try { var s = Cascarita.cargar("carrera:penalSkill", { n: 0 }); return Math.min(0.30, ((s && s.n) || 0) * 0.05); } catch (e) { return 0; } }
-    function penalHint(){ var b = penalBonus(); return b > 0 ? " <span style='color:var(--verde)'>🎯 +" + Math.round(b * 100) + "% por practicar en el hub</span>" : ""; }
 
-    function penalRonda(nombre, cb) {
-      limpiar();
-      const corners = [{ id: 0, em: "⬅️", nom: "izquierda" }, { id: 1, em: "🎯", nom: "centro" }, { id: 2, em: "➡️", nom: "derecha" }];
-      const tend = corners[Math.floor(RNG() * 3)];
-      const head = document.createElement("div"); head.className = "momento-cab";
-      head.innerHTML = "<h3>🏆 Mundial — " + nombre + "</h3><p class='desc'>👀 El portero se carga a su <b>" + tend.nom + "</b>. ¿A qué esquina tiras?" + penalHint() + "</p>";
-      $("escena").appendChild(head);
-      const row = document.createElement("div"); row.className = "penal-btns";
-      corners.forEach(cor => {
-        const b = document.createElement("button"); b.className = "penal-btn";
-        b.innerHTML = "<span class='em'>" + cor.em + "</span>" + cor.nom;
-        b.addEventListener("click", () => {
-          let dive = RNG() < 0.6 ? tend : corners[(tend.id + 1 + Math.floor(RNG() * 2)) % 3];
-          if (dive.id === cor.id && RNG() < penalBonus()) dive = corners[(cor.id + 1 + Math.floor(RNG() * 2)) % 3]; // practicaste: lo disfrazas
-          const gol = cor.id !== dive.id;
-          penalAnimacion(cor.id, dive.id, gol, () => cb(gol));
-        });
-        row.appendChild(b);
-      });
-      $("escena").appendChild(row);
-    }
 
-    // La versión PORTERO: tú no tiras — ATAJAS. El delantero "abre el cuerpo" (pista)
-    // y eliges a dónde lanzarte. Lanzarte a donde va el balón = atajada.
-    function penalRondaPortero(titulo, cb) {
-      limpiar();
-      const corners = [{ id: 0, em: "⬅️", nom: "izquierda" }, { id: 1, em: "🎯", nom: "centro" }, { id: 2, em: "➡️", nom: "derecha" }];
-      const tend = corners[Math.floor(RNG() * 3)];
-      const head = document.createElement("div"); head.className = "momento-cab";
-      head.innerHTML = "<h3>🧤 " + titulo + "</h3><p class='desc'>Todo depende de ti. 👀 El delantero abre el cuerpo hacia tu <b>" + tend.nom + "</b>. ¿A dónde te lanzas?" + penalHint() + "</p>";
-      $("escena").appendChild(head);
-      const row = document.createElement("div"); row.className = "penal-btns";
-      corners.forEach(cor => {
-        const b = document.createElement("button"); b.className = "penal-btn";
-        b.innerHTML = "<span class='em'>" + cor.em + "</span>" + cor.nom;
-        b.addEventListener("click", () => {
-          let tiro = RNG() < 0.75 ? tend : corners[(tend.id + 1 + Math.floor(RNG() * 2)) % 3];
-          let ataja = cor.id === tiro.id;
-          if (!ataja && RNG() < penalBonus()) { ataja = true; tiro = cor; }  // practicaste: te estiras y la sacas
-          if (ataja) ESTADO.atajadas++;
-          penalAnimacion(tiro.id, cor.id, ataja, () => cb(ataja), true);
-        });
-        row.appendChild(b);
-      });
-      $("escena").appendChild(row);
-    }
 
     function evMundial() {
       ESTADO.mundiales++;
@@ -1190,40 +1082,6 @@
       }), "Empezar recuperación →");
     }
 
-    // Minijuego de tensión: aprieta rápido para llenar la barra antes de que se acabe el tiempo.
-    // Reaching 100% termina al instante; si no, se evalúa al agotarse el tiempo.
-    function recuperacion(cb) {
-      limpiar();
-      const cab = document.createElement("div"); cab.className = "momento-cab";
-      cab.innerHTML = "<h3>🏋️ Recuperación</h3><p class='desc'>¡Aprieta rápido para llenar la barra antes de que se acabe el tiempo!</p>";
-      $("escena").appendChild(cab);
-      const wrap = document.createElement("div"); wrap.className = "rec-wrap";
-      wrap.innerHTML =
-        "<div class='rec-timer' id='recTimer'>5.0s</div>" +
-        "<div class='rec-bar' style='position:relative'><i id='recFill'></i><span class='rec-meta' style='left:55%'></span></div>" +
-        "<button class='rec-btn' id='recBtn'>💪 ¡APRIETA!</button>";
-      $("escena").appendChild(wrap);
-      const fill = wrap.querySelector("#recFill"), timerEl = wrap.querySelector("#recTimer"), btn = wrap.querySelector("#recBtn");
-      let prog = 0, fin = false; const total = 5000, t0 = ahora();
-      btn.addEventListener("click", () => {
-        if (fin) return;
-        prog = Math.min(100, prog + 6.5); fill.style.width = prog + "%";
-        if (prog >= 100) terminar();
-      });
-      const iv = setInterval(() => {
-        const rest = Math.max(0, total - (ahora() - t0));
-        timerEl.textContent = (rest / 1000).toFixed(1) + "s";
-        if (rest <= 1500) timerEl.classList.add("urgente");
-        if (rest <= 0) terminar();
-      }, 100);
-      function terminar() {
-        if (fin) return; fin = true; clearInterval(iv);
-        btn.disabled = true; btn.style.display = "none";
-        timerEl.textContent = prog >= 100 ? "¡Al 100%! 💚" : Math.round(prog) + "% recuperado";
-        const nivel = prog >= 100 ? 1 : prog >= 55 ? 0.5 : 0;
-        botonContinuar(nivel >= 1 ? "¡Recuperado! →" : "Continuar →", () => cb(nivel));
-      }
-    }
     function evMarca() {
       ESTADO.marcaOfrecida = true;
       siNo("💰 Un patrón te busca", "Una marca enorme te ofrece un contrato millonario. ¿Lo aceptas?",
@@ -1301,71 +1159,8 @@
       }
     }
 
-    // Dos opciones enfrentadas y etiquetadas (a diferencia de siNo). la/lb pueden llevar HTML/emoji.
-    function dosBotones(cab, desc, la, lb, oa, ob) {
-      limpiar();
-      const head = document.createElement("div"); head.className = "momento-cab";
-      head.innerHTML = "<h3>" + cab + "</h3>" + (desc ? '<p class="desc">' + desc + "</p>" : "");
-      $("escena").appendChild(head);
-      const fila = document.createElement("div"); fila.className = "dos-botones";
-      const bA = document.createElement("button"); bA.className = "dos-btn riesgo"; bA.innerHTML = la;
-      const bB = document.createElement("button"); bB.className = "dos-btn seguro"; bB.innerHTML = lb;
-      bA.addEventListener("click", () => { limpiar(); oa(); });
-      bB.addEventListener("click", () => { limpiar(); ob(); });
-      fila.appendChild(bA); fila.appendChild(bB); $("escena").appendChild(fila);
-    }
 
-    // Secuencia visual del regate: el balón cruza al defensa (defines) o se queda (te la quitan).
-    function regateAnimacion(exito, cb, opts) {
-      opts = opts || {};
-      limpiar();
-      const wrap = document.createElement("div"); wrap.className = "rg-wrap";
-      const quien = opts.invertido ? "⚡" : "🧍";  // en defensa, el que encara es el delantero rival
-      wrap.innerHTML =
-        '<div class="rg-campo"><div class="rg-def" id="rgDef">' + quien + '</div>' +
-        '<div class="rg-balon" id="rgBalon">⚽</div><div class="rg-result" id="rgResult"></div></div>';
-      $("escena").appendChild(wrap);
-      const balon = wrap.querySelector("#rgBalon"), def = wrap.querySelector("#rgDef");
-      const cruza = opts.invertido ? !exito : exito;  // defensa: éxito = el balón NO cruza (lo cortas)
-      raf(() => raf(() => { def.classList.add("lunge"); balon.style.left = cruza ? "88%" : "46%"; }));
-      setTimeout(() => {
-        const r = wrap.querySelector("#rgResult");
-        r.textContent = exito ? (opts.ok || "⚽ ¡DEFINES!") : (opts.bad || "🛑 ¡Te la quitan!");
-        r.className = "rg-result " + (exito ? "gol" : "fallo");
-        botonContinuar(exito ? (opts.btnOk || "¡Golazo! →") : "Continuar →", cb);
-      }, 1000);
-    }
 
-    // Regate decisivo: el defensa muestra una postura (pista); una jugada la vence mejor. Skill + tensión.
-    function regateDecisivo(titulo, cb) {
-      limpiar();
-      const posturas = [
-        { txt: "se lanza al piso", vence: "sombrero" },
-        { txt: "se cierra el hueco", vence: "pase" },
-        { txt: "aguanta de pie", vence: "cano" },
-      ];
-      const post = posturas[Math.floor(RNG() * posturas.length)];
-      const head = document.createElement("div"); head.className = "momento-cab";
-      head.innerHTML = "<h3>🏆 " + titulo + " — jugada decisiva</h3><p class='desc'>👀 El defensa <b>" + post.txt + "</b>. ¿Cómo la defines?</p>";
-      $("escena").appendChild(head);
-      const jugadas = [
-        { id: "cano", em: "🪄", nom: "Caño" },
-        { id: "sombrero", em: "🎩", nom: "Sombrero" },
-        { id: "pase", em: "↪️", nom: "Pase y pared" },
-      ];
-      const row = document.createElement("div"); row.className = "regate-btns";
-      jugadas.forEach(jg => {
-        const b = document.createElement("button"); b.className = "regate-btn";
-        b.innerHTML = "<span class='em'>" + jg.em + "</span>" + jg.nom;
-        b.addEventListener("click", () => {
-          const correcta = jg.id === post.vence;
-          const exito = RNG() < (correcta ? 0.78 : 0.34);
-          regateAnimacion(exito, () => cb(exito));
-        });
-        row.appendChild(b);
-      });
-      $("escena").appendChild(row);
-    }
 
     // Final de club: Champions si estás en Europa, Gran Final (Liguilla) en México. Un título por SKILL.
     function evFinalClub() {
@@ -1591,7 +1386,7 @@
 
       const ovr = calcularOVR();
       const posInfo = POSICIONES.find(p => p.id === T.pos);
-      const veredicto = calcularVeredicto();
+      const veredicto = limpio(calcularVeredicto());
       const leGanaste = legacyDe(T, true) >= legacyDe(RIVAL, false);
       let stats;
       if (T.pos === "DEL") stats = [["PJ", T.partidos], ["GOL", T.goles], ["AST", T.asistencias]];
@@ -1612,7 +1407,7 @@
       c.strokeStyle = "rgba(52,209,127,.5)"; c.lineWidth = 10; rr(24, 24, 1032, 1032, 28); c.stroke();
 
       // header
-      txt("⚽ Cascarita", 40, 540, 100, "#eaf1ea", "center");
+      txt("Cascarita", 40, 540, 100, "#eaf1ea", "center");
       txt("CARRERA", 24, 540, 138, "#8fd9ae", "center", "800 ");
 
       // OVR badge (color por rareza + valor)
@@ -1621,17 +1416,17 @@
       txt(tierT.label.toUpperCase(), 25, 175, 228, tinta, "center", "800 ");
       txt(String(ovr), 122, 175, 344, tierT.clase === "t-plata" ? "#151b21" : "#150f00", "center", "900 ");
       txt(T.pos, 32, 175, 392, tinta, "center", "800 ");
-      txt("💰 " + valorFmt(valorDe(ovr)), 27, 175, 462, "#f5c518", "center", "800 ");
+      txt("Valor " + valorFmt(valorDe(ovr)), 27, 175, 462, "#f5c518", "center", "800 ");
 
       // nombre + apodo + posición + veredicto
       c.textAlign = "left"; c.fillStyle = "#ffffff"; fit(T.nombre, 700, 62, "800 "); c.fillText(T.nombre, 310, 250);
       txt("«" + calcularApodo() + "»", 30, 310, 296, "#f5c518", "left", "italic 800 ");
-      txt("🇲🇽 " + posInfo.nombre + (T.desafio ? "  ·  ⚔️ Desafío" : ""), 27, 310, 324, "#8fd9ae", "left", "600 ");
+      txt("México · " + posInfo.nombre + (T.desafio ? "  ·  Desafío" : ""), 27, 310, 324, "#8fd9ae", "left", "600 ");
       fit(veredicto, 640, 34, "800 ");
       const vw = Math.min(700, c.measureText(veredicto).width + 44);
       c.fillStyle = "rgba(245,197,24,.16)"; c.strokeStyle = "#f5c518"; c.lineWidth = 2; rr(310, 336, vw, 58, 14); c.fill(); c.stroke();
       c.fillStyle = "#f5c518"; c.textAlign = "center"; c.fillText(veredicto, 310 + vw / 2, 375);
-      txt("🏅 " + rarezaDe(ovr) + " de las carreras", 25, 312, 428, "#8fd9ae", "left", "800 ");
+      txt(rarezaDe(ovr) + " de las carreras", 25, 312, 428, "#8fd9ae", "left", "800 ");
 
       // stats
       const sx = [70, 385, 700], sw = 310;
@@ -1651,10 +1446,10 @@
       if (trofeos.length) {
         const tg = Math.min(150, 800 / trofeos.length), tsx = 540 - (trofeos.length - 1) * tg / 2;
         trofeos.forEach((tr, i) => { dibujarTrofeo(c, tr[0], tsx + i * tg, 874, 96); txt("×" + tr[1], 28, tsx + i * tg, 942, "#eaf1ea", "center", "800 "); });
-      } else txt("Sin títulos — pero una gran historia", 28, 540, 884, "#9db0a4", "center", "600 ");
+      } else txt("Sin títulos, pero con una gran historia", 28, 540, 884, "#9db0a4", "center", "600 ");
 
       // rival + footer
-      const rivTxt = "⚔️ vs " + RIVAL.nombre + ": " + (leGanaste ? "le ganó 💪" : "a su sombra 😔");
+      const rivTxt = "Contra " + RIVAL.nombre + ": " + (leGanaste ? "le ganó" : "vivió a su sombra");
       fit(rivTxt, 920, 30, "700 "); c.fillStyle = leGanaste ? "#5fd08a" : "#e8654f"; c.textAlign = "center"; c.fillText(rivTxt, 540, 980);
       txt("¿Superas mi carrera?", 34, 540, 1026, "#f5c518", "center", "800 ");
 
@@ -1713,65 +1508,42 @@
       });
     }
 
-    // Repaso animado de los mejores momentos, en escena, ANTES de revelar la pantalla final.
-    function repasoHighlights(cb) {
-      limpiar();
-      const E = ESTADO, items = [];  // [emoji, texto, claseExtra]
-      items.push(["🏷️", "Te apodaron <b>«" + calcularApodo() + "»</b>" + (E.desafio ? " · ⚔️ Modo Desafío" : ""), "oro"]);
-      if (E.trayectoria.length) items.push(["🎓", "Debutaste con <b>" + E.trayectoria[0].club.nombre + "</b>", ""]);
-      if (E.champions) items.push(["🏆⭐", "Campeón de Europa" + (E.champions > 1 ? " ×" + E.champions : ""), "oro"]);
-      if (E.titulosLiga) items.push(["🏆", E.titulosLiga + (E.titulosLiga > 1 ? " títulos de liga" : " título de liga"), ""]);
-      if (E.balonDeOro) items.push(["🥇", "Balón de Oro" + (E.balonDeOro > 1 ? " ×" + E.balonDeOro : ""), "oro"]);
-      if (E.botaDeOro) items.push(["👢", "Máximo goleador" + (E.botaDeOro > 1 ? " ×" + E.botaDeOro : ""), "oro"]);
-      if (E.murosDeOro) items.push(["🧱", "Mejor defensa del año" + (E.murosDeOro > 1 ? " ×" + E.murosDeOro : ""), "oro"]);
-      if (E.batutasDeOro) items.push(["🎼", "Mejor mediocampista" + (E.batutasDeOro > 1 ? " ×" + E.batutasDeOro : ""), "oro"]);
-      if (E.clasicos) items.push(["🔥", E.clasicos + (E.clasicos > 1 ? " Clásicos ganados" : " Clásico ganado"), ""]);
-      if (E.mundialesGanados) items.push(["🌎", "Campeón del Mundo" + (E.mundialesGanados > 1 ? " ×" + E.mundialesGanados : ""), "oro"]);
-      else if (E.mundiales) items.push(["🌍", E.mundiales + (E.mundiales > 1 ? " Mundiales jugados" : " Mundial jugado"), ""]);
-      if (E.rompioQuintoPartido) items.push(["🎉", "Rompiste el Maleficio del Quinto Partido", "oro"]);
-      const sp = statPrincipal();
-      items.push([sp.em, "<b>" + sp.yo + "</b> " + sp.lbl + " en tu carrera", ""]);
-      if (E.dinero) items.push(["💰", "$" + E.dinero + "M en la cuenta", ""]);
-      const gan = legacyDe(E, true) >= legacyDe(RIVAL, false);
-      items.push(["⚔️", "vs <b>" + RIVAL.nombre + "</b>: " + (gan ? "le ganaste el duelo 💪" : "viviste a su sombra 😔"), "duelo " + (gan ? "gan" : "per")]);
-
-      const card = document.createElement("div"); card.className = "highlights";
-      card.innerHTML = "<h3>📽️ Tus mejores momentos</h3><p class='hl-sub'>" + E.nombre + " · el repaso de una carrera</p>" +
-        items.map((it, i) => '<div class="hl-item ' + it[2] + '" style="animation-delay:' + (i * 0.12).toFixed(2) + 's">' +
-          '<span class="hl-em">' + it[0] + '</span><span>' + it[1] + "</span></div>").join("");
-      $("escena").appendChild(card);
-      botonContinuar("Ver mi carta →", cb);
-    }
 
     function retiro() {
       if (ESTADO.trayectoria.length) ESTADO.trayectoria[ESTADO.trayectoria.length - 1].hasta = ESTADO.edad;
       repasoHighlights(mostrarFin);  // primero el repaso animado; luego revela la pantalla final
     }
 
+
     function mostrarFin() {
       $("pantalla-juego").style.display = "none";
-      $("pantalla-fin").style.display = "block";
+      $("pantalla-fin").style.display = "grid";
+      document.querySelector(".mesa").dataset.fase = "fin";
+      window.scrollTo({ top: 0 });
 
       const veredicto = calcularVeredicto();
-      const _ovr = calcularOVR(), _tier = tierDe(_ovr);
-      $("finOvr").className = "fin-ovr " + _tier.clase;
-      $("finOvr").innerHTML = '<span class="ov-n">' + _ovr + '</span><span class="ov-t">' + _tier.label + '</span><span class="ov-p">' + ESTADO.pos + '</span>';
+      const _ovr = calcularOVR(), _tier = tierDe(_ovr), T = ESTADO;
+      const _st = T.pos === "DEL" ? [["Partidos", T.partidos], ["Goles", T.goles], ["Asist.", T.asistencias]] : T.pos === "MED" ? [["Partidos", T.partidos], ["Asist.", T.asistencias], ["Goles", T.goles]]
+        : T.pos === "DEF" ? [["Partidos", T.partidos], ["Vallas", T.vallas], ["Goles", T.goles]] : [["Partidos", T.partidos], ["Atajadas", T.atajadas], ["Vallas", T.vallas]];
+      // Tu carta, con el mismo arte de las cartas del DT (ahí también entra este jugador)
+      $("finOvr").className = "cartota r-" + _tier.clase.slice(2);
+      $("finOvr").innerHTML = '<span class="niv">' + _ovr + '</span><span class="ps">' + ESTADO.pos + '</span><img class="cara" src="img/protagonist-alegria.webp" alt=""><span class="nm">' + ESTADO.nombre + "</span>" +
+        _st.map((s, i) => '<span class="st" style="left:' + [22.3, 50, 77.7][i] + '%">' + s[1] + "<small>" + s[0] + "</small></span>").join("");
       $("finNombre").textContent = ESTADO.nombre;
-      $("veredictoTxt").textContent = veredicto;
-      $("resumenTxt").textContent = "«" + calcularApodo() + "» · " + POSICIONES.find(p => p.id === ESTADO.pos).nombre + " · retirado a los " + ESTADO.edad + " años · 💰 " + valorFmt(valorDe(_ovr)) + (ESTADO.desafio ? " · ⚔️ Desafío" : "");
+      $("veredictoTxt").textContent = limpio(veredicto);
+      $("resumenTxt").textContent = "«" + calcularApodo() + "» · " + POSICIONES.find(p => p.id === ESTADO.pos).nombre + " · retirado a los " + ESTADO.edad + " años · " + _tier.label + " · Valor " + valorFmt(valorDe(_ovr)) + (ESTADO.desafio ? " · Modo Desafío" : "");
 
       const yoLeg = legacyDe(ESTADO, true), rivalLeg = legacyDe(RIVAL, false);
       const leGanaste = yoLeg >= rivalLeg;
-      $("rivalFin").innerHTML = "⚔️ El duelo de tu generación vs <b>" + RIVAL.nombre + "</b>: " +
-        (leGanaste ? '<b style="color:var(--verde)">le ganaste 💪</b>' : '<b style="color:var(--acento)">viviste a su sombra 😔</b>') +
-        '<div class="sub" style="margin:4px 0 0">' +
-        (RIVAL.balonDeOro ? "Él cerró con " + RIVAL.balonDeOro + " Balón(es) de Oro · " : "") +
-        "legado " + Math.round(yoLeg) + " vs " + Math.round(rivalLeg) + "</div>";
+      $("rivalFin").innerHTML = '<img src="img/rival-' + (leGanaste ? "alerta" : "desplazamiento") + '.webp" alt=""><div><b>El duelo de tu generación</b><span>Contra ' + RIVAL.nombre + ": " +
+        (leGanaste ? '<b class="ok">le ganaste</b>' : '<b class="no">viviste a su sombra</b>') + "</span><small>" +
+        (RIVAL.balonDeOro ? "Él cerró con " + RIVAL.balonDeOro + (RIVAL.balonDeOro > 1 ? " Balones de Oro" : " Balón de Oro") + " · " : "") +
+        "Legado: " + Math.round(yoLeg) + " contra " + Math.round(rivalLeg) + "</small></div>";
 
       $("trayectoriaRow").innerHTML = ESTADO.trayectoria.map(t =>
-        '<div class="paso"><img src="' + crest(t.club) + '" alt=""><span>' + t.desde + (t.hasta ? "–" + t.hasta : "+") + "</span></div>").join("");
+        '<div class="paso"><img src="' + crest(t.club) + '" alt="' + t.club.nombre + '" title="' + t.club.nombre + '"><span>' + t.desde + (t.hasta ? "–" + t.hasta : "+") + "</span></div>").join("");
 
-      // 🏆 Vitrina de trofeos (vectoriales, sin emojis)
+      // Vitrina de trofeos (vectoriales, sin emojis)
       const _trofeos = listaTrofeos(ESTADO), _vit = $("vitrina"); _vit.innerHTML = "";
       if (_trofeos.length) {
         $("vitrinaT").style.display = "";
@@ -1782,17 +1554,17 @@
           const ll = document.createElement("span"); ll.className = "tl"; ll.textContent = tr[2]; d.appendChild(ll);
           _vit.appendChild(d);
         });
-      } else { $("vitrinaT").style.display = "none"; _vit.innerHTML = '<div class="vitrina-vacia">Sin títulos — pero una gran historia 📖</div>'; }
+      } else { $("vitrinaT").style.display = "none"; _vit.innerHTML = '<div class="vitrina-vacia">Sin títulos, pero con una gran historia.</div>'; }
 
-      // 🌎 Selección / Mundial
+      // Selección / Mundial
       const _sel = $("selFin"); _sel.innerHTML = "";
       if (ESTADO.mundialesGanados || ESTADO.mundiales) {
         const campeon = !!ESTADO.mundialesGanados, wrap = document.createElement("div");
         wrap.className = "sel-fin" + (campeon ? " campeon" : "");
         if (campeon) wrap.appendChild(trofeoCanvas("mundial", 60));
         const tx = document.createElement("div");
-        tx.innerHTML = '<div class="sf-t">' + (campeon ? "🌎 Campeón del Mundo" + (ESTADO.mundialesGanados > 1 ? " ×" + ESTADO.mundialesGanados : "") : "🌍 " + ESTADO.mundiales + " Mundial" + (ESTADO.mundiales > 1 ? "es jugados" : " jugado")) + '</div>' +
-          '<div class="sf-s">con la Selección Mexicana 🇲🇽</div>';
+        tx.innerHTML = '<div class="sf-t">' + (campeon ? "Campeón del Mundo" + (ESTADO.mundialesGanados > 1 ? " ×" + ESTADO.mundialesGanados : "") : ESTADO.mundiales + " Mundial" + (ESTADO.mundiales > 1 ? "es jugados" : " jugado")) + "</div>" +
+          '<div class="sf-s">con la Selección Mexicana</div>';
         wrap.appendChild(tx); _sel.appendChild(wrap);
       }
 
@@ -1820,7 +1592,7 @@
       const textoCompartir = "⚽ «" + calcularApodo() + "» — terminé mi carrera en Cascarita" + (ESTADO.desafio ? " (⚔️ Modo Desafío)" : "") + " — OVR " + calcularOVR() + " (" + rarezaDe(calcularOVR()) + "), " + veredicto +
         " (" + ESTADO.titulosLiga + " títulos" + (ESTADO.balonDeOro ? ", " + ESTADO.balonDeOro + " Balón de Oro" : "") + (ESTADO.mundialesGanados ? ", Campeón del Mundo 🌎" : "") + "). ¿Superas mi carrera?";
 
-      // 🏛️ Salón de la Fama: guarda tu mejor carrera y celebra récord nuevo.
+      // Salón de la Fama: guarda tu mejor carrera y celebra récord nuevo.
       const ovrFinal = calcularOVR();
       const best = Cascarita.cargar("carrera:mejor", null);
       const esRecord = !best || puntaje > (best.puntaje || 0);
@@ -1834,12 +1606,12 @@
         });
       }
       $("recordFin").innerHTML =
-        '<div class="record-sub" style="color:var(--amarillo);font-weight:800">🏅 ' + rarezaDe(ovrFinal) + " de las carreras · OVR " + ovrFinal + "</div>" +
-        (esRecord ? '<div class="record-nuevo">🏆 ¡Nuevo récord personal!</div>'
-          : (best ? '<div class="record-sub">Tu récord sigue en OVR ' + best.ovr + " (" + best.veredicto + ")</div>" : ""));
+        '<div class="record-sub">' + rarezaDe(ovrFinal) + " de las carreras · Nivel " + ovrFinal + "</div>" +
+        (esRecord ? '<div class="record-nuevo">¡Nuevo récord personal!</div>'
+          : (best ? '<div class="record-sub tenue">Tu récord sigue en nivel ' + best.ovr + " (" + limpio(best.veredicto) + ")</div>" : ""));
 
       if (!DEMO) Cascarita.guardarResultado("carrera", { fecha: Cascarita.fechaHoy(), dia: Cascarita.numeroDia(), puntaje, gano });   // sin fecha el servidor lo rechazaba (0 guardados hasta dic-2026)
-      // 🔗 Columna vertebral: tu jugador retirado entra a tu colección de DT como carta especial.
+      // Columna vertebral: tu jugador retirado entra a tu colección de DT como carta especial.
       if (!DEMO) try {
         let _cartas = Cascarita.cargar("dt:carreras", []);
         if (!Array.isArray(_cartas)) _cartas = [];
@@ -1856,15 +1628,21 @@
 
     // ---- Setup UI ----
     let posSel = null;
+    const ICONO_POS = {
+      POR: '<path d="M7 21v-5.5L4.6 11.7a1.6 1.6 0 0 1 2.7-1.7L9 12.4V5.2a1.5 1.5 0 0 1 3 0V11m0-6.6a1.5 1.5 0 0 1 3 0V11m0-5a1.5 1.5 0 0 1 3 0v8c0 3.9-2.4 7-6 7H7"/>',
+      DEF: '<path d="M12 3l7 3v5.5c0 4.6-3 8.1-7 9.5-4-1.4-7-4.9-7-9.5V6z"/><path d="M12 7v10M8 11h8"/>',
+      MED: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor"/>',
+      DEL: '<path d="M13.5 2.5L5 13.5h6.5L10.5 21.5 19 10.5h-6.5z"/>',
+    };
     function pintarSetup() {
       POSICIONES.forEach(p => {
-        const b = document.createElement("div");
-        b.className = "pos-btn"; b.dataset.pos = p.id;
-        b.innerHTML = '<span class="em">' + p.em + "</span>" + p.nombre;
+        const b = document.createElement("button");
+        b.type = "button"; b.className = "pos-btn"; b.dataset.pos = p.id; b.setAttribute("aria-pressed", "false");
+        b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + ICONO_POS[p.id] + "</svg><b>" + p.nombre + "</b><small>" + p.id + "</small>";
         b.addEventListener("click", () => {
           posSel = p.id;
-          document.querySelectorAll(".pos-btn").forEach(x => x.classList.remove("sel"));
-          b.classList.add("sel"); $("btnComenzar").disabled = false;
+          document.querySelectorAll(".pos-btn").forEach(x => { x.classList.remove("sel"); x.setAttribute("aria-pressed", "false"); });
+          b.classList.add("sel"); b.setAttribute("aria-pressed", "true"); $("btnComenzar").disabled = false;
         });
         $("filaPos").appendChild(b);
       });
@@ -1873,26 +1651,16 @@
     $("btnDesafio").addEventListener("click", () => {
       desafioSel = !desafioSel;
       $("btnDesafio").classList.toggle("on", desafioSel);
-      $("dChk").textContent = desafioSel ? "☑" : "☐";
+      $("btnDesafio").setAttribute("aria-checked", String(desafioSel));
     });
     $("btnComenzar").addEventListener("click", () => {
       RNG = Math.random;  // cada carrera es única (un simulador se rejuega; NO semilla del día)
       ESTADO = nuevoEstado(posSel, $("nombreJugador").value.trim(), desafioSel);
       generarRival();
+      document.querySelector(".mesa").dataset.fase = "juego";
       iniciarCarrera();
     });
 
-    // 🏛️ Salón de la Fama: tu mejor carrera guardada (local), visible al volver.
-    function pintarSalon() {
-      const b = Cascarita.cargar("carrera:mejor", null);
-      const el = $("salon"); if (!el) return;
-      if (!b) { el.innerHTML = ""; return; }
-      const clubes = b.clubes || [], ultimo = clubes[clubes.length - 1] || "";
-      el.innerHTML = '<div class="salon-card"><div class="salon-ovr">' + b.ovr + "</div>" +
-        '<div class="salon-txt"><div class="cab">🏛️ Tu mejor carrera</div>' +
-        '<div class="ver">' + b.veredicto + "</div>" +
-        '<div class="sub">' + b.posNombre + (ultimo ? " · " + ultimo : "") + (b.titulos ? " · " + b.titulos + " títulos" : "") + "</div></div></div>";
-    }
 
     // Preview instantáneo de la pantalla final (?demo) — para revisar el diseño sin jugar una carrera.
     function demoFin() {
@@ -1908,10 +1676,19 @@
       mostrarFin();
     }
 
+    // Tu mejor carrera guardada (local), visible al volver
+    function pintarSalon() {
+      const b = Cascarita.cargar("carrera:mejor", null);
+      const el = $("salon"); if (!el) return;
+      if (!b) { el.innerHTML = ""; return; }
+      const clubes = b.clubes || [], ultimo = clubes[clubes.length - 1] || "";
+      el.innerHTML = '<div class="salon"><img src="img/insignia-legend.webp" alt="" width="54" height="54"><div><small>Tu mejor carrera</small><b>' + limpio(b.veredicto) + "</b><span>Nivel " + b.ovr + " · " + b.posNombre + (ultimo ? " · " + ultimo : "") + (b.titulos ? " · " + b.titulos + " títulos" : "") + "</span></div></div>";
+    }
+
     pintarSetup();
     pintarSalon();
     if (/[?&]demo/.test(location.search)) demoFin();
-    window.__car = { get ESTADO() { return ESTADO; }, get RIVAL() { return RIVAL; }, calcularVeredicto, calcularOVR, tarjetaCarrera, mostrarFin, demoFin, pintarSalon };
+    window.__car = { get ESTADO() { return ESTADO; }, get RIVAL() { return RIVAL; }, calcularVeredicto, calcularOVR, tarjetaCarrera, mostrarFin, demoFin, pintarSalon, setRNG(f) { RNG = f; }, avanzar, eventoDelPaso, evOfertaMX, evEuropa, evEuropaSegunda, evSeleccion, evBalon, evBotaDeOro, evMuralla, evMaestro, evMundial, evGenerico, evTraspaso, evLesion, evMarca, evForma, evRenovacion, evClasico, evRivalCompa, evFinalClub, evNegociacion, ofrecerUnAnoMas, repasoHighlights, retiro };
   })();
   </script>
 </body>
