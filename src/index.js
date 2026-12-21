@@ -16,7 +16,7 @@ import { rutasLogros, actualizarLogros, fichasNuevas, nivelGuardado } from "./lo
 const JUEGOS = [
   "wordle", "trivia", "mayoromenor", "costomas", "contexto", "banderas", "escudos", "trayectoria",
   "memorama", "penales", "atajadas", "tiro", "contragolpe", "vitrina", "draft", "conecta", "carrera", "dt",
-  "boliche"
+  "boliche", "basquet"
 ];
 
 // ---------------- Cabeceras de seguridad ----------------

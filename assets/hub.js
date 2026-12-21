@@ -549,7 +549,7 @@ window.Cascarita = (function () {
     ["wordle", "¿Quién es?"], ["trivia", "Trivia"], ["mayoromenor", "Mayor o menor"],
     ["costomas", "¿Quién costó más?"], ["contexto", "Órbita"], ["banderas", "Banderas"], ["escudos", "Escudos"],
     ["trayectoria", "Trayectoria"], ["memorama", "Memorama"], ["penales", "Penales"],
-    ["atajadas", "Atajadas"], ["tiro", "Tiro al Ángulo"], ["contragolpe", "Contragolpe"], ["boliche", "Boliche 🎳"],
+    ["atajadas", "Atajadas"], ["tiro", "Tiro al Ángulo"], ["contragolpe", "Contragolpe"], ["boliche", "Boliche 🎳"], ["basquet", "Básquet 🏀"],
     ["vitrina", "Vitrina"], ["draft", "Draft"], ["toques", "Toques 👟"]
   ];
   // Avatar + nombre (+ escudo del club favorito). TODO escapado: nombre y avatar vienen de la base.

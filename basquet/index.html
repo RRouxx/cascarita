@@ -1,0 +1,473 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="google-adsense-account" content="ca-pub-2452147421495188">
+  <title>Básquet del día — 45 segundos hasta la chicharra | Cascarita</title>
+  <meta name="description" content="Básquet gratis con un dedo: 45 segundos, los mismos tiros para todos cada día. Mantén, suelta en la zona verde, entra en llamas y mete la última sobre la chicharra.">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/assets/icon-180.png">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Cascarita">
+  <meta property="og:title" content="Básquet del día — 45 segundos hasta la chicharra">
+  <meta property="og:description" content="45 segundos con un dedo. Los mismos tiros para todos hoy.">
+  <meta property="og:image" content="https://cascaritas.com.mx/assets/og.png?v=4">
+  <meta property="og:url" content="https://cascaritas.com.mx/basquet/">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Básquet del día — 45 segundos hasta la chicharra">
+  <meta name="twitter:description" content="45 segundos con un dedo. Los mismos tiros para todos hoy.">
+  <meta name="twitter:image" content="https://cascaritas.com.mx/assets/og.png?v=4">
+  <link rel="stylesheet" href="../assets/hub.css">
+  <style>
+    .sub { text-align:center; color:var(--texto-tenue); margin:-14px 0 12px; font-size:.9rem; }
+    .info { scroll-margin-top:70px; display:flex; justify-content:space-between; gap:10px; max-width:400px; margin:0 auto 8px; font-size:.84rem; color:var(--texto-tenue); }
+    .info b { color:var(--texto); }
+    #marco { position:relative; max-width:400px; margin:0 auto; border-radius:var(--radio); overflow:hidden; border:1px solid var(--borde);
+      box-shadow:var(--sombra); user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; }
+    #lienzo { display:block; width:100%; height:auto; background:#2a1440; touch-action:none; cursor:pointer; outline:none; }
+    #lienzo.teclado:focus { outline:3px solid #ffc83a; outline-offset:-3px; }
+    .pantalla { position:absolute; inset:0; z-index:5; display:flex; flex-direction:column; align-items:center; justify-content:safe center; gap:9px;
+      text-align:center; background:rgba(22,9,38,.93); color:#fff; padding:14px 16px; overflow-y:auto; }
+    .pantalla h2 { margin:0; font-size:1.4rem; letter-spacing:-.02em; }
+    .pantalla p { margin:0; color:#e0d6ec; font-size:.88rem; line-height:1.45; max-width:320px; }
+    .pantalla .grande { font-size:3rem; font-weight:800; line-height:1; }
+    .pantalla .grande span { font-size:1.2rem; color:#c3b4d6; font-weight:700; }
+    .pantalla .emojis { font-size:1.02rem; letter-spacing:1px; line-height:1.35; max-width:300px; overflow-wrap:anywhere; }
+    .pantalla .etiq { font-size:.8rem; color:#cfc3de; }
+    .pantalla .acciones { display:flex; gap:9px; flex-wrap:wrap; justify-content:center; margin-top:4px; }
+    .portada { width:calc(100% + 32px); max-width:none; margin:-14px -16px 0; height:auto; aspect-ratio:18/8; object-fit:cover; object-position:50% 20%; flex:none; }
+    .pasos { text-align:left; font-size:.84rem; color:#f1eaf8; line-height:1.4; max-width:320px; margin:0; padding:0 0 0 1.2em; }
+    .pasos li { margin:3px 0; } .pasos b { color:#ffc83a; }
+    .oficial-tag, .libre-tag { font-weight:800; font-size:.74rem; padding:3px 10px; border-radius:99px; }
+    .oficial-tag { background:var(--verde); color:#04150b; } .libre-tag { background:rgba(255,255,255,.18); color:#fff; }
+    .balones, .canchas { display:flex; justify-content:center; gap:6px; }
+    .balones button { width:40px; height:40px; padding:2px; border:2px solid transparent; border-radius:50%; background:none; cursor:pointer; position:relative; }
+    .balones button img { width:100%; height:100%; display:block; }
+    .balones button[aria-pressed=true] { border-color:#ffc83a; }
+    .balones button.cerrado img { filter:grayscale(1) brightness(.4); }
+    .balones button.cerrado::after { content:"🔒"; position:absolute; inset:0; display:grid; place-items:center; font-size:.78rem; }
+    .canchas button { width:62px; height:46px; border:2px solid transparent; border-radius:9px; background-size:cover; background-position:50% 30%; cursor:pointer; }
+    .canchas button[aria-pressed=true] { border-color:#ffc83a; }
+    #txtBalon { font-size:.78rem; color:#cfc3de; min-height:1.2em; }
+    .oculto { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+  </style>
+</head>
+<body>
+
+  <header class="barra">
+    <a class="logo" href="../"><span class="pelota">⚽</span> Cascarita</a>
+    <span class="creced">Básquet</span>
+  </header>
+
+  <main class="contenedor">
+    <div class="encabezado"><h1>🏀 Básquet del día</h1></div>
+    <div class="sub">45 segundos, los mismos tiros para todos hoy.</div>
+
+    <div class="info" id="info"><span id="infoCond"></span><span>Tu mejor <b id="infoMejor">0</b></span></div>
+
+    <div id="marco">
+      <canvas id="lienzo" width="360" height="512" tabindex="0" role="img" aria-label="Cancha de básquet. Con teclado: mantén la barra espaciadora para cargar y suéltala para tirar."></canvas>
+    </div>
+    <div id="voz" class="oculto" aria-live="polite"></div>
+
+    <div class="anuncio">Espacio para anuncio</div>
+  </main>
+
+  <footer class="pie">
+    <a href="../">← Volver a Cascarita</a> · 🏀 los tiros son los mismos para todos hoy
+  </footer>
+
+  <script src="../assets/hub.js"></script>
+  <script src="motor.js"></script>
+  <script>
+  (function () {
+    const $ = id => document.getElementById(id);
+    const B = Basquet;
+
+    /* ================== El día ================== */
+
+    const nDia = Cascarita.numeroDia();
+    const claveHoy = "basquet:" + Cascarita.fechaHoy();
+    const rDia = Cascarita.rngDelDia("basquet");
+    const COND_HOY = B.CONDICIONES[Math.floor(rDia() * B.CONDICIONES.length)];
+    const GUION_HOY = B.guion(rDia, 60);
+    const META_GANAR = 65;                               // puntos para «ganar» el reto
+
+    const st = Object.assign({ dias: 0, mejor: 0, canastas: 0, racha: 0, maxRacha: 0, ultimoDia: null, balon: "clasico" }, Cascarita.cargar("basquet:stats", {}));
+    const guardarStats = () => Cascarita.guardar("basquet:stats", st);
+    let hoy = Cascarita.cargar(claveHoy, { hecho: false });
+
+    // Balones: solo cambian de color. Se abren con canastas acumuladas, también en partida libre.
+    const BALONES = [["clasico", "Clásico", 0], ["verde", "Verde", 0], ["azul", "Azul", 0], ["morado", "Morado", 50], ["blanco", "Blanco", 150], ["cereza", "Cereza", 400]];
+
+    /* ================== Estado ================== */
+
+    const partidaNueva = () => ({ t: 0, i: 0, pts: 0, racha: 0, mejorRacha: 0, tiros: "", chicharra: false });   // tiros: L limpia · C canasta · F falla
+    const juego = {
+      fase: "inicio",       // inicio | juego | tiempo | fin
+      tirador: "listo",     // listo | carga | aire | cambia
+      oficial: true, cond: COND_HOY, guion: GUION_HOY, p: partidaNueva(),
+      x: GUION_HOY[0].x, xDe: 0, reloj: 0, desde: 0, balon: null, avisos: [], chispas: [], red: 9, sacude: 0, apretado: false, zonas: {}, ensena: true
+    };
+    const tiro = () => juego.guion[Math.min(juego.p.i, juego.guion.length - 1)];
+    const zona = x => { const k = juego.cond.id + x; return juego.zonas[k] || (juego.zonas[k] = B.zona(x, juego.cond)); };
+
+    const img = {}, listo = im => im && im.complete && im.naturalWidth;
+    function carga(n, alCargar) {
+      if (img[n]) return; const i = new Image(); img[n] = i;
+      i.onload = () => { if (alCargar) alCargar(); if (!corre()) dibuja(); }; i.src = "img/" + n + ".webp";
+    }
+
+    /* ================== El balón en las manos ================== */
+
+    // Los cuadros 1–3 de El Bote traen pintado un balón naranja: se repinta con el color del que toca.
+    const MANOS = { 1: [57, 215, 33], 2: [118, 225, 29] }, TONO = { verde: [85, 1, 1], azul: [175, 1, 1], morado: [240, 1, 1], blanco: [0, 0, 1.5], cereza: [325, 1, .85], dorado: [20, 1.2, 1.25] };
+    const pintados = {};
+    function cuadro(n, color) {
+      const im = img["bote-" + n], m = MANOS[n], tono = TONO[color];
+      if (!m || !tono || !listo(im)) return im;
+      const k = n + color; if (pintados[k]) return pintados[k];
+      const c = document.createElement("canvas"); c.width = im.naturalWidth; c.height = im.naturalHeight;
+      const q = c.getContext("2d"); q.drawImage(im, 0, 0);
+      const [cx, cy, r] = m, x0 = Math.max(0, cx - r), y0 = cy - r, d = q.getImageData(x0, y0, r * 2, r * 2), a = d.data;
+      const g = tono[0] * Math.PI / 180, co = Math.cos(g), se = Math.sin(g), s = tono[1], l = tono[2];
+      const M = [.213 + co * .787 - se * .213, .715 - co * .715 - se * .715, .072 - co * .072 + se * .928, .213 - co * .213 + se * .143, .715 + co * .285 + se * .14, .072 - co * .072 - se * .283, .213 - co * .213 - se * .787, .715 - co * .715 + se * .715, .072 + co * .928 + se * .072];
+      for (let i = 0; i < a.length; i += 4) {
+        const px = i / 4 % (r * 2) + x0 - cx, py = Math.floor(i / 4 / (r * 2)) + y0 - cy;
+        if (px * px + py * py > r * r || a[i] - a[i + 2] < 50) continue;      // solo lo naranja: guantes y contorno se quedan
+        const R = a[i], G = a[i + 1], Bl = a[i + 2], v = [M[0] * R + M[1] * G + M[2] * Bl, M[3] * R + M[4] * G + M[5] * Bl, M[6] * R + M[7] * G + M[8] * Bl], gris = .3 * v[0] + .59 * v[1] + .11 * v[2];
+        for (let j = 0; j < 3; j++) a[i + j] = Math.max(0, Math.min(255, (gris + (v[j] - gris) * s) * l));
+      }
+      q.putImageData(d, x0, y0); return pintados[k] = c;
+    }
+
+    /* ================== Dibujo ================== */
+
+    const W = 360, H = 512, cv = $("lienzo"), ctx = cv.getContext("2d"), dpr = Math.min(2, window.devicePixelRatio || 1);
+    cv.width = W * dpr; cv.height = H * dpr; ctx.scale(dpr, dpr);
+    const quieto = !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
+    const FUENTE = "system-ui, sans-serif";
+    function caja(x, y, w, h, r) { ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x, y, w, h, r); else ctx.rect(x, y, w, h); }
+    function letra(t, x, y, tam, col, al, peso) {
+      ctx.font = (peso || 800) + " " + tam + "px " + FUENTE; ctx.textAlign = al || "center"; ctx.textBaseline = "alphabetic"; ctx.lineJoin = "round";
+      ctx.strokeStyle = "rgba(20,6,34,.9)"; ctx.lineWidth = tam > 22 ? 7 : 4; ctx.strokeText(t, x, y); ctx.fillStyle = col; ctx.fillText(t, x, y);
+    }
+    const enLlamas = () => juego.p.racha >= 3;
+
+    function canastaAtras() {
+      const A = B.ARO;
+      ctx.strokeStyle = "#150a22"; ctx.lineWidth = 15; ctx.beginPath(); ctx.moveTo(352, B.PISO + 2); ctx.lineTo(352, 176); ctx.lineTo(326, 160); ctx.stroke();   // poste
+      ctx.strokeStyle = "#7a35c9"; ctx.lineWidth = 9; ctx.stroke();
+      ctx.fillStyle = "#ffb52e"; ctx.fillRect(347.5, 330, 9, 70);
+      if (listo(img.tablero)) ctx.drawImage(img.tablero, 286, 104, 62, 108);
+      ctx.strokeStyle = "#150a22"; ctx.lineWidth = 7; ctx.beginPath(); ctx.moveTo(A.x + A.r, A.y); ctx.lineTo(306, A.y - 2); ctx.stroke();
+      ctx.strokeStyle = "#ff5a2b"; ctx.lineWidth = 3.4; ctx.stroke();
+      aro(Math.PI, 2 * Math.PI);                                       // la mitad de atrás del aro
+    }
+    function aro(a, b) {
+      ctx.strokeStyle = "#150a22"; ctx.lineWidth = 7; ctx.beginPath(); ctx.ellipse(B.ARO.x, B.ARO.y, B.ARO.r, 6, 0, a, b); ctx.stroke();
+      ctx.strokeStyle = "#ff5a2b"; ctx.lineWidth = 3.6; ctx.stroke();
+    }
+    function canastaAdelante() {
+      const A = B.ARO, t = juego.red, k = t < .7 ? Math.sin(t * 16) * Math.exp(-t * 5) : 0, alto = 34 + k * 9, abre = 12 + k * 4, mece = k * 3;
+      const lado = f => [A.x - A.r + 2 + f * (2 * A.r - 4), A.x - abre + mece + f * 2 * abre];   // arriba y abajo de cada hilo
+      for (const [col, an] of [["#150a22", 3.6], ["#f4f0fa", 1.7]]) {
+        ctx.strokeStyle = col; ctx.lineWidth = an; ctx.beginPath();
+        for (let i = 0; i <= 5; i++) {
+          const [a1] = lado(i / 5), b1 = lado(Math.min(1, i / 5 + .4))[1], b2 = lado(Math.max(0, i / 5 - .4))[1];
+          ctx.moveTo(a1, A.y + 4); ctx.lineTo(b1, A.y + alto); ctx.moveTo(a1, A.y + 4); ctx.lineTo(b2, A.y + alto);
+        }
+        ctx.stroke();
+      }
+      aro(0, Math.PI);
+    }
+    function pelota(b, color, r) {
+      const im = img["balon-" + color]; if (!listo(im)) return;
+      ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(b.giro || 0); ctx.drawImage(im, -r, -r, 2 * r, 2 * r); ctx.restore();
+    }
+    function elBote() {
+      const t = juego.reloj - juego.desde, T = juego.tirador, color = tiro().oro ? "dorado" : st.balon;
+      let n = 1, sube = 0, x = juego.x;
+      if (T === "carga") { n = 2; sube = -Math.min(1, t * 6) * 3; }
+      else if (T === "aire") { n = t < .16 ? 4 : t < .42 ? 5 : 6; }
+      else if (T === "cambia") { const k = Math.min(1, t / .22); x = juego.xDe + (juego.x - juego.xDe) * k; sube = quieto ? 0 : Math.sin(k * Math.PI) * 14; }
+      else sube = quieto ? 0 : Math.abs(Math.sin(juego.reloj * 5)) * 2;
+      const im = cuadro(n, color); if (!im || !(im.naturalWidth || im.width) || (im.complete === false)) return;
+      const h = 184, w = h * 191 / 340;
+      ctx.fillStyle = "rgba(20,5,35,.35)"; ctx.beginPath(); ctx.ellipse(x, B.PISO, 30, 7, 0, 0, 7); ctx.fill();
+      ctx.drawImage(im, x - w * .47, B.PISO - 158 - sube, w, h);
+      if (tiro().oro && (T === "listo" || T === "carga")) letra("dorado ×2", x, B.PISO - 122, 13, "#ffd23a");
+    }
+    function tableroPuntos() {
+      const p = juego.p, q = Math.max(0, B.DUR - p.t), prisa = q <= 5 && juego.fase === "juego";
+      ctx.fillStyle = "rgba(16,6,28,.9)"; ctx.strokeStyle = enLlamas() ? "#ff8a1f" : "#8a4be0"; ctx.lineWidth = 2.5; caja(10, 10, 176, 56, 10); ctx.fill(); ctx.stroke();
+      ctx.textBaseline = "alphabetic"; ctx.textAlign = "center"; ctx.fillStyle = "#cbb8e6"; ctx.font = "600 11.5px " + FUENTE; ctx.fillText("Tiempo", 54, 26); ctx.fillText("Puntos", 140, 26);
+      ctx.font = "800 28px " + FUENTE; ctx.fillStyle = prisa ? "#ff6a5a" : "#ffd23a"; ctx.fillText(q < 10 && juego.fase === "juego" ? q.toFixed(1) : String(Math.ceil(q)), 54, 55);
+      ctx.fillStyle = "#fff"; ctx.fillText(String(p.pts), 140, 55);
+      ctx.fillStyle = "#5b3a86"; ctx.fillRect(97, 20, 1.5, 36);
+      if (enLlamas()) letra("🔥 En llamas, ×2", 98, 85, 13, "#ffb45a");
+      else if (p.racha === 2) letra("2 seguidas: una más", 98, 85, 13, "#fff");
+      if (juego.cond.viento && juego.fase === "juego") {
+        const v = tiro().viento, n = Math.abs(v) > .78 ? 3 : Math.abs(v) > .56 ? 2 : 1;
+        letra("viento " + (v > 0 ? "»".repeat(n) : "«".repeat(n)), 222, 106, 15, "#fff");
+      }
+    }
+    function barraTiro() {
+      const x0 = 30, an = 300, y = 462, h = 20, z = zona(juego.x), X = v => x0 + v * an;
+      ctx.fillStyle = "rgba(16,6,28,.92)"; caja(x0 - 5, y - 5, an + 10, h + 10, 10); ctx.fill();
+      ctx.fillStyle = "#4a3566"; ctx.fillRect(x0, y, an, h);
+      if (z) {
+        ctx.fillStyle = "#e0a11c"; ctx.fillRect(X(z.entra[0]), y, X(z.entra[1]) - X(z.entra[0]), h);
+        ctx.fillStyle = "#22d06b"; ctx.fillRect(X(z.limpia[0]), y, X(z.limpia[1]) - X(z.limpia[0]), h);
+      }
+      const v = juego.tirador === "carga" ? B.barra(juego.cargando, juego.cond) : juego.tirador === "aire" ? juego.ultima : 0;
+      if (v || juego.tirador === "carga") { ctx.fillStyle = "#fff"; ctx.strokeStyle = "#150a22"; ctx.lineWidth = 2; caja(X(v) - 3.5, y - 7, 7, h + 14, 3); ctx.fill(); ctx.stroke(); }
+      if (juego.ensena && juego.tirador !== "aire") letra(juego.tirador === "carga" ? "Suelta en lo verde" : "Mantén para cargar", W / 2, 505, 14, "#fff");
+    }
+    function dibuja() {
+      ctx.save();
+      if (juego.sacude > 0 && !quieto) ctx.translate(Math.sin(juego.sacude * 80) * juego.sacude * 7, 0);
+      const f = img["cancha-" + juego.cond.id];
+      if (listo(f)) ctx.drawImage(f, 0, 0, W, H); else { ctx.fillStyle = "#2a1440"; ctx.fillRect(0, 0, W, H); }
+      ctx.fillStyle = "rgba(18,6,32,.24)"; ctx.fillRect(0, 0, W, H);      // un velo, para que resalten la canasta y El Bote
+      // la línea de tres
+      ctx.strokeStyle = "rgba(20,6,34,.55)"; ctx.lineWidth = 7; ctx.beginPath(); ctx.moveTo(B.LINEA3 + 6, B.PISO - 14); ctx.lineTo(B.LINEA3 - 10, B.PISO + 20); ctx.stroke();
+      ctx.strokeStyle = "#fff"; ctx.lineWidth = 4; ctx.stroke();
+      letra("3", B.LINEA3 - 28, B.PISO + 17, 15, "#fff"); letra("2", B.LINEA3 + 17, B.PISO + 17, 15, "#fff");
+      canastaAtras();
+      const b = juego.balon, fuego = juego.fuego;
+      if (b && !b.fin) {
+        if (fuego && !quieto) for (const [i, e] of juego.estela.entries()) { const k = i / juego.estela.length; ctx.globalAlpha = k * .6; ctx.fillStyle = k > .7 ? "#ffd23a" : "#ff6a1f"; ctx.beginPath(); ctx.arc(e[0], e[1], 13 * k, 0, 7); ctx.fill(); }
+        ctx.globalAlpha = 1;
+        if (!(b.dentro && b.y > B.ARO.y + 40)) pelota(b, juego.color, 13);
+      }
+      canastaAdelante();
+      if (b && !b.fin && b.dentro && b.y > B.ARO.y + 40) pelota(b, juego.color, 13);
+      if (juego.fase !== "fin") elBote();
+      for (const c of juego.chispas) { ctx.globalAlpha = Math.max(0, c.v / .7); ctx.fillStyle = c.col; ctx.fillRect(c.x - 2, c.y - 2, 4, 4); }
+      ctx.globalAlpha = 1;
+      if (juego.fase !== "fin") { tableroPuntos(); if (juego.fase === "juego") barraTiro(); }
+      ctx.restore();
+      for (const a of juego.avisos) {
+        const k = Math.min(1, a.t / .15), sale = Math.max(0, a.t - a.dura + .25) * 4;
+        ctx.save(); ctx.globalAlpha = Math.max(0, Math.min(1, k * 1.4) - sale); ctx.translate(a.x, a.y - (quieto ? 0 : a.t * 16)); const s = quieto ? 1 : .6 + k * .4; ctx.scale(s, s);
+        letra(a.txt, 0, 0, a.tam, a.col); if (a.sub) letra(a.sub, 0, 19, 13.5, "#fff"); ctx.restore();
+      }
+      if (juego.fase === "tiempo") { ctx.fillStyle = "rgba(16,6,28,.45)"; ctx.fillRect(0, 0, W, H); letra(juego.p.chicharra ? "¡Sobre la chicharra!" : "¡Tiempo!", W / 2, 285, juego.p.chicharra ? 33 : 44, "#ffd23a"); }
+    }
+
+    /* ================== Lógica ================== */
+
+    function vibra(p) { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) {} }
+    function cambia(t) { juego.tirador = t; juego.desde = juego.reloj; }
+    function guardarCurso() { if (juego.oficial) { hoy = { hecho: false, curso: juego.p }; Cascarita.guardar(claveHoy, hoy); } }
+
+    function empezar(oficial, seguir) {
+      juego.oficial = oficial;
+      juego.cond = oficial ? COND_HOY : juego.condLibre || COND_HOY;
+      juego.guion = oficial ? GUION_HOY : B.guion(Math.random, 60);
+      juego.p = oficial && seguir && hoy.curso ? Object.assign(partidaNueva(), hoy.curso) : partidaNueva();
+      carga("cancha-" + juego.cond.id);
+      Object.assign(juego, { fase: "juego", x: tiro().x, balon: null, avisos: [], chispas: [], estela: [], red: 9, sacude: 0, apretado: false, ensena: true, reloj: 0, desde: 0 });
+      cambia("listo"); quitarPantalla(); pintarInfo(); cv.focus({ preventScroll: true });
+      $("info").scrollIntoView({ block: "start", behavior: quieto ? "auto" : "smooth" });
+      if (!raf) { ultimo = performance.now(); raf = requestAnimationFrame(ciclo); }
+    }
+    const ahora = e => (e && e.timeStamp) || performance.now();
+    function apretar(t) {
+      if (juego.fase !== "juego") return;
+      juego.apretado = true;
+      if (juego.tirador === "listo") { juego.t0 = t; juego.cargando = 0; cambia("carga"); }
+    }
+    function soltar(t) {
+      juego.apretado = false;
+      if (juego.fase !== "juego" || juego.tirador !== "carga") return;
+      const s = Math.max(0, (t - juego.t0) / 1000 - 0.012);            // lo que se ve en pantalla va un cuadro atrás del dedo
+      if (s < 0.09) { cambia("listo"); return; }                       // un toque rápido no es un tiro
+      tirar(B.barra(s, juego.cond));
+    }
+    function tirar(v) {
+      const g = tiro(), p = juego.p;
+      juego.ultima = v; juego.balon = B.crear(g.x, v, juego.cond, g.viento); juego.acum = 0; juego.estela = [];
+      juego.fuego = enLlamas(); juego.color = g.oro ? "dorado" : st.balon; juego.visto = false; juego.golpe = false;
+      cambia("aire");
+      if (juego.oficial) { const q = Object.assign({}, p, { i: p.i + 1, racha: 0, tiros: p.tiros + "F" }); hoy = { hecho: false, curso: q }; Cascarita.guardar(claveHoy, hoy); }   // si recargas con el tiro en el aire, cuenta como falla
+    }
+    function decidido() {
+      const b = juego.balon, g = tiro(), p = juego.p, r = { dentro: b.dentro, limpia: b.dentro && !b.toco && !b.tablero };
+      const chicharra = p.t >= B.DUR, pts = B.puntosDe(r, { x: g.x, oro: g.oro, racha: p.racha, chicharra }, juego.cond);
+      juego.visto = true; p.i++; p.pts += pts; p.tiros += r.limpia ? "L" : r.dentro ? "C" : "F";
+      if (r.dentro) {
+        p.racha++; p.mejorRacha = Math.max(p.mejorRacha, p.racha); st.canastas++; juego.red = 0; juego.ensena = p.i < 2;
+        if (chicharra) p.chicharra = true;
+        const extra = [g.oro ? "dorado" : "", juego.fuego ? "en llamas" : "", b.tablero ? "de tablero" : ""].filter(Boolean).join(", ");
+        juego.avisos.push({ txt: "+" + pts, sub: r.limpia ? "¡Limpia!" + (extra ? " " + extra : "") : extra, x: 236, y: 158, tam: pts >= 6 ? 38 : 30, col: pts >= 6 ? "#ffd23a" : "#7dffb0", t: 0, dura: 1.05 });
+        if (p.racha === 3) juego.avisos.push({ txt: "¡En llamas!", x: W / 2, y: 330, tam: 32, col: "#ff9a3d", t: 0, dura: 1.1 });
+        for (let i = 0; i < (r.limpia ? 22 : 10) && !quieto; i++) { const a = Math.random() * 6.3, v = 50 + Math.random() * 130; juego.chispas.push({ x: B.ARO.x, y: B.ARO.y + 20, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 40, v: .7, col: ["#ffd23a", "#ff8a1f", "#fff", "#a86bff"][i % 4] }); }
+        vibra(r.limpia ? [18, 30, 18] : 15);
+      } else {
+        if (p.racha >= 3) juego.avisos.push({ txt: "Se apagó la racha", x: 236, y: 158, tam: 17, col: "#ffb0a0", t: 0, dura: 1 });
+        else juego.avisos.push({ txt: juego.ultima > B.optimo(g.x) ? "Larga" : "Corta", x: 236, y: 158, tam: 20, col: "#ffc9c0", t: 0, dura: .8 });
+        p.racha = 0;
+      }
+      if (p.t >= B.DUR) { acabar(); return; }
+      guardarCurso();
+      juego.xDe = juego.x; juego.x = tiro().x; cambia("cambia");
+    }
+    function acabar() { juego.fase = "tiempo"; juego.reloj = 0; juego.apretado = false; vibra([60, 40, 120]); $("voz").textContent = "Tiempo. " + juego.p.pts + " puntos."; if (juego.oficial) cerrarOficial(); else { st.mejor = Math.max(st.mejor, juego.p.pts); guardarStats(); } }
+
+    function paso(dt, t) {
+      juego.reloj += dt; juego.red += dt;
+      if (juego.sacude > 0) juego.sacude = Math.max(0, juego.sacude - dt * 1.6);
+      for (const c of juego.chispas) { c.x += c.vx * dt; c.y += c.vy * dt; c.vy += 300 * dt; c.v -= dt; }
+      juego.chispas = juego.chispas.filter(c => c.v > 0);
+      for (const a of juego.avisos) a.t += dt;
+      juego.avisos = juego.avisos.filter(a => a.t < a.dura);
+      const b = juego.balon;
+      if (b && !b.fin) {
+        juego.acum += dt;
+        while (juego.acum >= B.PASO && !b.fin) { B.paso(b); juego.acum -= B.PASO; }
+        juego.estela.push([b.x, b.y]); if (juego.estela.length > 14) juego.estela.shift();
+        if (!juego.golpe && (b.toco || b.tablero) && !b.dentro) { juego.golpe = true; juego.sacude = .22; vibra(8); }
+      }
+      if (juego.fase === "tiempo") { if (juego.reloj > 1.5) terminar(); return; }
+      if (juego.fase !== "juego") return;
+      const p = juego.p; p.t = Math.min(B.DUR, p.t + dt);
+      if (juego.tirador === "carga") juego.cargando = Math.max(0, (t - juego.t0) / 1000);
+      if (juego.tirador === "cambia" && juego.reloj - juego.desde > .22) { cambia("listo"); if (juego.apretado) apretar(t); }
+      if (juego.tirador === "aire") { if (b.decidido && !juego.visto) decidido(); }
+      else if (p.t >= B.DUR) acabar();                                 // sin balón en el aire, se acabó
+    }
+
+    let ultimo = 0, raf = null;
+    function corre() { return juego.fase === "juego" || juego.fase === "tiempo"; }
+    function ciclo(ts) {
+      raf = null;
+      const dt = Math.max(0, Math.min(0.05, (ts - ultimo) / 1000)); ultimo = ts;
+      paso(dt, ts);
+      if (corre()) { dibuja(); raf = requestAnimationFrame(ciclo); }
+    }
+
+    /* ================== Controles: mantener y soltar ================== */
+
+    cv.addEventListener("pointerdown", e => {
+      if (juego.dedo != null) return;
+      juego.dedo = e.pointerId; cv.classList.remove("teclado"); try { cv.setPointerCapture(e.pointerId); } catch (er) {}
+      apretar(ahora(e));
+    });
+    cv.addEventListener("pointerup", e => { if (e.pointerId === juego.dedo) { juego.dedo = null; soltar(ahora(e)); } });
+    const cancelar = () => { juego.dedo = null; juego.apretado = false; if (juego.tirador === "carga") cambia("listo"); };
+    cv.addEventListener("pointercancel", cancelar);
+    cv.addEventListener("contextmenu", e => e.preventDefault());
+    const tecla = e => e.key === " " || e.key === "Enter";
+    cv.addEventListener("keydown", e => { if (!tecla(e)) return; e.preventDefault(); if (e.repeat) return; cv.classList.add("teclado"); apretar(ahora(e)); });
+    cv.addEventListener("keyup", e => { if (tecla(e)) { e.preventDefault(); soltar(ahora(e)); } });
+    cv.addEventListener("blur", () => { if (juego.apretado) cancelar(); });
+    document.addEventListener("visibilitychange", () => {               // al cambiar de pestaña, el reloj se detiene
+      if (document.hidden) { cancelar(); if (raf) cancelAnimationFrame(raf); raf = null; }
+      else if (!raf && corre()) { ultimo = performance.now(); raf = requestAnimationFrame(ciclo); }
+    });
+
+    /* ================== Final ================== */
+
+    const cuenta = (t, ...l) => [...t].filter(c => l.includes(c)).length;
+    const marcaDe = t => [...t].map(c => c === "L" ? "🟢" : c === "C" ? "🟠" : "⚫").join("");
+    function cerrarOficial() {
+      const p = juego.p, puntaje = B.puntaje(p.pts);
+      hoy = { hecho: true, pts: p.pts, puntaje, tiros: p.tiros }; Cascarita.guardar(claveHoy, hoy);
+      st.dias++; st.mejor = Math.max(st.mejor, p.pts);
+      st.racha = st.ultimoDia === nDia - 1 ? st.racha + 1 : 1; st.maxRacha = Math.max(st.maxRacha, st.racha); st.ultimoDia = nDia;
+      guardarStats();
+      Cascarita.guardarResultado("basquet", { fecha: Cascarita.fechaHoy(), dia: nDia, puntaje, gano: p.pts >= META_GANAR });
+    }
+    function terminar() { juego.fase = "fin"; juego.balon = null; juego.avisos = []; juego.chispas = []; pintarInfo(); dibuja(); pantallaFin(); }
+
+    /* ================== Pantallas ================== */
+
+    function pintarInfo() { $("infoCond").innerHTML = `${juego.cond.ic} <b>${juego.cond.nom}</b>`; $("infoMejor").textContent = st.mejor; }
+    function quitarPantalla() { const p = document.querySelector(".pantalla"); if (p) p.remove(); }
+    function pantalla(html) { quitarPantalla(); const p = document.createElement("div"); p.className = "pantalla"; p.innerHTML = html; $("marco").appendChild(p); }
+    const al = (id, f) => { const b = $(id); if (b) b.addEventListener("click", f); };
+
+    function selectorBalones() {
+      return `<div class="balones" role="group" aria-label="Tu balón">${BALONES.map(([id, n, k]) => {
+        const c = st.canastas < k;
+        return `<button type="button" data-b="${id}" class="${c ? "cerrado" : ""}" aria-pressed="${st.balon === id}" aria-label="${n}${c ? ", se abre con " + k + " canastas" : ""}"><img src="img/balon-${id}.webp" alt=""></button>`;
+      }).join("")}</div><div id="txtBalon"></div>`;
+    }
+    function activarBalones() {
+      const botones = [...document.querySelectorAll(".balones button")];
+      const txt = () => { const b = BALONES.find(x => x[0] === st.balon), sig = BALONES.find(x => x[2] > st.canastas); $("txtBalon").textContent = "Tu balón: " + b[1] + (sig ? `. Llevas ${st.canastas} de ${sig[2]} canastas para el próximo` : ""); };
+      txt();
+      botones.forEach(b => b.addEventListener("click", () => {
+        const d = BALONES.find(x => x[0] === b.dataset.b);
+        if (st.canastas < d[2]) { $("txtBalon").textContent = `${d[1]} se abre con ${d[2]} canastas; llevas ${st.canastas}`; return; }
+        st.balon = d[0]; guardarStats(); botones.forEach(o => o.setAttribute("aria-pressed", String(o === b))); txt(); dibuja();
+      }));
+    }
+    // En partida libre eliges cancha (cada una con su truco)
+    function selectorCanchas() {
+      const a = (juego.condLibre || COND_HOY).id;
+      return `<div class="canchas" role="group" aria-label="Cancha para la partida libre">${B.CONDICIONES.map(c => `<button type="button" data-c="${c.id}" aria-pressed="${c.id === a}" aria-label="${c.nom}" title="${c.nom}" style="background-image:url(img/cancha-${c.id}.webp)"></button>`).join("")}</div>`;
+    }
+    function activarCanchas() {
+      const l = [...document.querySelectorAll(".canchas button")];
+      l.forEach(b => b.addEventListener("click", () => { juego.condLibre = B.CONDICIONES.find(c => c.id === b.dataset.c); l.forEach(o => o.setAttribute("aria-pressed", String(o === b))); const t = $("txtCancha"); if (t) t.textContent = juego.condLibre.nom + ". " + juego.condLibre.desc; }));
+    }
+
+    function pantallaInicio() {
+      const ofi = !hoy.hecho, sigue = !!(ofi && hoy.curso), c = COND_HOY;
+      pantalla(`
+        <img class="portada" src="img/portada.webp" alt="El Bote, el balón de básquet de Cascarita" width="720" height="400">
+        <span class="${ofi ? "oficial-tag" : "libre-tag"}">${ofi ? "Partida oficial #" + nDia : "Tu oficial de hoy: " + hoy.pts + " puntos"}</span>
+        <p id="txtCancha">${ofi ? `<b style="color:#ffc83a">${c.ic} Hoy: ${c.nom}.</b> ` : c.nom + ". "}${c.desc}</p>
+        ${ofi ? "" : selectorCanchas()}
+        <div class="acciones">${ofi ? `<button class="boton boton-primario" id="btnJugar">${sigue ? "Seguir mi partida" : "Jugar"}</button>` : '<button class="boton boton-primario" id="btnLibre">Partida libre</button>'}</div>
+        <ol class="pasos">
+          <li><b>Mantén</b> el dedo para cargar y <b>suelta en lo verde</b>: entra limpia y suma 1 extra.</li>
+          <li>Con <b>3 seguidas</b> entras en llamas y con el <b>balón dorado</b> también vale doble.</li>
+          <li>Si el balón va en el aire cuando se acaba el tiempo, cuenta: <b>sobre la chicharra</b> vale más.</li>
+        </ol>
+        ${selectorBalones()}`);
+      activarBalones(); activarCanchas();
+      al("btnJugar", () => empezar(true, sigue)); al("btnLibre", () => empezar(false));
+    }
+
+    function pantallaFin() {
+      const p = juego.p, puntaje = B.puntaje(p.pts), n = p.tiros.length, dentro = cuenta(p.tiros, "L", "C"), limpias = cuenta(p.tiros, "L");
+      const frase = p.pts >= 140 ? "¡Leyenda de la duela!" : p.pts >= 110 ? "¡Mano caliente!" : p.pts >= 85 ? "¡Qué partidazo!" : p.pts >= META_GANAR ? "¡Buena partida!" : p.pts >= 40 ? "Ya le vas agarrando" : "Hoy el aro se hizo chiquito";
+      pantalla(`
+        <span class="${juego.oficial ? "oficial-tag" : "libre-tag"}">${juego.oficial ? "Partida oficial #" + nDia : "Partida libre"}</span>
+        <h2>${frase}</h2>
+        <div class="grande">${p.pts} <span>puntos</span></div>
+        <div class="emojis">${marcaDe(p.tiros)}</div>
+        <div class="etiq">🟢 limpia · 🟠 canasta · ⚫ falla</div>
+        <p>${dentro} de ${n} adentro, ${limpias} limpia${limpias === 1 ? "" : "s"}. Mejor racha: ${p.mejorRacha}.${p.chicharra ? " <b>¡Y una sobre la chicharra!</b>" : ""}</p>
+        ${juego.oficial ? `<p><b>${puntaje}</b> puntos para el ranking</p>` : ""}
+        <div class="acciones">${juego.oficial ? '<button class="boton boton-primario" id="btnCompartir">Compartir</button><button class="boton" id="btnRanking">Ver ranking</button>' : ""}
+          <button class="boton${juego.oficial ? "" : " boton-primario"}" id="btnLibre">${juego.oficial ? "Partida libre" : "Otra vez"}</button></div>
+        <p id="txtCancha">Elige cancha para la libre:</p>${selectorCanchas()}
+        ${selectorBalones()}`);
+      activarBalones(); activarCanchas();
+      al("btnRanking", () => Cascarita.abrirRanking("basquet"));
+      al("btnCompartir", () => {
+        const t = `Cascarita 🏀 Básquet #${nDia} ${COND_HOY.ic}  ${p.pts} puntos${p.chicharra ? " ⏰" : ""}\n${marcaDe(p.tiros)}\nHoy: ${COND_HOY.nom}. ¿Me ganas en 45 segundos?`;
+        Cascarita.compartir(t, location.origin + location.pathname, { titulo: "🏀 Básquet del día #" + nDia, emoji: COND_HOY.ic, grande: p.pts + " puntos",
+          lineas: [dentro + " de " + n + " adentro · " + limpias + " limpias", "Mejor racha: " + p.mejorRacha + (p.chicharra ? " · sobre la chicharra" : ""), COND_HOY.ic + " " + COND_HOY.nom], reto: "¿Me ganas en 45 segundos?" });
+      });
+      al("btnLibre", () => empezar(false));
+    }
+
+    /* ================== Arranque ================== */
+
+    if (hoy.curso) juego.p = Object.assign(partidaNueva(), hoy.curso);
+    ["cancha-" + COND_HOY.id, "tablero", "bote-1", "bote-2", "bote-4", "bote-5", "bote-6", "balon-dorado"].concat(BALONES.map(b => "balon-" + b[0])).forEach(n => carga(n));
+    pintarInfo(); dibuja(); pantallaInicio();
+
+    // gancho mínimo para pruebas automatizadas
+    window.__bas = { juego, empezar, tirar, paso, st, zona, tiro };
+  })();
+  </script>
+</body>
+</html>
