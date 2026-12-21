@@ -29,6 +29,9 @@
 @media (max-height: 700px) { .pantalla { gap: 8px; padding: 12px 14px 16px; } .pantalla img { max-height: 84px; width: auto; } .pantalla h2 { font-size: 27px; } .pantalla .puntos { font-size: 58px; } .pantalla .acciones { flex-wrap: nowrap; gap: 9px; } .pantalla .acciones .b { padding-inline: 16px; } }
 @media (max-height: 600px) { .pantalla { padding-bottom: 50px; } }
 
+/* Los avisos de instalar y de notificaciones esperan a que termine la partida */
+body:has(#marco):not(:has(.pantalla)) .promo-app { visibility: hidden; pointer-events: none; }
+
 .teclas { display: none; }
 @media (hover: hover) and (pointer: fine) { .teclas { display: block; } }
 
