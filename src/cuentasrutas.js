@@ -25,6 +25,8 @@ const json = (o, status = 200, extra = {}) => new Response(JSON.stringify(o), {
 const ipDe = (req) => req.headers.get("cf-connecting-ip") || "sin-ip";
 
 // ── Consultas ─────────────────────────────────────────────────────────────────────────────────
+// Correo del admin Y confirmado (escribir el correo del admin al registrarse no basta).
+const esDueno = (env, yo) => !!(yo && yo.verificado && yo.email && String(env.ADMIN_EMAILS || "").toLowerCase().split(",").map(x => x.trim()).includes(String(yo.email).toLowerCase()));
 const COLS = "id, email, nombre, avatar, usuario, usuario_llave, avatar_id, club, pass_hash, pass_sal, pass_iter, verificado, google_sub, usuario_cambio, COALESCE(oculto,0) AS oculto";
 const filaPorId = (env, id) => env.cascarita.prepare(`SELECT ${COLS} FROM usuarios WHERE id = ?`).bind(id).first();
 const filaPorCorreo = (env, c) => env.cascarita.prepare(`SELECT ${COLS} FROM usuarios WHERE email = ?`).bind(normalizarCorreo(c)).first();
@@ -154,7 +156,7 @@ export async function rutasCuenta(request, env, url, ctx, deps) {
       });
     }
     if (p === "/api/cuenta/usuario") {
-      const v = validarUsuario(url.searchParams.get("u"));
+      const v = validarUsuario(url.searchParams.get("u"), esDueno(env, yo));
       if (!v.ok) return json({ libre: false, error: v.error });
       const ya = await filaPorLlave(env, v.llave);
       const libre = !ya || !!(yo && ya.id === yo.id);
@@ -273,7 +275,7 @@ export async function rutasCuenta(request, env, url, ctx, deps) {
     // Sirve para COMPLETAR el perfil (Google por primera vez: usuario obligatorio) y para EDITARLO.
     const sets = [], vals = [];
     if (b.usuario != null && b.usuario !== yo.usuario) {
-      const vu = validarUsuario(b.usuario); if (!vu.ok) return json({ error: vu.error, campo: "usuario" }, 400);
+      const vu = validarUsuario(b.usuario, esDueno(env, yo)); if (!vu.ok) return json({ error: vu.error, campo: "usuario" }, 400);
       if (yo.usuario && vu.llave !== yo.usuario_llave) {   // solo cambiar mayúsculas no cuenta como cambio
         const ult = Date.parse(yo.usuario_cambio || "");   // ISO con Z (lo escribe esta misma ruta)
         if (Number.isFinite(ult) && Date.now() - ult < 30 * 86400e3) {

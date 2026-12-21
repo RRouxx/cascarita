@@ -53,12 +53,13 @@ export const RESERVADOS = ["admin", "administrador", "root", "soporte", "support
   "null", "undefined", "anonimo", "jugador", "rroux"];
 const GROSERIAS = ["puto", "puta", "pendejo", "verga", "chinga", "culero", "mamada", "joto", "marica",
   "nazi", "hitler", "pito", "panocha", "cogid", "mierda"];
-export function validarUsuario(u) {
+// `dueno`: el admin con correo confirmado sí puede usar un nombre reservado (RRoux es de RRoux).
+export function validarUsuario(u, dueno) {
   const s = String(u == null ? "" : u).trim();
   if (!/^[A-Za-z0-9_]{3,20}$/.test(s)) return { ok: false, error: "De 3 a 20 caracteres: solo letras, números o guion bajo." };
   const llave = s.toLowerCase();
   const plano = llave.replace(/_/g, "");
-  if (RESERVADOS.some(r => plano === r || plano.startsWith(r))) return { ok: false, error: "Ese nombre está reservado. Elige otro." };
+  if (!dueno && RESERVADOS.some(r => plano === r || plano.startsWith(r))) return { ok: false, error: "Ese nombre está reservado. Elige otro." };
   if (GROSERIAS.some(g => plano.includes(g))) return { ok: false, error: "Ese nombre no está permitido. Elige otro." };
   return { ok: true, usuario: s, llave };
 }

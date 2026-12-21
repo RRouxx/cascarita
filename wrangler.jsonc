@@ -37,12 +37,11 @@
 		// Turnstile (anti-bot en comentarios). Site key es PÚBLICA. El SECRET va con: wrangler secret put TURNSTILE_SECRET
 		"TURNSTILE_SITEKEY": "0x4AAAAAAEM_4mwDJ9Yvf7eG"
 	},
-	// 👤 Correo de las cuentas (confirmar correo y recuperar contraseña). Se activa cuando el dominio
-	// cascaritas.com.mx esté dado de alta en Cloudflare Email Service (Email → Email Sending). Sin esto
-	// las cuentas funcionan igual; solo no se mandan correos. Descomentar al activarlo:
-	// "send_email": [
-	// 	{ "name": "EMAIL", "allowed_sender_addresses": ["cuentas@cascaritas.com.mx"] }
-	// ],
+	// 👤 Correo de las cuentas (confirmar correo y recuperar contraseña). El dominio cascaritas.com.mx está dado
+	// de alta en Cloudflare Email Sending desde el 2026-12-21. Solo se puede mandar desde cuentas@.
+	"send_email": [
+		{ "name": "EMAIL", "allowed_sender_addresses": ["cuentas@cascaritas.com.mx"] }
+	],
 	// Crons (UTC): 15:00 = aviso del día (9am CDMX). El resto (cada hora en la ventana de
 	// partidos) = recordatorio de quiniela antes del primer partido (1 vez por día CDMX).
 	"triggers": {
