@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="google-adsense-account" content="ca-pub-2452147421495188">
   <title>Cascarita — el reto diario del fútbol mexicano</title>
-  <meta name="description" content="28 juegos gratis de la Liga MX: adivina al futbolista del día, arma tu draft, quiniela con amigos y más. Un reto nuevo cada día, sin registro.">
+  <meta name="description" content="29 juegos gratis de la Liga MX: adivina al futbolista del día, arma tu draft, quiniela con amigos y más. Un reto nuevo cada día, sin registro.">
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/assets/icon-180.png">
   <link rel="manifest" href="/manifest.webmanifest">
@@ -16,15 +16,15 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Cascarita">
   <meta property="og:title" content="Cascarita — el reto diario del fútbol mexicano">
-  <meta property="og:description" content="28 juegos gratis de la Liga MX. Un reto nuevo cada día: adivina al futbolista, arma tu draft, compite en el ranking. Sin registro.">
-  <meta property="og:image" content="https://cascaritas.com.mx/assets/og.png?v=2">
+  <meta property="og:description" content="29 juegos gratis de la Liga MX. Un reto nuevo cada día: adivina al futbolista, arma tu draft, compite en el ranking. Sin registro.">
+  <meta property="og:image" content="https://cascaritas.com.mx/assets/og.png?v=3">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:url" content="https://cascaritas.com.mx/">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Cascarita — el reto diario del fútbol mexicano">
-  <meta name="twitter:description" content="27 juegos gratis de la Liga MX. Un reto nuevo cada día: adivina al jugador, arma tu quinteto de la jornada, compite en el ranking. Sin registro.">
-  <meta name="twitter:image" content="https://cascaritas.com.mx/assets/og.png?v=2">
+  <meta name="twitter:description" content="29 juegos gratis de la Liga MX. Un reto nuevo cada día: adivina al jugador, arma tu quinteto de la jornada, compite en el ranking. Sin registro.">
+  <meta name="twitter:image" content="https://cascaritas.com.mx/assets/og.png?v=3">
   <link rel="stylesheet" href="assets/hub.css">
   <style>
     /* Marcadores en vivo (Liga MX · ESPN) */
@@ -143,6 +143,7 @@
       <button class="tabp" data-cat="adivina">🧠 Adivina</button>
       <button class="tabp" data-cat="manager">🎮 Manager</button>
       <button class="tabp" data-cat="habilidad">⚡ Habilidad</button>
+      <button class="tabp" data-cat="deportes">🎳 Más deportes</button>
       <button class="tabp" data-cat="casual">👀 Para todos</button>
       <button class="tabp" data-cat="todos">🕹️ Todos</button>
     </div>
@@ -159,6 +160,12 @@
         <span class="icono">🧑‍🎓</span>
         <h3>Carrera</h3>
         <p>Vive tu vida como futbolista: de la cantera a Europa, la Selección y el Mundial. ¿Rompes el maleficio del quinto partido? Un mundo nuevo cada día.</p>
+        <span class="etiqueta jugar">Jugar hoy</span>
+      </a>
+      <a class="tarjeta-juego activo" href="boliche/">
+        <span class="icono">🎳</span>
+        <h3>Boliche del día</h3>
+        <p>Nuevo: 5 cuadros con un dedo. La misma pista para todos, efecto en la bola y un pino dorado que suma extra.</p>
         <span class="etiqueta jugar">Jugar hoy</span>
       </a>
       <a class="tarjeta-juego activo" href="bingo/">
@@ -528,11 +535,11 @@
         comparador:["adivina"], banderas:["adivina","casual"], trayectoria:["adivina"], escudos:["adivina"],
         memorama:["adivina","casual"], draft:["destacados","manager"], toques:["destacados","manager"],
         contragolpe:["habilidad","casual"], penales:["destacados","habilidad"], atajadas:["habilidad"],
-        tiroalangulo:["habilidad"], vitrina:["habilidad","casual"], pingpong:["casual"], munchies:["casual"]
+        tiroalangulo:["habilidad"], vitrina:["habilidad","casual"], pingpong:["casual","deportes"], boliche:["destacados","habilidad","deportes"], munchies:["casual"]
         // cancha y maneja: sin categoría → solo aparecen en "Todos"
       };
       cards.forEach(c => c.setAttribute("data-cat", (CATS[carpeta(c)] || []).join(" ")));
-      const TABS_VALIDOS = ["destacados", "adivina", "manager", "habilidad", "casual", "todos"];
+      const TABS_VALIDOS = ["destacados", "adivina", "manager", "habilidad", "deportes", "casual", "todos"];
       function filtrarPortada(cat) {
         document.querySelectorAll("#tabsPortada .tabp").forEach(t => t.classList.toggle("on", t.getAttribute("data-cat") === cat));
         cards.forEach(c => {

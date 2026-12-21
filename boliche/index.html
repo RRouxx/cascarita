@@ -1,0 +1,620 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="google-adsense-account" content="ca-pub-2452147421495188">
+  <title>Boliche del día — ¿cuántas chuzas tiras? | Cascarita</title>
+  <meta name="description" content="Boliche gratis con un dedo: 5 cuadros, la misma pista para todos cada día. Desliza, dale efecto, tira chuzas y busca el pino dorado.">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/assets/icon-180.png">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Cascarita">
+  <meta property="og:title" content="Boliche del día — ¿cuántas chuzas tiras?">
+  <meta property="og:description" content="5 cuadros con un dedo. La misma pista para todos hoy.">
+  <meta property="og:image" content="https://cascaritas.com.mx/assets/og.png?v=2">
+  <meta property="og:url" content="https://cascaritas.com.mx/boliche/">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Boliche del día — ¿cuántas chuzas tiras?">
+  <meta name="twitter:description" content="5 cuadros con un dedo. La misma pista para todos hoy.">
+  <meta name="twitter:image" content="https://cascaritas.com.mx/assets/og.png?v=2">
+  <link rel="stylesheet" href="../assets/hub.css">
+  <style>
+    .sub { text-align:center; color:var(--texto-tenue); margin:-14px 0 12px; font-size:.9rem; }
+    /* Hoja de puntos: un cuadro por turno, como en el boliche */
+    #hoja { scroll-margin-top:68px; display:flex; max-width:400px; margin:0 auto 8px; border:1px solid var(--borde); border-radius:12px; overflow:hidden; background:var(--card); }
+    .cdr { flex:1 1 0; min-width:0; border-left:1px solid var(--borde); text-align:center; padding:4px 0 5px; }
+    .cdr:first-child { border-left:0; }
+    .cdr small { display:block; font-size:.62rem; color:var(--texto-tenue); line-height:1.2; }
+    .cdr .t { display:flex; justify-content:center; gap:5px; height:1.35em; font-weight:700; font-size:.92rem; line-height:1.35; }
+    .cdr .t .x { color:#ff5c9d; } .cdr .t .s { color:var(--verde); }
+    .cdr .a { font-weight:800; font-size:1.12rem; line-height:1.2; min-height:1.2em; }
+    .cdr.va { background:rgba(160,107,255,.18); }
+    #hoja.larga .cdr .t { font-size:.72rem; gap:2px; } #hoja.larga .cdr .a { font-size:.86rem; }
+    .info { display:flex; justify-content:space-between; gap:10px; max-width:400px; margin:0 auto 8px; font-size:.82rem; color:var(--texto-tenue); }
+    .info b { color:var(--texto); }
+    #marco { position:relative; max-width:400px; margin:0 auto; border-radius:var(--radio); overflow:hidden; border:1px solid var(--borde);
+      box-shadow:var(--sombra); user-select:none; -webkit-user-select:none; }
+    #lienzo { display:block; width:100%; height:auto; background:#150d28; touch-action:none; cursor:grab; }
+    #lienzo { outline:none; } #lienzo.teclado:focus { outline:3px solid #b58bff; outline-offset:-3px; }
+    .pantalla { position:absolute; inset:0; z-index:5; display:flex; flex-direction:column; align-items:center; justify-content:safe center; gap:9px;
+      text-align:center; background:rgba(12,8,24,.93); color:#fff; padding:14px 16px; overflow-y:auto; }
+    .pantalla h2 { margin:0; font-size:1.4rem; letter-spacing:-.02em; }
+    .pantalla p { margin:0; color:#d8d2e6; font-size:.88rem; line-height:1.45; max-width:320px; }
+    .pantalla .grande { font-size:3rem; font-weight:800; line-height:1; }
+    .pantalla .grande span { font-size:1.2rem; color:#b9b0cd; font-weight:700; }
+    .pantalla .emojis { font-size:1.5rem; letter-spacing:2px; }
+    .pantalla .etiq { font-size:.8rem; color:#c9c1da; }
+    .pantalla .acciones { display:flex; gap:9px; flex-wrap:wrap; justify-content:center; margin-top:4px; }
+    .portada { width:calc(100% + 32px); max-width:none; margin:-14px -16px 0; height:auto; aspect-ratio:18/8; object-fit:cover; object-position:50% 35%; flex:none; }
+    .pasos { text-align:left; font-size:.84rem; color:#eee9f7; line-height:1.4; max-width:320px; margin:0; padding:0 0 0 1.2em; }
+    .pasos li { margin:3px 0; } .pasos b { color:#ffd76a; }
+    .oficial-tag, .libre-tag { font-weight:800; font-size:.74rem; padding:3px 10px; border-radius:99px; }
+    .oficial-tag { background:var(--verde); color:#04150b; } .libre-tag { background:rgba(255,255,255,.18); color:#fff; }
+    .bolas { display:flex; justify-content:center; gap:4px; }
+    .bolas button { width:37px; height:37px; padding:2px; border:2px solid transparent; border-radius:50%; background:none; cursor:pointer; position:relative; }
+    .bolas button img { width:100%; height:100%; display:block; }
+    .bolas button[aria-pressed=true] { border-color:#ffd76a; }
+    .bolas button.cerrada img { filter:grayscale(1) brightness(.45); }
+    .bolas button.cerrada::after { content:"🔒"; position:absolute; inset:0; display:grid; place-items:center; font-size:.72rem; }
+    #txtBola { font-size:.78rem; color:#c9c1da; min-height:1.2em; }
+    .oculto { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+  </style>
+</head>
+<body>
+
+  <header class="barra">
+    <a class="logo" href="../"><span class="pelota">⚽</span> Cascarita</a>
+    <span class="creced">Boliche</span>
+  </header>
+
+  <main class="contenedor">
+    <div class="encabezado"><h1>🎳 Boliche del día</h1></div>
+    <div class="sub">5 cuadros, la misma pista para todos hoy.</div>
+
+    <div id="hoja" aria-label="Hoja de puntos"></div>
+    <div class="info"><span id="infoCond"></span><span id="infoOro"></span></div>
+
+    <div id="marco">
+      <canvas id="lienzo" width="360" height="512" tabindex="0" role="img" aria-label="Pista de boliche. Con teclado: flechas para moverte y espacio para apuntar y tirar."></canvas>
+    </div>
+    <div id="voz" class="oculto" aria-live="polite"></div>
+
+    <div class="anuncio">Espacio para anuncio</div>
+  </main>
+
+  <footer class="pie">
+    <a href="../">← Volver a Cascarita</a> · 🎳 la pista es la misma para todos hoy
+  </footer>
+
+  <script src="../assets/hub.js"></script>
+  <script src="motor.js"></script>
+  <script>
+  (function () {
+    const $ = id => document.getElementById(id);
+    const B = Boliche;
+
+    /* ================== El día ================== */
+
+    const CUADROS = 5;
+    const nDia = Cascarita.numeroDia();
+    const claveHoy = "boliche:" + Cascarita.fechaHoy();
+    const rDia = Cascarita.rngDelDia("boliche");
+    const COND = B.CONDICIONES[Math.floor(rDia() * B.CONDICIONES.length)];
+    const LADO = rDia() < 0.5 ? -1 : 1;                 // hacia dónde sopla la brisa (si hoy hay)
+    const oroDelDia = Array.from({ length: CUADROS }, () => 1 + Math.floor(rDia() * 10));   // pino dorado de cada cuadro
+    const META_GANAR = 80;                              // de 150: con esto «ganaste» el reto
+
+    const statsDefault = () => ({ dias: 0, mejor: 0, chuzas: 0, racha: 0, maxRacha: 0, ultimoDia: null, bola: "clasica" });
+    const st = Object.assign(statsDefault(), Cascarita.cargar("boliche:stats", {}));
+    const guardarStats = () => Cascarita.guardar("boliche:stats", st);
+    let hoy = Cascarita.cargar(claveHoy, { hecho: false });
+
+    // Bolas: solo cambian de look (ninguna tira mejor). Se abren con chuzas acumuladas, también en partida libre.
+    const BOLAS = [
+      ["clasica", "La Clásica", 0], ["rayo", "Rayo", 0], ["fuego", "Fuego", 0], ["fantasma", "Fantasma", 3],
+      ["vibora", "Víbora", 10], ["sombra", "Sombra", 25], ["nebulosa", "Nebulosa", 50], ["rey", "Rey dorado", 100]
+    ];
+
+    /* ================== Estado ================== */
+
+    const juego = {
+      fase: "inicio",      // inicio | apunta | rueda | aviso | fin
+      oficial: true, n: CUADROS, g: null, pinos: B.acomodar(), oros: oroDelDia, conOro: true, dorados: 0, seguidas: 0,
+      x: 0, tiro: null, reloj: 0, aviso: null, t: 0, entra: 0, huella: null, estela: [], sacude: 0, chispas: [],
+      gesto: null, flecha: null, ensenar: true
+    };
+    const img = {};
+    function carga(n) { const i = new Image(); img[n] = i; i.onload = () => { if (juego.fase === "inicio") dibuja(); }; i.src = "img/" + n + ".webp"; }
+
+    /* ================== Proyección ================== */
+
+    // Pantalla lógica 360 × 512. esc(y) = pixeles por metro a esa distancia; todo lo demás sale de ahí.
+    const W = 360, H = 512, L = B.PISTA.largo;
+    const S0 = 230, S1 = 125, D = L * S1 / (S0 - S1), K = S0 * D, ALTO = 2.476, HZ = -139;
+    const esc = y => y <= L ? K / (Math.max(y, -4) + D) : S1 - (y - L) * 18.4;   // tras el primer pino se estira para ver las 4 filas
+    const px = (x, y) => W / 2 + x * esc(y);
+    const py = y => HZ + ALTO * esc(y);
+
+    const cv = $("lienzo"), ctx = cv.getContext("2d");
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    cv.width = W * dpr; cv.height = H * dpr; ctx.scale(dpr, dpr);
+    const quieto = !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
+
+    /* ================== Escenario (se pinta una sola vez) ================== */
+
+    const PALETA = {
+      neon:    { pared: ["#12081f", "#38196a"], piso: ["#1d1038", "#0c0716"], riel: "#b45cff", riel2: "#35c7ff", letra: "#ff6fb0" },
+      retro:   { pared: ["#3a1410", "#7a2f22"], piso: ["#4a2219", "#1e0c08"], riel: "#ff6a4d", riel2: "#ffd9a8", letra: "#ffe3b5" },
+      cosmica: { pared: ["#070920", "#23297a"], piso: ["#141a55", "#070820"], riel: "#7f8cff", riel2: "#5fe0ff", letra: "#c6b4ff" },
+      playa:   { pared: ["#3fbfe6", "#a9ecf5"], piso: ["#e9c98c", "#b98f52"], riel: "#1fbf74", riel2: "#ffffff", letra: "#8ff5ff" },
+      torneo:  { pared: ["#0c120d", "#2d3412"], piso: ["#1b200e", "#090c07"], riel: "#f5c518", riel2: "#36d07c", letra: "#ffe27a" }
+    };
+    const PAL = PALETA[COND.id];
+    let fondo = null;
+
+    function zona(c, x1, x2, y1, y2) {
+      c.beginPath(); c.moveTo(px(x1, y1), py(y1)); c.lineTo(px(x2, y1), py(y1)); c.lineTo(px(x2, y2), py(y2)); c.lineTo(px(x1, y2), py(y2)); c.closePath();
+    }
+    function caja(c, x, y, w, h, r) { c.beginPath(); if (c.roundRect) c.roundRect(x, y, w, h, r); else c.rect(x, y, w, h); }
+
+    function pintarFondo() {
+      const o = document.createElement("canvas"); o.width = W * dpr; o.height = H * dpr;
+      const c = o.getContext("2d"); c.scale(dpr, dpr);
+      const r = Cascarita.rngDelDia("boliche-fondo"), suelo = 168, fin = 19.35, an = B.PISTA.ancho / 2, can = an + 0.2;
+      let g = c.createLinearGradient(0, 0, 0, suelo); g.addColorStop(0, PAL.pared[0]); g.addColorStop(1, PAL.pared[1]);
+      c.fillStyle = g; c.fillRect(0, 0, W, suelo);
+      decoracion(c, r, suelo);
+      g = c.createLinearGradient(0, suelo, 0, H); g.addColorStop(0, PAL.piso[0]); g.addColorStop(1, PAL.piso[1]);
+      c.fillStyle = g; c.fillRect(0, suelo, W, H - suelo);
+      // canales y rieles de luz
+      c.fillStyle = "#0b0914"; zona(c, -can, can, 0, fin); c.fill();
+      c.fillStyle = "rgba(255,255,255,.07)"; zona(c, -can + 0.03, -an - 0.09, 0, fin); c.fill(); zona(c, an + 0.09, can - 0.03, 0, fin); c.fill();
+      for (const l of [-1, 1]) {
+        c.lineWidth = 3; c.strokeStyle = PAL.riel; c.shadowColor = PAL.riel; c.shadowBlur = 12;
+        c.beginPath(); c.moveTo(px(l * can, 0), py(0)); c.lineTo(px(l * can, fin), py(fin)); c.stroke();
+        c.shadowBlur = 0; c.lineWidth = 1; c.strokeStyle = PAL.riel2; c.globalAlpha = .55;
+        c.beginPath(); c.moveTo(px(l * (can + 0.05), 0), py(0)); c.lineTo(px(l * (can + 0.05), fin), py(fin)); c.stroke(); c.globalAlpha = 1;
+      }
+      // aproximación (donde te paras)
+      g = c.createLinearGradient(0, py(0), 0, H); g.addColorStop(0, "#a8692f"); g.addColorStop(1, "#d79a55");
+      c.fillStyle = g; c.beginPath(); c.moveTo(px(-can, 0), py(0)); c.lineTo(px(can, 0), py(0)); c.lineTo(W + 30, H); c.lineTo(-30, H); c.closePath(); c.fill();
+      // madera por tablas
+      const N = 20;
+      for (let i = 0; i < N; i++) {
+        const a = -an + i * 2 * an / N, b = a + 2 * an / N, v = r();
+        g = c.createLinearGradient(0, py(fin), 0, py(0));
+        g.addColorStop(0, `hsl(${27 + v * 5},56%,${47 + v * 6}%)`); g.addColorStop(1, `hsl(${31 + v * 4},66%,${62 + v * 7}%)`);
+        c.fillStyle = g; zona(c, a, b + 0.002, 0, fin); c.fill();
+      }
+      // brillo del aceite: termina donde la bola empieza a doblar
+      g = c.createLinearGradient(0, py(COND.aceite), 0, py(0)); g.addColorStop(0, "rgba(255,255,255,0)"); g.addColorStop(.12, "rgba(255,255,255,.2)"); g.addColorStop(1, "rgba(255,255,255,.04)");
+      c.fillStyle = g; zona(c, -an, an, 0, COND.aceite); c.fill();
+      // línea de falta, puntos y flechas
+      c.fillStyle = "#3a1420"; c.fillRect(px(-can, 0), py(0) - 2, px(can, 0) - px(-can, 0), 4);
+      c.fillStyle = "#6b3b16";
+      for (let i = -3; i <= 3; i++) {
+        const x = i * 0.131, y = 6.4 - Math.abs(i) * 0.55;
+        c.beginPath(); c.moveTo(px(x, y + .75), py(y + .75)); c.lineTo(px(x - .024, y), py(y)); c.lineTo(px(x + .024, y), py(y)); c.fill();
+      }
+      // fosa y letrero
+      const f1 = px(-can, fin), fw = px(can, fin) - f1;
+      c.fillStyle = "#07050d"; c.fillRect(f1 - 2, 74, fw + 4, py(fin) - 74);
+      g = c.createLinearGradient(0, 78, 0, py(fin)); g.addColorStop(0, "rgba(255,255,255,.02)"); g.addColorStop(1, "rgba(255,255,255,.16)");
+      c.fillStyle = g; c.fillRect(f1, 76, fw, py(fin) - 76);
+      c.fillStyle = "#0d0a17"; c.strokeStyle = PAL.riel; c.lineWidth = 2.5; c.shadowBlur = 12; c.shadowColor = PAL.riel;
+      caja(c, 62, 24, W - 124, 48, 9); c.fill(); c.stroke();
+      c.fillStyle = PAL.letra; c.textAlign = "center"; c.textBaseline = "middle"; c.font = "800 21px system-ui, sans-serif";
+      c.shadowBlur = 9; c.shadowColor = PAL.letra; c.fillText(COND.letrero, W / 2, 49, W - 144); c.shadowBlur = 0;
+      fondo = o;
+    }
+    function decoracion(c, r, suelo) {
+      if (COND.id === "neon") {
+        for (let i = 0; i < 14; i++) {
+          const x = 6 + (i % 7) * 9 + (i > 6 ? 292 : 0);
+          c.strokeStyle = i % 2 ? "#35c7ff" : "#ff4fa0"; c.globalAlpha = .25 + r() * .5; c.lineWidth = 2;
+          c.beginPath(); c.moveTo(x, 0); c.lineTo(x, suelo - r() * 40); c.stroke();
+        }
+      } else if (COND.id === "retro") {
+        c.fillStyle = "#f0d9b0"; c.fillRect(0, 128, W, 7);
+        for (const x of [6, 32, 306, 332]) { c.fillStyle = "#5fb8ab"; c.strokeStyle = "#f0d9b0"; c.lineWidth = 3; caja(c, x, 44, 21, 66, 10); c.fill(); c.stroke(); }
+      } else if (COND.id === "cosmica") {
+        c.fillStyle = "#fff";
+        for (let i = 0; i < 90; i++) { c.globalAlpha = .25 + r() * .7; const t = r() * 1.7 + .4; c.fillRect(r() * W, r() * suelo, t, t); }
+        c.globalAlpha = 1; c.fillStyle = "#8f7bff"; c.beginPath(); c.arc(38, 116, 19, 0, 7); c.fill();
+        c.strokeStyle = "#e0c8ff"; c.lineWidth = 3; c.beginPath(); c.ellipse(38, 116, 32, 8, -.3, 0, 7); c.stroke();
+        c.fillStyle = "#ff9d7a"; c.beginPath(); c.arc(330, 100, 11, 0, 7); c.fill();
+      } else if (COND.id === "playa") {
+        c.fillStyle = "#ffe07a"; c.beginPath(); c.arc(330, 40, 17, 0, 7); c.fill();
+        c.fillStyle = "#1d93bb"; c.fillRect(0, 122, W, 30);
+        c.fillStyle = "rgba(255,255,255,.5)"; for (let i = 0; i < 9; i++) c.fillRect(r() * W, 126 + r() * 20, 22, 1.6);
+        c.fillStyle = "#f2d79c"; c.fillRect(0, 150, W, 20);
+        for (const [x, d] of [[26, 1], [336, -1]]) {
+          const cx = x + 10 * d;
+          c.strokeStyle = "#7d4f2a"; c.lineWidth = 7; c.beginPath(); c.moveTo(x, 164); c.quadraticCurveTo(x + 4 * d, 130, cx, 96); c.stroke();
+          c.strokeStyle = "#1f8a4c"; c.lineWidth = 6; c.lineCap = "round";
+          for (const a of [-2.9, -2.3, -1.5, -.8, -.2]) { c.beginPath(); c.moveTo(cx, 96); c.quadraticCurveTo(cx + Math.cos(a) * 20, 88 + Math.sin(a) * 18, cx + Math.cos(a) * 34, 104 + Math.sin(a) * 14); c.stroke(); }
+          c.lineCap = "butt";
+        }
+      } else {
+        for (let f = 0; f < 6; f++) for (let i = 0; i < 40; i++) {
+          c.fillStyle = r() < .3 ? "#f5c518" : "#7d8a5a"; c.globalAlpha = .2 + r() * .5; c.beginPath(); c.arc(4 + i * 9 + (f % 2) * 4, 92 + f * 11, 3, 0, 7); c.fill();
+        }
+        c.globalAlpha = .16; c.fillStyle = "#fff6c8";
+        for (const x of [20, 340]) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x - 60, suelo); c.lineTo(x + 60, suelo); c.fill(); }
+      }
+      c.globalAlpha = 1;
+    }
+
+    /* ================== Dibujo ================== */
+
+    const lista = im => im && im.complete && im.naturalWidth;
+    function pino(p, oro) {
+      const h = 0.40 * esc(p.y), a = h * 70 / 168, im = img[oro ? "pino-dorado" : "pino-blanco"], X = px(p.x, p.y), Y = py(p.y);
+      if (!lista(im)) return;
+      if (!p.caido) {
+        const e = juego.entra;                                        // los pinos bajan al acomodarse
+        ctx.fillStyle = "rgba(0,0,0,.28)"; ctx.beginPath(); ctx.ellipse(X, Y, a * .5, a * .2, 0, 0, 7); ctx.fill();
+        if (oro) { ctx.fillStyle = "rgba(255,205,60,.5)"; ctx.beginPath(); ctx.ellipse(X, Y, a * .8, a * .32, 0, 0, 7); ctx.fill(); }
+        ctx.globalAlpha = 1 - e; ctx.drawImage(im, X - a / 2, Y - h - e * e * 60, a, h); ctx.globalAlpha = 1;
+        return;
+      }
+      const t = juego.reloj - p.t, alfa = t > 1.1 ? Math.max(0, 1 - (t - 1.1) / .4) : 1;
+      if (!alfa || (p.fuera && t > .5)) return;
+      const lado = p.lado || (p.lado = (p.vx || p.x) >= 0 ? 1 : -1);
+      ctx.save(); ctx.globalAlpha = alfa;
+      ctx.translate(X, Y - a * .4 - Math.sin(Math.min(1, t / .5) * Math.PI) * 15);
+      ctx.rotate(lado * (Math.min(1, t / .24) * 1.5 + Math.min(t, .8) * 1.6));
+      ctx.drawImage(im, -a / 2, -h * .62, a, h); ctx.restore();
+    }
+    function bola(x, y, giro, enCanal) {
+      const R = B.BOLA.r * esc(y) * 1.12, X = px(x, y), Y = py(y) + (enCanal ? R * .35 : 0), im = img["bola-" + st.bola];
+      ctx.fillStyle = "rgba(0,0,0,.35)"; ctx.beginPath(); ctx.ellipse(X, Y, R * .95, R * .3, 0, 0, 7); ctx.fill();
+      if (!lista(im)) return;
+      ctx.save(); ctx.translate(X, Y - R * .92); ctx.rotate(giro * .45); ctx.drawImage(im, -R, -R, 2 * R, 2 * R); ctx.restore();
+    }
+
+    function dibuja() {
+      if (!fondo) pintarFondo();
+      ctx.save();
+      if (juego.sacude > 0 && !quieto) ctx.translate(Math.sin(juego.sacude * 70) * juego.sacude * 7, 0);
+      ctx.drawImage(fondo, 0, 0, W, H);
+      const s = juego.tiro, bl = s && s.bola, idx = juego.g ? juego.g.cuadros.length - 1 : 0;
+      const oro = juego.fase === "aviso" ? juego.oroTiro : juego.conOro ? juego.oros[idx] : 0;
+      if (juego.fase === "apunta") {
+        if (juego.huella) {                                           // huella del tiro anterior: para corregir la puntería
+          ctx.fillStyle = "rgba(40,16,60,.4)";
+          for (const [x, y] of juego.huella) { ctx.beginPath(); ctx.arc(px(x, y), py(y), Math.max(1.3, esc(y) * .011), 0, 7); ctx.fill(); }
+        }
+        ayudaApuntar();
+      }
+      if (bl) juego.estela.forEach(([x, y], i, l) => {
+        const k = i / l.length; ctx.globalAlpha = k * .4; ctx.fillStyle = PAL.riel2;
+        ctx.beginPath(); ctx.arc(px(x, y), py(y) - 4, B.BOLA.r * esc(y) * k * .9, 0, 7); ctx.fill();
+      });
+      ctx.globalAlpha = 1;
+      let puesta = !bl || !bl.viva;
+      for (const p of (s ? s.pinos : juego.pinos).slice().sort((a, b) => b.y - a.y)) {      // de atrás hacia adelante
+        if (!puesta && bl.y > p.y) { puesta = true; bola(bl.x, bl.y, bl.giro, s.canal); }
+        pino(p, p.id === oro);
+      }
+      if (!puesta) bola(bl.x, bl.y, bl.giro, s.canal);
+      if (!s && juego.fase === "apunta") {
+        bola(juego.x, 0, juego.x * 4, false);
+        const po = oro && !juego.entra && juego.pinos.find(p => p.id === oro);
+        if (po) {                                                     // flechita sobre el pino dorado de este cuadro
+          const X = px(po.x, po.y), Y = py(po.y) - 0.40 * esc(po.y) - 5 - (quieto ? 0 : Math.abs(Math.sin(juego.t * 3)) * 4);
+          ctx.fillStyle = "#ffc83a"; ctx.strokeStyle = "rgba(40,20,0,.85)"; ctx.lineWidth = 2.5; ctx.lineJoin = "round";
+          ctx.beginPath(); ctx.moveTo(X, Y); ctx.lineTo(X - 7, Y - 10); ctx.lineTo(X + 7, Y - 10); ctx.closePath(); ctx.stroke(); ctx.fill();
+        }
+      }
+      for (const c of juego.chispas) { ctx.globalAlpha = Math.max(0, c.v / .55); ctx.fillStyle = c.col; ctx.fillRect(c.x - 1.5, c.y - 1.5, 3, 3); }
+      ctx.restore();
+      if (juego.aviso) dibujaAviso();
+    }
+    function letra(txt, x, y, tam, col) {
+      ctx.font = "700 " + tam + "px system-ui, sans-serif"; ctx.textAlign = "center"; ctx.lineJoin = "round";
+      ctx.strokeStyle = "rgba(14,7,26,.85)"; ctx.lineWidth = 4; ctx.strokeText(txt, x, y, 340); ctx.fillStyle = col; ctx.fillText(txt, x, y, 340);
+    }
+    function ayudaApuntar() {
+      const X = px(juego.x, 0);
+      if (COND.brisa) letra(LADO > 0 ? "brisa »»" : "«« brisa", W / 2, 208, 13, "#fff");
+      if (juego.flecha) {                                             // teclado: la flecha va y viene
+        const x2 = px(juego.flecha.d, L), y0 = py(0) - 30;
+        ctx.strokeStyle = "rgba(255,255,255,.9)"; ctx.lineWidth = 3; ctx.setLineDash([9, 8]);
+        ctx.beginPath(); ctx.moveTo(X, y0); ctx.lineTo(X + (x2 - X) * .55, y0 + (py(L) - y0) * .55); ctx.stroke(); ctx.setLineDash([]);
+        return;
+      }
+      if (!juego.ensenar || (juego.gesto && juego.gesto.sube)) return;
+      const t = (juego.t % 1.6) / 1.6, yb = py(0) - 58, yt = yb - 88 * Math.min(1, t * 1.6);
+      ctx.save(); ctx.globalAlpha = t < .75 ? .95 : (1 - t) * 3.8; ctx.strokeStyle = "#fff"; ctx.lineWidth = 5; ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.shadowBlur = 6; ctx.shadowColor = "rgba(0,0,0,.6)";
+      ctx.beginPath(); ctx.moveTo(X, yb); ctx.lineTo(X, yt); ctx.moveTo(X - 11, yt + 12); ctx.lineTo(X, yt); ctx.lineTo(X + 11, yt + 12); ctx.stroke(); ctx.restore();
+      letra("Muévete de lado y desliza hacia arriba", W / 2, H - 14, 14, "#fff");
+    }
+    function dibujaAviso() {
+      const a = juego.aviso, k = Math.min(1, a.t / .22), z = quieto ? 1 : k < 1 ? k * 1.12 : 1 + Math.max(0, .12 - (a.t - .22));
+      ctx.save(); ctx.translate(W / 2, 262); ctx.scale(z, z); ctx.globalAlpha = Math.min(1, k * 1.5);
+      if (lista(img[a.fx])) ctx.drawImage(img[a.fx], -88, -128, 176, 176);
+      ctx.textAlign = "center"; ctx.lineJoin = "round"; ctx.strokeStyle = "rgba(14,7,26,.92)"; ctx.fillStyle = a.col;
+      ctx.font = "800 34px system-ui, sans-serif"; ctx.lineWidth = 8; ctx.strokeText(a.txt, 0, 78, 330); ctx.fillText(a.txt, 0, 78, 330);
+      if (a.sub) letra(a.sub, 0, 104, 16, "#ffe08a");
+      ctx.restore();
+    }
+
+    /* ================== Hoja de puntos ================== */
+
+    function pintarHoja() {
+      const g = juego.g || B.partida(CUADROS), t = B.tabla(g), va = g.cuadros.length - 1, f = [];
+      for (let i = 0; i < g.n; i++) {
+        const c = t[i], s = c ? B.simbolos(c.tiros, i === g.n - 1) : [];
+        f.push(`<div class="cdr${i === va && !g.fin && juego.g ? " va" : ""}"><small>${i + 1}</small><div class="t">` +
+          s.map(x => `<span class="${x === "X" ? "x" : x === "/" ? "s" : ""}">${x}</span>`).join("") + `</div><div class="a">${c && c.acumulado !== null ? c.acumulado : ""}</div></div>`);
+      }
+      $("hoja").innerHTML = f.join(""); $("hoja").className = g.n > 5 ? "larga" : "";
+      $("infoCond").innerHTML = `${COND.ic} <b>${COND.nom}</b>`;
+      $("infoOro").innerHTML = `Pinos dorados <b>${juego.dorados}/${g.n}</b>`;
+    }
+
+    /* ================== Tiros ================== */
+
+    function vibra(p) { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) {} }
+
+    function empezar(n, seguir) {
+      juego.oficial = !hoy.hecho && n === CUADROS;
+      const c = seguir && juego.oficial && hoy.curso;                 // partida oficial que dejaste a medias
+      juego.g = c ? c.g : B.partida(n);
+      juego.oros = juego.oficial ? oroDelDia : Array.from({ length: n }, () => 1 + Math.floor(Math.random() * 10));
+      juego.dorados = c ? c.dorados : 0; juego.seguidas = c ? c.seguidas : 0;
+      juego.pinos = c ? B.acomodar().filter(p => c.quedan.indexOf(p.id) >= 0) : B.acomodar();
+      juego.conOro = !juego.g.cuadros[juego.g.cuadros.length - 1].length;
+      juego.huella = null; juego.x = 0; juego.ensenar = true;
+      quitarPantalla(); preparar(true); cv.focus({ preventScroll: true });
+      $("hoja").scrollIntoView({ block: "start", behavior: quieto ? "auto" : "smooth" });
+      if (!raf) { ultimo = performance.now(); raf = requestAnimationFrame(ciclo); }
+    }
+    function preparar(nuevos) {
+      juego.fase = "apunta"; juego.tiro = null; juego.aviso = null; juego.gesto = null; juego.flecha = null; juego.estela = []; juego.chispas = [];
+      juego.entra = nuevos ? 1 : 0; juego.t = 0; pintarHoja();
+    }
+    // o = { destino, fuerza, efecto }
+    function lanzar(o) {
+      if (juego.fase !== "apunta" || juego.entra > 0) return;
+      juego.tiro = B.crear(juego.pinos, COND, LADO);
+      B.lanzar(juego.tiro, { x: juego.x, destino: o.destino, fuerza: o.fuerza, efecto: o.efecto });
+      juego.fase = "rueda"; juego.gesto = null; juego.flecha = null; juego.ensenar = false;
+      juego.acum = 0; juego.reloj = 0; juego.estela = []; juego.nuevaHuella = []; juego.golpesVistos = 0;
+    }
+    function acabarTiro() {
+      const r = B.resultado(juego.tiro), g = juego.g, idx = g.cuadros.length - 1, limpios = juego.pinos.length === 10;
+      juego.oroTiro = juego.conOro ? juego.oros[idx] : 0;
+      const oro = !!juego.oroTiro && r.caidos.indexOf(juego.oroTiro) >= 0;
+      if (oro) juego.dorados++;
+      B.anotar(g, r.tirados);
+      const chuza = limpios && r.tirados === 10, spare = !chuza && r.quedan.length === 0;
+      if (limpios) juego.seguidas = chuza ? juego.seguidas + 1 : 0;
+      if (chuza) { st.chuzas++; guardarStats(); }
+      const a = { txt: "", fx: "", col: "#fff", sub: oro ? "+ pino dorado" : "", t: 0 };
+      if (chuza && juego.seguidas >= 3) { a.txt = juego.seguidas === 3 ? "¡TRES SEGUIDAS!" : "¡" + juego.seguidas + " SEGUIDAS!"; a.fx = "fx-triple"; a.col = "#ff9c88"; }
+      else if (chuza) { a.txt = "¡CHUZA!"; a.fx = "fx-chuza"; a.col = "#ff8dbd"; }
+      else if (spare) { a.txt = "¡SPARE!"; a.fx = "fx-spare"; a.col = "#7dffb0"; }
+      else if (r.canal) a.txt = "Al canal";
+      else a.txt = r.tirados === 0 ? "Ni uno" : r.tirados === 1 ? "1 pino" : r.tirados + " pinos";
+      juego.aviso = a;
+      if (chuza || spare) { juego.sacude = Math.max(juego.sacude, .35); vibra(chuza ? [40, 50, 90] : 40); }
+      $("voz").textContent = a.txt + (oro ? ", con pino dorado" : "") + ". Llevas " + B.total(g) + ".";
+      // lo que queda para el siguiente tiro
+      juego.nuevos = !g.fin && B.parados(g) === 10;
+      juego.quedan = juego.nuevos ? B.acomodar() : r.quedan;
+      juego.oroSig = g.cuadros.length - 1 !== idx;                    // el dorado solo sale en el primer tiro del cuadro
+      juego.huella = juego.nuevaHuella;
+      juego.fase = "aviso"; juego.t = 0; pintarHoja();
+      if (juego.oficial) {                                            // si cierras a media partida, sigues donde ibas
+        if (g.fin) cerrarOficial();
+        else { hoy = { hecho: false, curso: { g, dorados: juego.dorados, seguidas: juego.seguidas, quedan: juego.quedan.map(p => p.id) } }; Cascarita.guardar(claveHoy, hoy); }
+      } else if (g.fin && g.n === CUADROS) { st.mejor = Math.max(st.mejor, B.total(g)); guardarStats(); }
+    }
+    function siguiente() {
+      if (juego.g.fin) { terminar(); return; }
+      juego.pinos = juego.quedan; juego.conOro = juego.oroSig;
+      preparar(juego.nuevos);
+    }
+
+    function paso(dt) {
+      juego.t += dt;
+      if (juego.sacude > 0) juego.sacude = Math.max(0, juego.sacude - dt * 1.4);
+      if (juego.entra > 0) juego.entra = Math.max(0, juego.entra - dt * 2.8);
+      for (const c of juego.chispas) { c.x += c.vx * dt; c.y += c.vy * dt; c.vy += 260 * dt; c.v -= dt; }
+      juego.chispas = juego.chispas.filter(c => c.v > 0);
+      if (juego.aviso) juego.aviso.t += dt;
+      if (juego.flecha) { juego.flecha.t += dt; juego.flecha.d = Math.sin(juego.flecha.t * 3.6) * .52; }
+      if (juego.fase === "rueda") {
+        const s = juego.tiro; juego.acum += dt;
+        while (juego.acum >= B.PASO && !s.fin) { B.paso(s); juego.acum -= B.PASO; }
+        juego.reloj = s.t;
+        const b = s.bola, h = juego.nuevaHuella;
+        if (b.viva) {
+          juego.estela.push([b.x, b.y]); if (juego.estela.length > 12) juego.estela.shift();
+          if (!s.canal && b.y < L - .2 && (!h.length || b.y - h[h.length - 1][1] > .7)) h.push([b.x, b.y]);
+        } else juego.estela.shift();
+        if (s.golpes > juego.golpesVistos) {
+          if (!juego.golpesVistos) { juego.sacude = .3; vibra(18); }
+          for (let i = (s.golpes - juego.golpesVistos) * 6; i > 0 && !quieto; i--) {
+            const a = Math.random() * 6.3, v = 40 + Math.random() * 130;
+            juego.chispas.push({ x: px(b.x, L) + Math.random() * 24 - 12, y: py(L) - 24, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 60, v: .55, col: Math.random() < .5 ? "#ffd76a" : "#fff" });
+          }
+          juego.golpesVistos = s.golpes;
+        }
+        if (s.fin) acabarTiro();
+      } else if (juego.fase === "aviso") {
+        juego.reloj += dt; juego.estela.shift();
+        if (juego.t > (juego.aviso.fx ? 1.5 : 1.1)) siguiente();
+      }
+    }
+
+    let ultimo = 0, raf = null;
+    const corre = () => juego.fase !== "inicio" && juego.fase !== "fin";
+    function ciclo(ts) {
+      raf = null;
+      const dt = Math.max(0, Math.min(0.05, (ts - ultimo) / 1000)); ultimo = ts;
+      paso(dt);
+      if (corre()) { dibuja(); raf = requestAnimationFrame(ciclo); }
+    }
+
+    /* ================== El gesto: un dedo ================== */
+
+    // Mientras no subas, el dedo mueve la bola de lado. Al subir ya es el tiro: hacia dónde apunta la línea del
+    // dedo es a dónde llega, qué tan rápido subes es la fuerza y, si el trazo va curvo, eso es el efecto.
+    const SUBE = 16, LARGO = 150, MIN = 45, TARDE = 900;
+    function punto(e) { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) * W / r.width, y: (e.clientY - r.top) * H / r.height, t: e.timeStamp || performance.now() }; }
+    const alPiso = x => Math.max(-B.X_MAX, Math.min(B.X_MAX, x));
+    cv.addEventListener("pointerdown", e => {
+      if (juego.fase !== "apunta" || juego.entra > .4 || juego.gesto) return;
+      const p = punto(e); juego.flecha = null; cv.classList.remove("teclado");
+      juego.gesto = { id: e.pointerId, x0: p.x, bx: juego.x, bajo: p, sube: null };
+      try { cv.setPointerCapture(e.pointerId); } catch (er) {}
+    });
+    cv.addEventListener("pointermove", e => {
+      if (!juego.gesto || juego.gesto.id !== e.pointerId || juego.fase !== "apunta") return;
+      const l = e.getCoalescedEvents ? e.getCoalescedEvents() : [];
+      (l.length ? l : [e]).forEach(ev => mover(punto(ev)));
+    });
+    function mover(p) {
+      const g = juego.gesto; if (!g) return;
+      if (!g.sube) {
+        if (p.y >= g.bajo.y - 3) g.bajo = p;
+        if (g.bajo.y - p.y > SUBE) { g.sube = [g.bajo, p]; return; }
+        juego.x = alPiso(g.bx + (p.x - g.x0) / S0);
+        return;
+      }
+      g.sube.push(p);
+      if (g.sube[0].y - p.y > LARGO || p.t - g.sube[1].t > TARDE) soltar();
+    }
+    function soltar() {
+      const g = juego.gesto; juego.gesto = null;
+      const o = g && g.sube && leerGesto(g.sube); if (o) lanzar(o);
+    }
+    function leerGesto(pts) {
+      const a = pts[0], b = pts[pts.length - 1], alto = a.y - b.y;
+      if (alto < MIN) return null;                                    // muy corto: no fue un tiro
+      const dx = b.x - a.x, largo = Math.hypot(dx, alto);
+      const X = px(juego.x, 0) + dx / alto * (py(0) - py(L));         // la línea del dedo, prolongada hasta los pinos
+      let panza = 0;                                                  // lo más que se separa el trazo de la recta (+ = a la derecha)
+      for (const p of pts) { const d = ((p.x - a.x) * alto - (a.y - p.y) * dx) / largo; if (Math.abs(d) > Math.abs(panza)) panza = d; }
+      const c = Math.abs(panza) / largo, pulso = .055;                // por debajo de esto es pulso, no efecto
+      const efecto = c < pulso ? 0 : -Math.sign(panza) * Math.min(1, (c - pulso) * 6);
+      const vel = alto / Math.max(.03, (b.t - pts[1].t) / 1000);      // px/s
+      return { destino: Math.max(-.95, Math.min(.95, (X - W / 2) / S1)), fuerza: Math.max(0, Math.min(1, (vel - 180) / 1100)), efecto };
+    }
+    cv.addEventListener("pointerup", e => { if (juego.gesto && juego.gesto.id === e.pointerId) soltar(); });
+    cv.addEventListener("pointercancel", () => { juego.gesto = null; });
+
+    // Teclado: ← → te mueves; espacio saca la flecha que va y viene; espacio otra vez y tiras.
+    cv.addEventListener("keydown", e => {
+      if (juego.fase !== "apunta") return;
+      cv.classList.add("teclado");
+      const d = e.key === "ArrowLeft" ? -1 : e.key === "ArrowRight" ? 1 : 0;
+      if (d) { juego.x = alPiso(juego.x + d * .03); e.preventDefault(); }
+      else if (e.key === " " || e.key === "Enter") {
+        e.preventDefault(); if (e.repeat || juego.entra > 0) return;
+        if (!juego.flecha) juego.flecha = { t: 0, d: 0 }; else lanzar({ destino: juego.flecha.d, fuerza: .6, efecto: 0 });
+      }
+    });
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) { if (raf) cancelAnimationFrame(raf); raf = null; }
+      else if (!raf && corre()) { ultimo = performance.now(); raf = requestAnimationFrame(ciclo); }
+    });
+
+    /* ================== Final ================== */
+
+    const marcaDe = g => g.cuadros.map(f => f[0] === 10 ? "🎳" : f[0] + f[1] === 10 ? "🟨" : "⬜").join("");
+    function cerrarOficial() {
+      const g = juego.g, tot = B.total(g), puntaje = B.puntaje(tot, g.n, juego.dorados);
+      hoy = { hecho: true, total: tot, dorados: juego.dorados, puntaje, marca: marcaDe(g) };
+      Cascarita.guardar(claveHoy, hoy);
+      st.dias++; st.mejor = Math.max(st.mejor, tot);
+      st.racha = st.ultimoDia === nDia - 1 ? st.racha + 1 : 1; st.maxRacha = Math.max(st.maxRacha, st.racha); st.ultimoDia = nDia;
+      guardarStats();
+      Cascarita.guardarResultado("boliche", { fecha: Cascarita.fechaHoy(), dia: nDia, puntaje, gano: tot >= META_GANAR });
+    }
+    function terminar() { juego.fase = "fin"; juego.tiro = null; juego.aviso = null; juego.pinos = []; dibuja(); pantallaFin(); }
+
+    /* ================== Pantallas ================== */
+
+    function quitarPantalla() { const p = document.querySelector(".pantalla"); if (p) p.remove(); }
+    function pantalla(html) { quitarPantalla(); const p = document.createElement("div"); p.className = "pantalla"; p.innerHTML = html; $("marco").appendChild(p); }
+
+    function selectorBolas() {
+      return `<div class="bolas" role="group" aria-label="Tu bola">${BOLAS.map(([id, n, k]) => {
+        const c = st.chuzas < k;
+        return `<button type="button" data-b="${id}" class="${c ? "cerrada" : ""}" aria-pressed="${st.bola === id}" aria-label="${n}${c ? ", se abre con " + k + " chuzas" : ""}"><img src="img/bola-${id}.webp" alt=""></button>`;
+      }).join("")}</div><div id="txtBola"></div>`;
+    }
+    function activarBolas() {
+      const botones = [...document.querySelectorAll(".bolas button")];
+      const txt = () => {
+        const b = BOLAS.find(x => x[0] === st.bola), sig = BOLAS.find(x => x[2] > st.chuzas);
+        $("txtBola").textContent = "Tu bola: " + b[1] + (sig ? `. Llevas ${st.chuzas} de ${sig[2]} chuzas para la próxima` : "");
+      };
+      txt();
+      botones.forEach(b => b.addEventListener("click", () => {
+        const d = BOLAS.find(x => x[0] === b.dataset.b);
+        if (st.chuzas < d[2]) { $("txtBola").textContent = `${d[1]} se abre con ${d[2]} chuzas; llevas ${st.chuzas}`; return; }
+        st.bola = d[0]; guardarStats(); botones.forEach(o => o.setAttribute("aria-pressed", String(o === b))); txt();
+      }));
+    }
+    const al = (id, f) => { const b = $(id); if (b) b.addEventListener("click", f); };
+
+    function pantallaInicio() {
+      const ofi = !hoy.hecho, sigue = !!(ofi && hoy.curso);
+      pantalla(`
+        <img class="portada" src="img/portada.webp" alt="El Strike, la bola de boliche de Cascarita" width="720" height="400">
+        <span class="${ofi ? "oficial-tag" : "libre-tag"}">${ofi ? "Partida oficial #" + nDia : "Tu oficial de hoy: " + hoy.total + " de " + B.maximo(CUADROS)}</span>
+        <p><b style="color:#ffd76a">${COND.ic} Hoy: ${COND.nom}.</b> ${COND.desc}${COND.brisa ? " Sopla hacia la " + (LADO > 0 ? "derecha." : "izquierda.") : ""}</p>
+        <div class="acciones">${ofi ? `<button class="boton boton-primario" id="btnJugar">${sigue ? "Seguir mi partida" : "Jugar"}</button>`
+          : '<button class="boton boton-primario" id="btnLibre">Partida libre</button><button class="boton" id="btnLarga">Partida de 10 cuadros</button>'}</div>
+        <ol class="pasos">
+          <li><b>Muévete</b> de lado con el dedo y <b>desliza hacia arriba</b> para tirar.</li>
+          <li>Si haces el trazo <b>curvo</b>, la bola lleva efecto.</li>
+          <li>Tira el <b>pino dorado</b> en el primer tiro de cada cuadro: suma extra.</li>
+        </ol>
+        ${selectorBolas()}`);
+      activarBolas();
+      al("btnJugar", () => empezar(CUADROS, sigue)); al("btnLibre", () => empezar(CUADROS)); al("btnLarga", () => empezar(10));
+    }
+
+    function pantallaFin() {
+      const g = juego.g, tot = B.total(g), max = B.maximo(g.n), puntaje = B.puntaje(tot, g.n, juego.dorados), marca = marcaDe(g), p = tot / max;
+      const frase = p === 1 ? "¡Partida perfecta!" : p >= .8 ? "¡Noche de leyenda!" : p >= .65 ? "¡Qué manera de tirar!" : p * 150 >= META_GANAR ? "¡Buena partida!"
+        : p >= .33 ? "Te faltó cerrar los spares" : "Hoy los pinos no quisieron caer";
+      pantalla(`
+        <span class="${juego.oficial ? "oficial-tag" : "libre-tag"}">${juego.oficial ? "Partida oficial #" + nDia : "Partida libre"}</span>
+        <h2>${frase}</h2>
+        <div class="grande">${tot} <span>de ${max}</span></div>
+        <div class="emojis">${marca}</div>
+        <div class="etiq">🎳 chuza · 🟨 spare · ⬜ abierto</div>
+        <p>${juego.dorados} de ${g.n} pinos dorados · <b>${puntaje}</b> puntos${juego.oficial ? " para el ranking" : ""}</p>
+        ${selectorBolas()}
+        <div class="acciones">${juego.oficial ? '<button class="boton boton-primario" id="btnCompartir">Compartir</button><button class="boton" id="btnRanking">Ver ranking</button>' : ""}
+          <button class="boton${juego.oficial ? "" : " boton-primario"}" id="btnLibre">Partida libre</button><button class="boton" id="btnLarga">10 cuadros</button></div>`);
+      activarBolas();
+      al("btnRanking", () => Cascarita.abrirRanking("boliche"));
+      al("btnCompartir", () => {
+        const t = `Cascarita 🎳 Boliche #${nDia} ${COND.ic}  ${tot}/${max}\n${marca} · ${puntaje} pts\nHoy: ${COND.nom}. ¿Cuántas chuzas tiras?`;
+        Cascarita.compartir(t, location.origin + location.pathname, { titulo: "🎳 Boliche del día #" + nDia, emoji: COND.ic, grande: tot + "/" + max,
+          lineas: [marca, puntaje + " pts · " + juego.dorados + " pinos dorados", COND.ic + " " + COND.nom], reto: "¿Cuántas chuzas tiras?" });
+      });
+      al("btnLibre", () => empezar(CUADROS)); al("btnLarga", () => empezar(10));
+    }
+
+    /* ================== Arranque ================== */
+
+    BOLAS.forEach(b => carga("bola-" + b[0])); ["pino-blanco", "pino-dorado", "fx-chuza", "fx-spare", "fx-triple"].forEach(carga);
+    if (hoy.curso) { juego.g = hoy.curso.g; juego.dorados = hoy.curso.dorados; }   // a medias: enseña lo que llevas
+    pintarHoja(); dibuja(); pantallaInicio();
+
+    // gancho mínimo para pruebas automatizadas
+    window.__bol = { juego, empezar, lanzar, leerGesto, paso, COND, LADO, st };
+  })();
+  </script>
+</body>
+</html>

@@ -15,7 +15,8 @@ import { rutasLogros, actualizarLogros, fichasNuevas, nivelGuardado } from "./lo
 // Toques va aparte (/api/toques) por ser idle con número enorme y validación propia.
 const JUEGOS = [
   "wordle", "trivia", "mayoromenor", "costomas", "contexto", "banderas", "escudos", "trayectoria",
-  "memorama", "penales", "atajadas", "tiro", "contragolpe", "vitrina", "draft", "conecta", "carrera", "dt"
+  "memorama", "penales", "atajadas", "tiro", "contragolpe", "vitrina", "draft", "conecta", "carrera", "dt",
+  "boliche"
 ];
 
 // ---------------- Cabeceras de seguridad ----------------
