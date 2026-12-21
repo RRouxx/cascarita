@@ -107,6 +107,7 @@ a { color: inherit; text-decoration: none; }
 .rk-nom { flex: 1; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .rk-pts { font-weight: 800; color: var(--verde); }
 .rk-vacio { text-align: center; color: var(--texto-tenue); padding: 24px 8px; font-size: .9rem; }
+.rk-vacio img { display: block; margin: 0 auto 8px; width: 72px; height: 72px; object-fit: contain; }
 .rk-sep { text-align: center; color: var(--texto-tenue); letter-spacing: 3px; padding: 4px 0 2px; font-size: .8rem; }
 .rk-fila.rk-yo { background: color-mix(in srgb, var(--verde) 15%, transparent); border-radius: 8px; border-bottom: none; }
 
@@ -266,3 +267,14 @@ a { color: inherit; text-decoration: none; }
 .bc-si { background: #c0392b; color: #fff; border: 0; }
 .bc-si:disabled { opacity: .6; cursor: default; }
 .bc-msg { margin: 12px 0 0; min-height: 1em; font-size: .84rem; color: var(--texto-tenue); }
+
+/* 🎭 El Cáscara reacciona al terminar un juego (hub.js → reaccionCascara). Arriba, bajo la barra. */
+.cascara-toast { position: fixed; top: 62px; left: 50%; z-index: 60; display: flex; align-items: center; gap: 10px;
+  width: max-content; max-width: min(92vw, 380px); padding: 6px 18px 6px 8px; background: var(--card); border: 1px solid var(--borde);
+  border-radius: 20px; box-shadow: 0 10px 28px rgba(0,0,0,.35); cursor: pointer;
+  transform: translate(-50%, -16px) scale(.96); opacity: 0; transition: transform .3s cubic-bezier(.2,.9,.3,1.3), opacity .25s; }
+.cascara-toast.visible { transform: translate(-50%, 0) scale(1); opacity: 1; }
+.cascara-toast.gana { border-color: var(--amarillo); }
+.cascara-toast img { width: 64px; height: 64px; object-fit: contain; flex: none; }
+.cascara-toast .ct-txt { font-weight: 800; font-size: .98rem; line-height: 1.25; }
+@media (prefers-reduced-motion: reduce) { .cascara-toast { transition: none; } }

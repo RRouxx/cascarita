@@ -1,10 +1,11 @@
 // Service worker de Cascarita (PWA). Sube VERSION para forzar actualización.
-const VERSION = "casc-v3";
+const VERSION = "casc-v4";
 const SHELL = [
   "/", "/index.html",
   "/assets/hub.js", "/assets/hub.css",
   "/assets/icon-192.png", "/assets/icon-512.png", "/assets/favicon.svg",
   "/manifest.webmanifest",
+  "/offline", "/assets/cascara/dormir.webp",   // «sin conexión» (offline.html se sirve en /offline, sin redirección)
 ];
 
 self.addEventListener("install", e => {
@@ -27,14 +28,13 @@ self.addEventListener("fetch", e => {
   if (url.origin !== self.location.origin) return;         // cross-origin: sin tocar
   if (url.pathname.startsWith("/api/")) return;            // datos vivos: nunca cache
 
-  // Navegaciones (páginas de juego): red primero, cae al cache, y si no, a la portada.
+  // Navegaciones (páginas de juego): red primero, cae al cache, y si no, a «sin conexión».
   if (req.mode === "navigate") {
     e.respondWith(
       fetch(req).then(res => {
-        const copia = res.clone();
-        caches.open(VERSION).then(c => c.put(req, copia));
+        if (res.ok) { const copia = res.clone(); caches.open(VERSION).then(c => c.put(req, copia)); }   // un 404 no se guarda
         return res;
-      }).catch(() => caches.match(req).then(r => r || caches.match("/index.html")))
+      }).catch(() => caches.match(req).then(r => r || caches.match("/offline")))
     );
     return;
   }

@@ -217,6 +217,7 @@ window.Cascarita = (function () {
     if (r.ultimoDia === hoy) return r;          // ya contó hoy
     r.dias = (r.ultimoDia === hoy - 1) ? r.dias + 1 : 1;  // sigue o reinicia
     r.ultimoDia = hoy;
+    if (r.primer == null) r.primer = hoy - r.dias + 1;   // 1er día conocido (para el calendario de la semana)
     if (r.dias > (r.mejor || 0)) r.mejor = r.dias;
     guardar("racha", r);
     return r;
@@ -290,6 +291,38 @@ window.Cascarita = (function () {
     if (!lista.includes(f)) { lista.push(f); guardar(k, lista); }
   }
   function jugadosHoy() { return cargar("jugados:" + fechaHoy(), []); }
+
+  // ---- Semana de la racha (Cascarita 2.0, fase 2): los últimos 7 días ----
+  // Sale de la libreta local jugados:<fecha> (nunca se borra) + el tramo de la racha guardada.
+  // «falto» solo después de tu primer día conocido; antes es «antes» (no te culpamos por días previos).
+  function _fechaDe(d) { return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+  function semana() {
+    const r = cargar("racha", { dias: 0, ultimoDia: null, mejor: 0 });
+    const hoy = numeroDia();
+    const ini = r.ultimoDia != null ? r.ultimoDia - Math.max(1, r.dias || 1) + 1 : null;
+    const primero = r.primer != null ? r.primer : ini;
+    const LETRAS = ["D", "L", "M", "M", "J", "V", "S"];
+    const out = [];
+    for (let i = 6; i >= 0; i--) {
+      const d = new Date(); d.setDate(d.getDate() - i);
+      const n = hoy - i;
+      const jugo = cargar("jugados:" + _fechaDe(d), []).length > 0 || (ini != null && n >= ini && n <= r.ultimoDia);
+      const estado = jugo ? "hecho" : i === 0 ? "hoy" : (primero != null && n > primero ? "falto" : "antes");
+      out.push({ fecha: _fechaDe(d), letra: LETRAS[d.getDay()], estado: estado, hoy: i === 0 });
+    }
+    return out;
+  }
+
+  // ---- Cofre del día: al completar COFRE_META retos diarios se abre en la portada y regala 1 sobre de DT ----
+  // (la misma moneda que ya regala ganar cualquier juego: dt:sobresGratis). 1 por día, local.
+  const COFRE_META = 3;
+  function cofreHoy() { return !!cargar("cofre:" + fechaHoy(), 0); }
+  function abrirCofre() {
+    if (cofreHoy()) return false;
+    guardar("cofre:" + fechaHoy(), 1);
+    const s = cargar("dt:sobresGratis", { n: 0, dados: {} }); s.n = (s.n || 0) + 1; guardar("dt:sobresGratis", s);
+    return true;
+  }
 
   // ============ Consentimiento / privacidad (LFPDPPP + /cookies) ============
   // Tres capas, de menos a más invasivo:
@@ -407,12 +440,33 @@ window.Cascarita = (function () {
     s.n = Math.min(10, (s.n || 0) + 1);
     guardar("carrera:penalSkill", s);
   }
+  // 🎭 El Cáscara reacciona al terminar (Cascarita 2.0, fase 2): trofeo si ganaste, agotado si no.
+  // Va ARRIBA (bajo la barra) para no taparse con el banner de avisos, que sale abajo. Se quita solo.
+  const FRASES_GANA = ["¡Golazo!", "¡Eso, crack!", "¡Campeón del día!", "¡Qué nivel!"];
+  const FRASES_PIERDE = ["¡Uff! Mañana hay revancha", "¡A la próxima, crack!", "Casi… ¡mañana sale!"];
+  const SIN_REACCION = ["perfil"];   // test de personalidad: no se gana ni se pierde
+  function reaccionCascara(gano, texto) {
+    try {
+      const viejo = document.getElementById("cascara-toast"); if (viejo) viejo.remove();
+      const frases = gano ? FRASES_GANA : FRASES_PIERDE;
+      const d = document.createElement("div"); d.id = "cascara-toast"; d.className = "cascara-toast" + (gano ? " gana" : "");
+      d.setAttribute("role", "status");
+      d.innerHTML = '<img src="/assets/cascara/' + (gano ? "trofeo" : "agotado") + '.webp" alt="" width="64" height="64">' +
+        '<span class="ct-txt">' + escH(texto || frases[Math.floor(Math.random() * frases.length)]) + "</span>";
+      const quitar = () => { d.classList.remove("visible"); setTimeout(() => d.remove(), 350); };
+      d.addEventListener("click", quitar);
+      document.body.appendChild(d);
+      requestAnimationFrame(() => d.classList.add("visible"));
+      setTimeout(quitar, 3200);
+    } catch (e) {}
+  }
   async function guardarResultado(juego, datos) {
     marcarJugado();  // la racha se cuenta al jugar, aunque no haya login
     _marcarJugadoHoy();
     _ultimoResultado = { juego, dia: numeroDia(), puntaje: (datos && datos.puntaje) || 0, gano: !!(datos && datos.gano) };
     try { _premioDT(juego, _ultimoResultado.gano); } catch (e) {}
     try { _penalPractica(juego, _ultimoResultado.gano); } catch (e) {}
+    if (SIN_REACCION.indexOf(juego) < 0) setTimeout(() => reaccionCascara(_ultimoResultado.gano), 450);
     try { _hitJugo(); } catch (e) {}
     try { setTimeout(function () { _nudgeAvisosTrasJugar(); }, 1100); } catch (e) {}  // retención: engancha al que llega hoy
     _resolverReto(_ultimoResultado.puntaje);
@@ -504,7 +558,7 @@ window.Cascarita = (function () {
     overlay.innerHTML = `<div class="rk-caja">
       <div class="rk-top"><b>🏆 Ranking</b><button class="rk-cerrar" aria-label="Cerrar">✕</button></div>
       <div class="rk-tabs">${RK_JUEGOS.map(j => `<button class="rk-tab${j[0] === actual ? " on" : ""}" data-j="${j[0]}">${j[1]}</button>`).join("")}</div>
-      <div class="rk-lista" id="rk-lista">Cargando…</div>
+      <div class="rk-lista" id="rk-lista"><div class='rk-vacio'><img src="/assets/cascara/pensar.webp" alt="" width="72" height="72">Cargando…</div></div>
     </div>`;
     overlay.querySelector(".rk-cerrar").addEventListener("click", () => overlay.remove());
     overlay.querySelectorAll(".rk-tab").forEach(t => t.addEventListener("click", () => abrirRanking(t.dataset.j)));
@@ -513,14 +567,14 @@ window.Cascarita = (function () {
       if (actual === "toques") {
         const r = await api("/api/toques/ranking");
         const filas = r.tabla || [];
-        if (!filas.length && !r.miRank) { lista.innerHTML = "<div class='rk-vacio'>Aún no hay nadie. ¡Sé el primero!</div>"; return; }
+        if (!filas.length && !r.miRank) { lista.innerHTML = "<div class='rk-vacio'><img src='/assets/cascara/senalar.webp' alt='' width='72' height='72'>Aún no hay nadie. ¡Sé el primero!</div>"; return; }
         let html = filas.map((f, i) => rkFila(f, i, valToques(f))).join("");
         if (r.miRank && r.miRank.pos > filas.length) html += rkYo(r.miRank, valToques(r.miRank));
         lista.innerHTML = html;
       } else {
         const r = await ranking(actual);
         const filas = r.tabla || [];
-        if (!filas.length && !r.miRank) { lista.innerHTML = "<div class='rk-vacio'>Aún no hay resultados. ¡Sé el primero!</div>"; return; }
+        if (!filas.length && !r.miRank) { lista.innerHTML = "<div class='rk-vacio'><img src='/assets/cascara/senalar.webp' alt='' width='72' height='72'>Aún no hay resultados. ¡Sé el primero!</div>"; return; }
         let html = filas.map((f, i) => rkFila(f, i, f.puntos || 0)).join("");
         if (r.miRank && r.miRank.pos > filas.length) html += rkYo(r.miRank, r.miRank.puntos || 0);
         lista.innerHTML = html;
@@ -532,6 +586,14 @@ window.Cascarita = (function () {
 
   // Compartir reutilizable: modal con botones de redes (lo usan los juegos)
   // Tarjeta compartible (imagen 1080x1080 con marca) — para estados/redes.
+  function _imagen(src) {
+    return new Promise(res => {
+      const i = new Image(); let listo = false;
+      const fin = v => { if (!listo) { listo = true; res(v); } };
+      i.onload = () => fin(i); i.onerror = () => fin(null); setTimeout(() => fin(null), 2500);  // sin red: sigue sin mascota
+      i.src = src;
+    });
+  }
   async function tarjetaImagen(t) {
     const cv = document.createElement("canvas");
     cv.width = 1080; cv.height = 1080;
@@ -551,7 +613,17 @@ window.Cascarita = (function () {
     x.strokeStyle = "rgba(52,209,127,.5)"; x.lineWidth = 10; x.strokeRect(24, 24, 1032, 1032);
     x.textAlign = "center";
     x.fillStyle = "#eaf1ea"; x.font = "bold 64px system-ui, sans-serif";
-    x.fillText("⚽ Cascarita", 540, 130);
+    // El Cáscara a la izquierda del nombre: trofeo/agotado según tu último resultado, «listo» si no hay.
+    const pose = t.pose || (_ultimoResultado ? (_ultimoResultado.gano ? "trofeo" : "agotado") : "listo");
+    const img = await _imagen("/assets/cascara/" + pose + ".webp");
+    if (img) {
+      const anchoTxt = x.measureText("Cascarita").width, alto = 150, ancho = alto * img.width / img.height;
+      const x0 = 540 - (ancho + 18 + anchoTxt) / 2;
+      x.drawImage(img, x0, 30, ancho, alto);
+      x.textAlign = "left"; x.fillText("Cascarita", x0 + ancho + 18, 130); x.textAlign = "center";
+    } else {
+      x.fillText("⚽ Cascarita", 540, 130);
+    }
     x.fillStyle = "#8fd9ae"; fit(t.titulo, 980, 44);
     x.fillText(t.titulo || "", 540, 214);
     if (t.grid && t.grid.length) {
@@ -814,6 +886,7 @@ window.Cascarita = (function () {
     fechaHoy, numeroDia, xmur3, mulberry32, indiceDelDia, rngDelDia,
     cargar, guardar, normaliza, copiar, paisES, bandera,
     guardarResultado, ranking, abrirRanking, salir, alCambiarSesion, urlEntrar, fijarUsuario, compartir, tarjetaImagen, compartirTarjeta, racha, marcarJugado, retar, jugadosHoy,
+    semana, cofreHoy, abrirCofre, COFRE_META, reaccionCascara,
     activarAvisos, desactivarAvisos,
     consentimiento, medicionActiva, adsActivos, fijarConsentimiento, abrirBannerCookies, borrarCuenta
   };
