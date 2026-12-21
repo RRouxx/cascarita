@@ -1,14 +1,15 @@
 /* Cascarita — el estadio nocturno que comparten los juegos de portería (Atajadas y Tiro al Ángulo). Solo dibuja: nada de aquí decide reglas.
      const E = Estadio($("lienzo"), { rival: "img/rival.webp" }, alCargar);
    El arte común vive en /penales/img/ (scripts/build-penales.mjs). Penales trae su propia copia de este dibujo. */
-window.Estadio = function (cv, extra, alCargar) {
-  const W = 360, H = 480, PISO = 213;                         // PISO: línea de gol, donde pisa el portero
+window.Estadio = function (cv, extra, alCargar, o) {      // o: { alto, comun: [arte de Penales que se usa] }
+  o = o || {};
+  const W = 360, H = o.alto || 480, PISO = 213;                         // PISO: línea de gol, donde pisa el portero
   const ctx = cv.getContext("2d"), dpr = Math.min(2, window.devicePixelRatio || 1);
   cv.width = W * dpr; cv.height = H * dpr; ctx.scale(dpr, dpr);
   const QUIETO = !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
   const LETRA = '"Lilita One", "Arial Black", sans-serif', AMARILLO = "#ffd23a", CREMA = "#fffdf0", NOCHE = "#04150b", VERDE = "#2fdc7c", ROJO = "#e5322d";
-  const lados = { fondo: 0, red: 0, postes: 0, portero: 0, balon: 0, "balon-oro": 0, fx: 0 }, img = {};
-  const urls = Object.assign({}, ...Object.keys(lados).map(n => ({ [n]: "/penales/img/" + n + ".webp" })), extra);
+  const comun = o.comun || ["fondo", "red", "postes", "portero", "balon", "balon-oro", "fx"], img = {};
+  const urls = Object.assign({}, ...comun.map(n => ({ [n]: "/penales/img/" + n + ".webp" })), extra);
   let faltan = Object.keys(urls).length;
   for (const n in urls) {
     const i = new Image(); img[n] = i;
@@ -18,7 +19,7 @@ window.Estadio = function (cv, extra, alCargar) {
   }
   if (document.fonts && document.fonts.load) document.fonts.load("20px " + LETRA).then(alCargar).catch(() => {});
 
-  const lista = n => img[n].complete && img[n].naturalWidth > 0;
+  const lista = n => !!img[n] && img[n].complete && img[n].naturalWidth > 0;
   const capa = (n, dx) => { if (lista(n)) ctx.drawImage(img[n], dx || 0, 0, W, H); };
   const suave = p => 1 - (1 - p) * (1 - p), tramo = (t, a, b) => Math.max(0, Math.min(1, (t - a) / (b - a)));
   const caja = (x, y, w, h, r) => { ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x, y, w, h, r) : ctx.rect(x, y, w, h); };
@@ -91,5 +92,5 @@ window.Estadio = function (cv, extra, alCargar) {
       const ve = () => { if (faltan <= 0 || performance.now() - t0 > 6000) empezar(); else setTimeout(ve, 80); }; ve();
     });
   }
-  return { W, H, PISO, ctx, QUIETO, AMARILLO, CREMA, NOCHE, VERDE, ROJO, lista, capa, suave, tramo, caja, sombra, letrero, cuadro, portero, efecto, balon, estela, pastilla, marca, neblina, aura, flashes, limpia, alJugar };
+  return { W, H, PISO, ctx, img, QUIETO, AMARILLO, CREMA, NOCHE, VERDE, ROJO, lista, capa, suave, tramo, caja, sombra, letrero, cuadro, portero, efecto, balon, estela, pastilla, marca, neblina, aura, flashes, limpia, alJugar };
 };

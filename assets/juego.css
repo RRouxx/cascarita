@@ -6,7 +6,7 @@
 .encabezado p { font-size: 1.02rem; font-weight: 700; color: var(--texto-tenue); max-width: 62ch; }
 .encabezado p b { color: var(--amarillo); font-weight: 900; }
 .juego { display: grid; grid-template-columns: minmax(0, 430px) minmax(0, 1fr); gap: 34px clamp(24px, 5vw, 64px); align-items: start; }
-#marco { position: relative; width: 100%; max-width: clamp(276px, calc((100svh - 226px) * .75), 430px); margin-inline: auto; border-radius: 22px; overflow: hidden; background: var(--hondo); box-shadow: 0 0 0 5px var(--noche), 0 12px 0 5px var(--hondo);
+#marco { position: relative; width: 100%; max-width: clamp(276px, calc((100svh - 226px) * var(--forma, .75)), 430px); margin-inline: auto; border-radius: 22px; overflow: hidden; background: var(--hondo); box-shadow: 0 0 0 5px var(--noche), 0 12px 0 5px var(--hondo);
   user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
 #lienzo { display: block; width: 100%; height: auto; touch-action: none; outline: none; -webkit-tap-highlight-color: transparent; }
 #lienzo:focus-visible { outline: 3px solid var(--amarillo); outline-offset: -4px; border-radius: 22px; }

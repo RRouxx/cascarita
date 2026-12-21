@@ -20,80 +20,43 @@
   <meta name="twitter:image" content="https://cascaritas.com.mx/assets/og.png">
   <link rel="stylesheet" href="../assets/hub.css">
   <link rel="stylesheet" href="/assets/marco.css">
+  <link rel="stylesheet" href="../assets/nuevo.css">
+  <link rel="stylesheet" href="../assets/juego.css">
+  <link rel="preload" href="/assets/fuentes/lilita-one.woff2" as="font" type="font/woff2" crossorigin>
   <style>
-    .sub { text-align:center; color:var(--texto-tenue); margin:-14px 0 14px; font-size:.9rem; }
-
-    .chips { display:flex; justify-content:center; gap:10px; flex-wrap:wrap; margin-bottom:14px; }
-    .chip { background:var(--card); border:1px solid var(--borde); border-radius:12px; padding:8px 14px; text-align:center; min-width:78px; }
-    .chip .v { font-size:1.35rem; font-weight:800; line-height:1.1; }
-    .chip .e { font-size:.66rem; color:var(--texto-tenue); text-transform:uppercase; letter-spacing:.04em; }
-    .chip.verde .v { color:var(--verde); }
-    .chip.amarillo .v { color:var(--amarillo); }
-
-    #marco {
-      position:relative; max-width:400px; margin:0 auto;
-      border-radius:var(--radio); overflow:hidden; border:1px solid var(--borde);
-      box-shadow:var(--sombra); touch-action:none; user-select:none; -webkit-user-select:none;
-      cursor:crosshair;
-    }
-    #lienzo { display:block; width:100%; height:auto; background:#17693a; }
-    .credito {
-      position:absolute; top:8px; right:10px; background:rgba(0,0,0,.45); color:#fff;
-      font-size:.68rem; font-weight:700; padding:3px 9px; border-radius:999px; z-index:4; opacity:.85;
-      pointer-events:none;
-    }
-
-    .pantalla {
-      position:absolute; inset:0; z-index:5; display:flex; flex-direction:column;
-      align-items:center; justify-content:center; gap:10px; text-align:center;
-      background:rgba(8,12,10,.74); backdrop-filter:blur(2px); color:#fff; padding:20px;
-      cursor:default;
-    }
-    .pantalla h2 { margin:0; font-size:1.5rem; letter-spacing:-.02em; }
-    .pantalla p { margin:0; color:#cfd8d3; font-size:.9rem; line-height:1.5; }
-    .pantalla .grande { font-size:2.6rem; font-weight:800; line-height:1.1; }
-    .pantalla .etiq { font-size:.72rem; text-transform:uppercase; letter-spacing:.04em; color:#9fb0a7; }
-    .pantalla .fila-res { display:flex; gap:24px; justify-content:center; margin:4px 0; }
-    .pantalla .acciones { display:flex; gap:10px; flex-wrap:wrap; justify-content:center; margin-top:8px; }
-    .reglas { display:flex; gap:12px; justify-content:center; font-size:.82rem; color:#cfd8d3; flex-wrap:wrap; }
-    .reglas span { background:rgba(255,255,255,.12); border-radius:8px; padding:6px 10px; }
-    .oficial-tag { background:var(--verde); color:#04150b; font-weight:800; font-size:.72rem; padding:3px 10px; border-radius:99px; text-transform:uppercase; letter-spacing:.04em; }
-    .libre-tag { background:rgba(255,255,255,.16); color:#fff; font-weight:800; font-size:.72rem; padding:3px 10px; border-radius:99px; text-transform:uppercase; letter-spacing:.04em; }
+    #marco { --forma: .692; }
+    @media (hover: hover) and (pointer: fine) { #lienzo { cursor: none; } }
+    .pasos b.menos { color: #ff8a83; }
   </style>
 </head>
 <body>
 
   <header class="barra">
     <a class="logo" href="/"><img src="/assets/cascara/listo.webp" alt="" width="46" height="46">Cascarita</a>
-    <span class="creced">Tiro al Ángulo</span>
   </header>
 
   <main class="contenedor">
-    <div class="encabezado"><h1>🎯 Tiro al Ángulo</h1></div>
-    <div class="sub">45 segundos de puntería en la portería. Dale a las dianas y a los balones voladores... pero NO al árbitro.</div>
+    <div class="encabezado"><h1>Tiro al Ángulo</h1><p id="linea">La misma ronda para todos.</p></div>
 
-    <div class="chips">
-      <div class="chip verde"><div class="v" id="chipPuntos">0</div><div class="e">Puntos</div></div>
-      <div class="chip amarillo"><div class="v" id="chipTiempo">45</div><div class="e">⏱️ Seg</div></div>
-      <div class="chip"><div class="v" id="chipBalas">6</div><div class="e">⚽ Balas</div></div>
-      <div class="chip"><div class="v" id="chipRecord">0</div><div class="e">Récord</div></div>
-      <div class="chip"><div class="v" id="chipCond">☀️</div><div class="e">Condición</div></div>
-    </div>
-
-    <div id="marco">
-      <canvas id="lienzo" width="360" height="520"></canvas>
-      <div class="credito">Para Don Rogelio 🎯</div>
+    <div class="juego">
+      <div>
+        <div id="marco">
+          <canvas id="lienzo" width="360" height="520" role="img" aria-label="Portería con blancos. Toca las dianas y los balones voladores antes de que desaparezcan, y no le pegues al árbitro."></canvas>
+        </div>
+        <div id="voz" class="oculto" aria-live="polite"></div>
+      </div>
+      <aside class="lado" aria-label="Tabla y más juegos"></aside>
     </div>
 
     <div class="anuncio">Espacio para anuncio</div>
   </main>
 
-  <footer class="pie">
-    <a href="../">← Volver a Cascarita</a> · 🎯 Tiro al Ángulo, para Don Rogelio
-  </footer>
+  <footer class="pie">Para Don Rogelio · <a href="/">Volver a Cascarita</a> · <a href="/aprende/como-jugar/">Cómo jugar</a></footer>
 
   <script src="../assets/hub.js"></script>
-  <script src="/assets/marco.js" data-sinabajo></script>
+  <script src="/assets/marco.js"></script>
+  <script src="../assets/juego.js" data-tabla="tiro" data-sigue="penales,atajadas,boliche,conecta"></script>
+  <script src="../assets/estadio.js"></script>
   <script>
   (function () {
     const $ = id => document.getElementById(id);
@@ -112,7 +75,7 @@
 
     // ── Condiciones del día (v2): el reto cambia cada día, igual para todos ──
     const CONDICIONES = [
-      { id: "despejado", ic: "☀️", nom: "Tarde perfecta",   desc: "Aire quieto: puro pulso." },
+      { id: "despejado", ic: "🌙", nom: "Noche despejada",  desc: "Aire quieto: puro pulso." },
       { id: "viento",    ic: "💨", nom: "Viento cruzado",   desc: "Tus disparos se desvían: compensa la mira.", viento: true },
       { id: "chicas",    ic: "🐭", nom: "Dianas chicas",    desc: "Blancos más pequeños: precisión fina.", chica: 0.78 },
       { id: "arbitros",  ic: "👮", nom: "Doble arbitraje",  desc: "Más árbitros en la zona: cuidado al gatillo.", tDiana: 0.5, tVol: 0.72 },
@@ -144,10 +107,8 @@
     /* ================== Canvas ================== */
 
     const cv = $("lienzo");
-    const ctx = cv.getContext("2d");
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
-    cv.width = W * dpr; cv.height = H * dpr;
-    ctx.scale(dpr, dpr);
+    const E = Estadio(cv, { fondo: "img/fondo.webp", dianas: "img/dianas.webp", arbitro: "img/arbitro.webp", fxTiro: "img/fx.webp" },
+      () => { if (juego.fase === "inicio" || juego.fase === "fin") dibuja(0); }, { alto: H, comun: ["balon", "balon-oro"] });
 
     /* ================== Blancos ================== */
 
@@ -184,60 +145,34 @@
     }
 
     /* ================== Dibujo ================== */
+    // Todo lo de esta sección es solo vista: los blancos miden y están donde dice la lógica.
 
-    function dibujaFondo() {
-      // pasto
-      ctx.fillStyle = "#17693a"; ctx.fillRect(0, 0, W, H);
-      ctx.fillStyle = "#145e34";
-      for (let y = 0; y < H; y += 80) ctx.fillRect(0, y, W, 40);
-      // portería: postes y travesaño
-      ctx.fillStyle = "#f2f5f7";
-      ctx.fillRect(ZONA.x1 - 26, ZONA.y1 - 26, 10, ZONA.y2 - ZONA.y1 + 66);
-      ctx.fillRect(ZONA.x2 + 16, ZONA.y1 - 26, 10, ZONA.y2 - ZONA.y1 + 66);
-      ctx.fillRect(ZONA.x1 - 26, ZONA.y1 - 30, ZONA.x2 - ZONA.x1 + 52, 10);
-      // red
-      ctx.strokeStyle = "rgba(255,255,255,.16)"; ctx.lineWidth = 1;
-      for (let x = ZONA.x1 - 16; x <= ZONA.x2 + 16; x += 22) {
-        ctx.beginPath(); ctx.moveTo(x, ZONA.y1 - 20); ctx.lineTo(x, ZONA.y2 + 40); ctx.stroke();
-      }
-      for (let y = ZONA.y1 - 20; y <= ZONA.y2 + 40; y += 22) {
-        ctx.beginPath(); ctx.moveTo(ZONA.x1 - 16, y); ctx.lineTo(ZONA.x2 + 16, y); ctx.stroke();
-      }
-      // línea de meta
-      ctx.fillStyle = "rgba(255,255,255,.5)";
-      ctx.fillRect(0, ZONA.y2 + 46, W, 3);
-    }
+    const { ctx, QUIETO, AMARILLO, CREMA, NOCHE, VERDE, ROJO, suave } = E;
+    const LINEA = 426;                                        // línea de gol del fondo
+    const dorado = () => juego.combo >= 5;
 
     function dibujaBlanco(b) {
-      const puff = Math.min(1, b.edad * 5);          // aparece creciendo
-      const fade = Math.min(1, (b.vida - b.edad) * 3); // se desvanece al final
-      const esc = puff * (b.tipo === "volador" ? 1 : fade > 0 ? 1 : 0);
-      if (esc <= 0) return;
+      const puff = QUIETO ? 1 : Math.min(1, b.edad * 5);      // aparece creciendo
+      const fade = Math.min(1, (b.vida - b.edad) * 3);        // se desvanece al final
+      if (b.tipo !== "volador" && fade <= 0) return;
       ctx.save();
-      ctx.globalAlpha = b.tipo === "volador" ? 1 : Math.max(0.15, fade);
       if (b.tipo === "diana") {
-        const anillos = [[1, "#e23b3b"], [0.7, "#ffffff"], [0.35, "#e23b3b"]];
-        anillos.forEach(a => {
-          ctx.fillStyle = a[1];
-          ctx.beginPath(); ctx.arc(b.x, b.y, b.r * a[0] * esc, 0, Math.PI * 2); ctx.fill();
-        });
-        ctx.fillStyle = "#2a2107";
-        ctx.beginPath(); ctx.arc(b.x, b.y, 2.5, 0, Math.PI * 2); ctx.fill();
+        ctx.globalAlpha = Math.max(.15, fade);
+        const t = b.r * 3.12 * puff, n = dorado() ? 2 : COND.id === "chicas" ? 1 : 0;   // el disco del dibujo mide lo mismo que el blanco
+        if (E.lista("dianas")) ctx.drawImage(E.img.dianas, n * 256, 0, 256, 256, b.x - t / 2, b.y - t / 2, t, t);
+        else [[1, ROJO], [.7, CREMA], [.35, ROJO]].forEach(a => { ctx.fillStyle = a[1]; ctx.beginPath(); ctx.arc(b.x, b.y, b.r * a[0] * puff, 0, Math.PI * 2); ctx.fill(); });
       } else if (b.tipo === "volador") {
-        ctx.font = (30 * esc) + "px serif"; ctx.textAlign = "center";
-        ctx.fillText("⚽", b.x, b.y + 10);
-        ctx.fillStyle = "rgba(245,197,24,.85)";
-        ctx.beginPath(); ctx.arc(b.x, b.y - 14 * esc, 3, 0, Math.PI * 2); ctx.fill();
-      } else { // árbitro (bloquecito de negro con tarjeta amarilla)
-        const s = esc;
-        ctx.translate(b.x, b.y);
-        ctx.scale(s, s);
-        ctx.fillStyle = "#e3b183"; ctx.fillRect(-8, -30, 16, 14);
-        ctx.fillStyle = "#111111"; ctx.fillRect(-8, -32, 16, 5);
-        ctx.fillStyle = "#1a1a1a"; ctx.fillRect(-13, -15, 26, 22);
-        ctx.fillStyle = "#e3b183"; ctx.fillRect(-9, 7, 7, 12); ctx.fillRect(2, 7, 7, 12);
-        ctx.fillStyle = "#f5c518"; ctx.fillRect(12, -22, 9, 13);   // tarjeta
-        ctx.fillStyle = "#e3b183"; ctx.fillRect(10, -10, 6, 6);
+        const d = Math.sign(b.vx) || 1, l = Math.min(70, Math.abs(b.vx) * .34) * puff, g = ctx.createLinearGradient(b.x, 0, b.x - d * l, 0);
+        g.addColorStop(0, "rgba(255,210,58,.6)"); g.addColorStop(1, "rgba(255,210,58,0)");
+        ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(b.x, b.y - 13); ctx.lineTo(b.x - d * l, b.y); ctx.lineTo(b.x, b.y + 13); ctx.closePath(); ctx.fill();
+        E.balon(b.x, b.y, b.r * puff, QUIETO ? 0 : b.edad * 9 * d, true);
+      } else {
+        // El árbitro sale de cartón, montado en un palo, como blanco de feria
+        ctx.globalAlpha = Math.max(.15, fade);
+        const y = b.y + (1 - suave(puff)) * 40, n = b.edad < .25 ? 0 : b.edad < .4 ? 1 : b.edad < .55 ? 2 : 3;
+        ctx.strokeStyle = NOCHE; ctx.lineWidth = 9; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(b.x, y + 30); ctx.lineTo(b.x, LINEA); ctx.stroke();
+        ctx.strokeStyle = "#c98f4e"; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(b.x, y + 30); ctx.lineTo(b.x, LINEA); ctx.stroke();
+        E.cuadro("arbitro", n, 0, 192, b.x, y + 34, 82, .94);
       }
       ctx.restore();
     }
@@ -247,57 +182,67 @@
       juego.efectos.forEach(e => {
         const p = e.edad / e.dur;
         ctx.save();
-        ctx.globalAlpha = 1 - p;
-        if (e.tipo === "anillo") {
-          ctx.strokeStyle = e.color; ctx.lineWidth = 3;
-          ctx.beginPath(); ctx.arc(e.x, e.y, 6 + p * 26, 0, Math.PI * 2); ctx.stroke();
-        } else {
-          ctx.fillStyle = e.color;
-          ctx.font = "bold " + e.tam + "px system-ui, sans-serif"; ctx.textAlign = "center";
-          ctx.fillText(e.texto, e.x, e.y - p * 28);
-        }
+        if (e.tipo === "tiro") {                              // el balón que disparaste: estela y caída a lo largo de la red
+          const q = Math.min(1, e.edad / .12);
+          if (!QUIETO && q < 1) { ctx.globalAlpha = 1 - q; ctx.strokeStyle = CREMA; ctx.lineWidth = 7; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(180 + (e.x - 180) * (.35 + q * .5), 500 + (e.y - 500) * (.35 + q * .5)); ctx.lineTo(e.x, e.y); ctx.stroke(); }
+          ctx.globalAlpha = Math.min(1, (1 - p) * 3); E.balon(e.x, Math.min(LINEA - 8, e.y + 620 * e.edad * e.edad), 9, e.edad * 8);
+        } else if (e.tipo === "fx") E.efecto("fxTiro", e.fila, e.edad, e.x, e.y, e.tam);
+        else if (e.tipo === "arbitro") { ctx.globalAlpha = Math.min(1, (1 - p) * 3); E.cuadro("arbitro", 7, 0, 192, e.x + (QUIETO ? 0 : Math.sin(e.edad * 50) * 4 * (1 - p)), e.y + 34, 82, .94); }
+        else if (e.tipo === "anillo") { ctx.globalAlpha = 1 - p; ctx.strokeStyle = e.color; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(e.x, e.y, 6 + p * 20, 0, Math.PI * 2); ctx.stroke(); }
+        else { ctx.globalAlpha = Math.min(1, (1 - p) * 2.4); const an = e.texto.length * e.tam * .27; E.letrero(e.texto, Math.max(an, Math.min(W - an, e.x)), Math.max(84, e.y - (QUIETO ? .5 : suave(p)) * 26), e.tam, e.color); }
         ctx.restore();
       });
     }
 
     function dibujaMira() {
       if (!juego.mira.activa || juego.fase !== "jugando") return;
-      const m = juego.mira;
-      ctx.strokeStyle = "rgba(255,255,255,.85)"; ctx.lineWidth = 1.5;
-      ctx.beginPath(); ctx.arc(m.x, m.y, 13, 0, Math.PI * 2); ctx.stroke();
-      ctx.beginPath();
-      ctx.moveTo(m.x - 19, m.y); ctx.lineTo(m.x - 7, m.y);
-      ctx.moveTo(m.x + 7, m.y); ctx.lineTo(m.x + 19, m.y);
-      ctx.moveTo(m.x, m.y - 19); ctx.lineTo(m.x, m.y - 7);
-      ctx.moveTo(m.x, m.y + 7); ctx.lineTo(m.x, m.y + 19);
-      ctx.stroke();
+      const m = juego.mira, trazo = () => { ctx.beginPath(); ctx.arc(m.x, m.y, 14, 0, Math.PI * 2); for (const [a, b] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) { ctx.moveTo(m.x + a * 8, m.y + b * 8); ctx.lineTo(m.x + a * 21, m.y + b * 21); } ctx.stroke(); };
+      ctx.lineCap = "round"; ctx.strokeStyle = NOCHE; ctx.lineWidth = 6; trazo(); ctx.strokeStyle = CREMA; ctx.lineWidth = 2.6; trazo();
+      ctx.fillStyle = AMARILLO; ctx.beginPath(); ctx.arc(m.x, m.y, 2.6, 0, Math.PI * 2); ctx.fill();
     }
 
-    function dibujaHudCanvas() {
-      // balas como balones abajo
-      ctx.font = "15px serif"; ctx.textAlign = "left";
-      for (let i = 0; i < BALAS_MAX; i++) {
-        ctx.globalAlpha = i < juego.balas ? 1 : 0.22;
-        ctx.fillText("⚽", 12 + i * 20, H - 14);
-      }
-      ctx.globalAlpha = 1;
+    // Arriba: puntos, reloj y racha. Abajo: el cargador y el viento.
+    const pill = (x, y, w, h, color) => { ctx.fillStyle = color || "rgba(4,21,11,.85)"; E.caja(x, y, w, h, h / 2); ctx.fill(); };
+    function dibujaHud() {
+      const seg = Math.max(0, Math.ceil(DUR - juego.t)), prisa = juego.fase === "jugando" && seg <= 10;
+      pill(12, 18, 104, 42); E.letrero(String(juego.puntos), 64, 48, 27, AMARILLO);
+      const e = prisa && !QUIETO ? 1 + .1 * Math.max(0, 1 - (juego.t % 1) * 3) : 1;
+      ctx.save(); ctx.translate(180, 40); ctx.scale(e, e); pill(-40, -27, 80, 54, prisa ? ROJO : "rgba(4,21,11,.92)"); E.letrero(String(seg), 0, 12, 35, CREMA); ctx.restore();
+      pill(244, 18, 104, 42);
+      if (dorado()) E.letrero("×2 · " + juego.combo, 296, 47, 23, AMARILLO);
+      else for (let i = 0; i < 5; i++) { ctx.beginPath(); ctx.arc(264 + i * 16, 39, 5.5, 0, Math.PI * 2); if (i < juego.combo) { ctx.fillStyle = VERDE; ctx.fill(); } else { ctx.strokeStyle = "rgba(255,253,240,.45)"; ctx.lineWidth = 2; ctx.stroke(); } }
+
+      pill(12, 472, 184, 36);
       if (juego.recargando > 0) {
-        ctx.fillStyle = "rgba(245,197,24,.95)";
-        ctx.font = "bold 13px system-ui, sans-serif";
-        ctx.fillText("RECARGANDO…", 140, H - 16);
+        const p = 1 - juego.recargando / RECARGA_SEG;
+        ctx.save(); E.caja(17, 477, 174, 26, 13); ctx.clip(); ctx.fillStyle = "#e9a900"; ctx.fillRect(17, 477, 174 * p, 26); ctx.restore();
+        E.letrero("Recargando", 104, 496, 17, CREMA);
+      } else for (let i = 0; i < BALAS_MAX; i++) { ctx.save(); ctx.globalAlpha = i < juego.balas ? 1 : .18; E.balon(33 + i * 28.4, 490, 10.5, 0); ctx.restore(); }
+      if (COND.viento) {
+        pill(296, 472, 52, 36); ctx.save(); ctx.translate(322, 490); ctx.rotate(Math.atan2(VIENTO.y, VIENTO.x)); const z = QUIETO ? 0 : (juego.t * 12) % 5;
+        ctx.strokeStyle = CREMA; ctx.lineWidth = 4; ctx.lineCap = ctx.lineJoin = "round"; ctx.beginPath(); ctx.moveTo(-15 + z, 0); ctx.lineTo(9 + z, 0); ctx.moveTo(3 + z, -7); ctx.lineTo(10 + z, 0); ctx.lineTo(3 + z, 7); ctx.stroke(); ctx.restore();
       }
-      if (juego.combo >= 5) {
-        ctx.fillStyle = "#f5c518"; ctx.font = "bold 15px system-ui, sans-serif"; ctx.textAlign = "right";
-        ctx.fillText("🔥 COMBO ×2 (" + juego.combo + ")", W - 12, H - 14);
+    }
+
+    function dibujaClima() {
+      const t = QUIETO ? 0 : juego.t;
+      if (COND.id === "neblina") E.neblina(t, .24);
+      else if (COND.viento) {
+        const a = Math.atan2(VIENTO.y, VIENTO.x); ctx.strokeStyle = "rgba(255,253,240,.26)"; ctx.lineWidth = 2; ctx.lineCap = "round"; ctx.beginPath();
+        for (let i = 0; i < 9; i++) { const f = (i * 97 + t * (170 + i * 13)) % 460 - 50, x = VIENTO.x > 0 ? f : W - f, y = 80 + (i * 83) % 340 + Math.sin(a) * f * .4, l = 28 + i * 3; ctx.moveTo(x, y); ctx.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); }
+        ctx.stroke();
       }
     }
 
     function dibuja(dt) {
-      dibujaFondo();
-      juego.blancos.forEach(dibujaBlanco);
+      E.limpia();
+      E.capa("fondo");
+      juego.blancos.filter(b => b.tipo === "arbitro").forEach(dibujaBlanco);   // los palos quedan detrás de lo demás
+      juego.blancos.filter(b => b.tipo !== "arbitro").forEach(dibujaBlanco);
+      dibujaClima();
       dibujaEfectos(dt);
+      dibujaHud();
       dibujaMira();
-      dibujaHudCanvas();
     }
 
     /* ================== Lógica ================== */
@@ -319,7 +264,6 @@
       });
       juego.blancos = juego.blancos.filter(b =>
         !b.golpeado && b.edad < b.vida && b.x > -40 && b.x < W + 40);
-      pintarChips();
       if (juego.t >= DUR) terminar();
     }
 
@@ -330,6 +274,8 @@
       juego.balas--;
       juego.disparos++;
       if (juego.balas === 0) juego.recargando = RECARGA_SEG;
+
+      efecto("tiro", x, y);
 
       // el blanco más cercano alcanzado (los voladores dan un poco de gracia)
       let dado = null, mejor = 1e9;
@@ -342,7 +288,6 @@
       if (!dado) {
         juego.combo = 0;
         efecto("anillo", x, y, { color: "rgba(255,255,255,.6)" });
-        efecto("texto", x, y, { texto: "✖", color: "rgba(255,255,255,.7)", tam: 14 });
         return;
       }
 
@@ -350,8 +295,9 @@
       if (dado.tipo === "arbitro") {
         juego.puntos = Math.max(0, juego.puntos - 25);
         juego.combo = 0;
-        efecto("anillo", dado.x, dado.y, { color: "#e23b3b" });
-        efecto("texto", dado.x, dado.y - 20, { texto: "¡AL ÁRBITRO NO! −25", color: "#ff8080", tam: 15, dur: 1 });
+        efecto("arbitro", dado.x, dado.y, { dur: .9 });
+        efecto("fx", dado.x, dado.y, { fila: 3, tam: 120 });
+        efecto("texto", dado.x, dado.y - 34, { texto: "¡Al árbitro no! −25", color: "#ff8a83", tam: 23, dur: 1 });
         return;
       }
 
@@ -359,24 +305,19 @@
       juego.combo++;
       if (juego.combo > juego.mejorCombo) juego.mejorCombo = juego.combo;
       let pts, txt;
-      if (dado.tipo === "volador") { pts = 15; txt = "+15 ¡volea!"; }
+      if (dado.tipo === "volador") { pts = 15; txt = "+15 ¡Volea!"; }
       else {
         const d = mejor / dado.r;
-        if (d < 0.35) { pts = 25; txt = "+25 ¡AL ÁNGULO!"; }
+        if (d < 0.35) { pts = 25; txt = "+25 ¡Al ángulo!"; }
         else if (d < 0.7) { pts = 10; txt = "+10"; }
         else { pts = 5; txt = "+5"; }
       }
       if (juego.combo >= 5) { pts *= 2; txt += " ×2"; }
       juego.puntos += pts;
-      efecto("anillo", dado.x, dado.y, { color: "#17c964" });
-      efecto("texto", dado.x, dado.y - 16, { texto: txt, color: "#7dffb0", tam: 16, dur: 0.8 });
-    }
-
-    function pintarChips() {
-      $("chipPuntos").textContent = juego.puntos;
-      $("chipTiempo").textContent = Math.max(0, Math.ceil(DUR - juego.t));
-      $("chipBalas").textContent = juego.recargando > 0 ? "…" : juego.balas;
-      $("chipRecord").textContent = Cascarita.cargar("tiro:stats", statsDefault()).record;
+      const centro = dado.tipo === "diana" && mejor / dado.r < 0.35;
+      if (dado.tipo === "diana") efecto("fx", dado.x, dado.y, { fila: 2, tam: dado.r * 4.4 });
+      efecto("fx", dado.x, dado.y, { fila: centro ? 1 : 0, tam: dado.r * 4 });
+      efecto("texto", dado.x, dado.y - 16, { texto: txt, color: centro || juego.combo >= 5 ? "#ffd23a" : "#fffdf0", tam: centro ? 26 : 23, dur: 0.8 });
     }
 
     /* ================== Ciclo ================== */
@@ -422,11 +363,10 @@
         Cascarita.guardar(claveHoy, hoy);
         s.dias++;
         Cascarita.guardar("tiro:stats", s);
-        Cascarita.guardarResultado("tiro", { fecha: Cascarita.fechaHoy(), dia: nDia, puntaje: juego.puntos, gano: juego.puntos >= 250 });
+        Cascarita.guardarResultado("tiro", { fecha: Cascarita.fechaHoy(), dia: nDia, puntaje: juego.puntos, gano: juego.puntos >= 250 }).then(Juego.recargarTabla);
       } else {
         Cascarita.guardar("tiro:stats", s);
       }
-      pintarChips();
       pantallaFin(precision, esRecord);
     }
 
@@ -434,51 +374,59 @@
 
     function quitarPantalla() { const p = document.querySelector(".pantalla"); if (p) p.remove(); }
 
-    function pantallaInicio() {
+    function pantalla(id, html) {
       quitarPantalla();
       const p = document.createElement("div");
-      p.className = "pantalla"; p.id = "pantallaInicio";
-      const oficial = !hoy.hecho;
-      p.innerHTML = `
-        <span class="${oficial ? "oficial-tag" : "libre-tag"}">${oficial ? "Ronda oficial del día #" + nDia : "Ronda libre"}</span>
-        <h2>🎯 Tiro al Ángulo</h2>
-        <p><b style="color:#ffd76a">${COND.ic} Hoy: ${COND.nom}.</b> ${COND.desc}${COND.viento ? " (sopla hacia " + (VIENTO.x > 0 ? "la derecha" : "la izquierda") + (VIENTO.y > 0 ? " y abajo ↘" : " y arriba ↗") + ")" : ""}</p>
-        <p>${oficial ? "La misma ronda para todos hoy. 45 segundos: haz que cuenten." : "Hoy oficial: " + hoy.puntos + " pts. A pulir la puntería."}</p>
-        <div class="reglas">
-          <span>🎯 diana: 5-25 pts</span><span>⚽ volador: 15</span>
-          <span>5 seguidos: 🔥 ×2</span><span>👨‍⚖️ árbitro: −25</span>
-        </div>
-        <p>6 balas por cargador · recarga sola en 1 segundo</p>
-        <button class="boton boton-primario" id="btnJugar">🎯 Disparar</button>`;
+      p.className = "pantalla"; p.id = id; p.innerHTML = html;
       $("marco").appendChild(p);
-      $("btnJugar").addEventListener("click", empezar);
+      return p;
+    }
+
+    function pantallaInicio() {
+      const record = Cascarita.cargar("tiro:stats", statsDefault()).record;
+      pantalla("pantallaInicio", `
+        <span class="sello${hoy.hecho ? " libre" : ""}">${hoy.hecho ? "Ronda libre" : "Ronda oficial de hoy"}</span>
+        <h2>${hoy.hecho ? "Ya disparaste hoy" : "45 segundos"}</h2>
+        <p>${hoy.hecho ? `Hiciste ${hoy.puntos} puntos. Puedes practicar las veces que quieras.` : "Cinco aciertos seguidos y todo vale doble."}</p>
+        <ol class="pasos">
+          <li><b>25</b>En el centro de la diana</li>
+          <li><b>15</b>Por cada balón volador</li>
+          <li><b class="menos">−25</b>Si le pegas al árbitro</li>
+        </ol>
+        <button class="b" id="btnJugar" type="button">Disparar</button>
+        <p class="tenue">${record ? `Tu récord: ${record} puntos` : "Para Don Rogelio"}</p>`);
+      E.alJugar($("btnJugar"), empezar);
     }
 
     function pantallaFin(precision, esRecord) {
-      quitarPantalla();
-      const s = Cascarita.cargar("tiro:stats", statsDefault());
-      const frase = esRecord ? "🏆 ¡RÉCORD NUEVO!" : juego.puntos >= 400 ? "¡Francotirador! 🎯🔥" : juego.puntos >= 250 ? "¡Buena mira! 💪" : "A la próxima caen... 😅";
-      const p = document.createElement("div");
-      p.className = "pantalla"; p.id = "pantallaFin";
-      p.innerHTML = `
-        <span class="${juego.oficial ? "oficial-tag" : "libre-tag"}">${juego.oficial ? "Oficial del día" : "Ronda libre"}</span>
+      const s = Cascarita.cargar("tiro:stats", statsDefault()), pts = juego.puntos;
+      const frase = esRecord ? "¡Récord nuevo!" : pts >= 400 ? "¡Francotirador!" : pts >= 250 ? "¡Buena mira!" : "A la próxima caen";
+      const sig = juego.oficial && Juego.siguiente();
+      const p = pantalla("pantallaFin", `
+        <img src="/assets/cascara/${pts >= 400 || (esRecord && pts >= 250) ? "trofeo" : pts >= 250 || esRecord ? "listo" : "agotado"}.webp" alt="" width="112" height="112">
         <h2>${frase}</h2>
-        <div class="fila-res">
-          <div><div class="grande">${juego.puntos}</div><div class="etiq">Puntos</div></div>
-          <div><div class="grande">${precision}%</div><div class="etiq">Puntería</div></div>
-          <div><div class="grande">${juego.mejorCombo}</div><div class="etiq">Mejor racha</div></div>
-        </div>
-        <p class="etiq">Récord: ${s.record}</p>
+        <div class="puntos">${pts}</div>
+        <p>${precision}% de puntería. Tu mejor racha: ${juego.mejorCombo}</p>
+        ${esRecord ? "" : `<p class="tenue">Tu récord: ${s.record}</p>`}
         <div class="acciones">
-          <button class="boton boton-primario" id="btnCompartir">📤 Compartir</button>
-          <button class="boton" id="btnOtra">🔁 Otra ronda</button>
-        </div>`;
-      $("marco").appendChild(p);
+          <button class="b" id="btnCompartir" type="button">Compartir</button>
+          <button class="b s" id="btnOtra" type="button">${juego.oficial ? "Practicar" : "Otra ronda"}</button>
+        </div>
+        ${sig ? `<a class="otro" href="${sig.href}">Sigue con ${sig.nombre}</a>` : ""}`);
+      p.scrollTop = 0;
+      juego.blancos = []; juego.efectos = []; dibuja(0);
+      $("voz").textContent = `Fin de la ronda: ${pts} puntos, ${precision}% de puntería.`;
       $("btnCompartir").addEventListener("click", () => {
-        const t = `Cascarita 🎯 Tiro al Ángulo #${nDia} ${COND.ic}\n${juego.puntos} pts · ${precision}% puntería · racha de ${juego.mejorCombo}${esRecord ? " · ¡récord! 🏆" : ""}\nHoy: ${COND.nom}. ¿Tienes mejor mira?`;
-        Cascarita.compartir(t, location.origin + location.pathname);
+        const t = `Cascarita 🎯 Tiro al Ángulo #${nDia} ${COND.ic}\n${pts} pts · ${precision}% puntería · racha de ${juego.mejorCombo}${esRecord ? " · ¡récord! 🏆" : ""}\nHoy: ${COND.nom}. ¿Tienes mejor mira?`;
+        Cascarita.compartir(t, location.origin + location.pathname, {
+          titulo: "🎯 Tiro al Ángulo #" + nDia,
+          emoji: COND.ic,
+          grande: pts + " pts",
+          lineas: [precision + "% de puntería · racha de " + juego.mejorCombo, COND.ic + " " + COND.nom],
+          reto: "¿Tienes mejor mira?"
+        });
       });
-      $("btnOtra").addEventListener("click", empezar);
+      $("btnOtra").addEventListener("click", () => { Juego.encuadra(); empezar(); });
     }
 
     /* ================== Controles ================== */
@@ -510,14 +458,12 @@
 
     /* ================== Arranque ================== */
 
-    pintarChips();
-    $("chipCond").textContent = COND.ic;
-    $("chipCond").title = COND.nom + " — " + COND.desc;
+    $("linea").innerHTML = "Hoy: <b>" + COND.nom + ".</b> " + COND.desc + (COND.viento ? " Sopla a la " + (VIENTO.x > 0 ? "derecha" : "izquierda") + (VIENTO.y > 0 ? " y hacia abajo." : " y hacia arriba.") : "");
     dibuja(0);
     pantallaInicio();
 
     // gancho mínimo para pruebas automatizadas
-    window.__ta = { juego, disparar, terminar, empezar, COND, VIENTO };
+    window.__ta = { juego, disparar, terminar, empezar, paso, dibuja, spawn, COND, VIENTO };
   })();
   </script>
 </body>
