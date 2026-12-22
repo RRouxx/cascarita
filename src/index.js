@@ -10,6 +10,7 @@ import { usuarioDe, cookieBorrar } from "./sesion.js";
 import { rutasCuenta, authGoogle, perfilPublico } from "./cuentasrutas.js";
 import { filaPublica } from "./cuentas.js";
 import { rutasLogros, actualizarLogros, fichasNuevas, nivelGuardado } from "./logrosrutas.js";
+import { rutasCamino } from "./vitrinacamino.js";
 import { rutaApagada, sitemapSinApagados, selectoresApagados, avisoApagados } from "./apagados.js";
 import { rutaDatos, poolDel, esSemanal } from "./datossemanales.js";
 
@@ -109,6 +110,8 @@ async function manejarApi(request, env, url, ctx) {
   if (rc) return rc;
   const rl = await rutasLogros(request, env, url);   // logros: vitrina y perfil público (logrosrutas.js)
   if (rl) return rl;
+  const rv = await rutasCamino(request, env, url);   // el Camino de La Vitrina (vitrinacamino.js)
+  if (rv) return rv;
 
   if (p === "/api/config") return json({ googleClientId: env.GOOGLE_CLIENT_ID || "", vapidPublic: env.VAPID_PUBLIC || "", turnstileSiteKey: env.TURNSTILE_SITEKEY || "", cuentas: !!env.SESSION_SECRET });
   if (p === "/api/push/subscribe" && m === "POST") return pushSubscribe(request, env);
@@ -706,6 +709,7 @@ function borrarUsuarioTodo(db, id) {
     db.prepare("DELETE FROM sesiones WHERE usuario_id = ?").bind(id),
     db.prepare("DELETE FROM tokens_cuenta WHERE usuario_id = ?").bind(id),
     db.prepare("DELETE FROM logros WHERE usuario_id = ?").bind(id),
+    db.prepare("DELETE FROM vitrina_camino WHERE usuario_id = ?").bind(id),
     db.prepare("DELETE FROM grupo_miembros WHERE usuario_id = ?").bind(id),
     db.prepare("DELETE FROM grupo_miembros WHERE codigo IN (SELECT codigo FROM grupos WHERE creador_id = ?)").bind(id),
     db.prepare("DELETE FROM grupos WHERE creador_id = ?").bind(id),

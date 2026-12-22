@@ -153,6 +153,37 @@
     .tro-item.lock .tico { filter:grayscale(1) brightness(.55); opacity:.8; }
     .tro-item.lock .tnom { color:rgba(255,246,234,.55); }
     .tro-base { height:8px; margin:5px -6px 0; background:linear-gradient(180deg,#8a6238,#6e4d2b); border-radius:0 0 8px 8px; }
+    /* ---- El Camino: niveles sin fin ---- */
+    .estante { position:relative; }
+    .fila.atras .item { position:relative; }
+    .fila.atras .item.tap { color:rgba(255,246,234,.7); text-shadow:none; font:1.35rem var(--titulo); }
+    .hondo { position:absolute; top:-6px; right:-6px; min-width:19px; height:19px; padding:0 4px; border-radius:10px;
+      background:var(--noche); color:#fff !important; text-shadow:none !important; font:900 .68rem/19px Nunito, system-ui, sans-serif; }
+    .estante.cerrado .fila, .estante.cerrado .base { filter:grayscale(.75) brightness(.5); }
+    .candado-v { position:absolute; inset:0; z-index:2; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px;
+      border-radius:10px; background:rgba(20,14,8,.58); color:#fff; text-align:center; font:800 .78rem/1.15 Nunito, system-ui, sans-serif; pointer-events:none; padding:4px; }
+    .candado-v svg { width:26px; height:26px; fill:var(--amarillo); }
+    .candado-v b { font:1.05rem var(--titulo); color:var(--amarillo); }
+    .estante.abre { animation:abre .7s ease; }
+    @keyframes abre { 30% { transform:scale(1.06); box-shadow:0 0 0 4px var(--amarillo); } 100% { transform:scale(1); } }
+    .acciones-c { display:flex; gap:10px; justify-content:center; flex-wrap:wrap; }
+    .acciones-c[hidden] { display:none; }
+    .acciones-c .b:disabled { opacity:.45; cursor:default; }
+    .cap-niveles { display:grid; grid-template-columns:repeat(10, minmax(0, 1fr)); gap:4px; margin-top:8px; }
+    .cn { border:0; border-radius:8px; padding:5px 0 3px; background:var(--card); color:var(--texto-tenue); font:800 .8rem Nunito, system-ui, sans-serif;
+      cursor:pointer; display:grid; gap:1px; justify-items:center; }
+    .cn i { font-style:normal; font-size:.52rem; letter-spacing:-1px; color:var(--amarillo); min-height:.62rem; line-height:.62rem; }
+    .cn.ok { color:var(--texto); }
+    .cn.cur { background:var(--verde); color:#04150b; }
+    .cn.cur i { color:#04150b; }
+    .cn.jefe { box-shadow:inset 0 0 0 2px var(--rojo); }
+    .cn:disabled { cursor:default; }
+    .cn:disabled:not(.cur):not(.ok) { opacity:.5; }
+    .cn:hover:not(:disabled) { background:var(--card-hover); }
+    .pantalla-v .b.s { background:var(--card-hover); }
+    .pantalla-v .botones { display:flex; gap:10px; flex-wrap:wrap; justify-content:center; }
+    .pantalla-v .nota { font-size:.82rem; color:#aebdb5; }
+    .pantalla-v img { width:84px; height:84px; }
   </style>
 </head>
 <body>
@@ -162,17 +193,21 @@
   </header>
 
   <main class="contenedor">
-    <div class="encabezado"><h1>La Vitrina</h1><p>Arrastra un artículo a su estante, o tócalo y luego toca el estante. Junta 3 iguales al frente y desaparecen. 3 niveles al día: menos movimientos, más estrellas.</p></div>
+    <div class="encabezado"><h1>La Vitrina</h1><p>Arrastra un artículo a su estante, o tócalo y luego toca el estante. Junta 3 iguales al frente y desaparecen. Reto del día: 3 niveles con estrellas. Camino: niveles sin fin que se van poniendo más difíciles.</p></div>
 
     <div class="juego">
       <div class="columna">
         <div class="tablero-j">
+          <div class="modos" id="modos" role="tablist" aria-label="Modo de juego">
+            <button class="modo-btn" type="button" data-m="dia" role="tab">Reto del día</button>
+            <button class="modo-btn" type="button" data-m="camino" role="tab" id="modoCamino">Camino</button>
+          </div>
           <div class="oficial-linea" id="etiqueta"></div>
 
           <div class="chips">
             <div class="chip verde"><div class="v" id="chipTrios">0</div><div class="e">Tríos</div></div>
             <div class="chip"><div class="v" id="chipMovs">0</div><div class="e">Movimientos</div></div>
-            <div class="chip amarillo"><div class="v" id="chipTiempo">0:00</div><div class="e">Tiempo</div></div>
+            <div class="chip amarillo"><div class="v" id="chipTiempo">0:00</div><div class="e" id="chipTiempoE">Tiempo</div></div>
           </div>
           <div class="prog"><div id="progBar"></div></div>
 
@@ -180,6 +215,10 @@
             <div id="combo"></div>
             <div id="tablero"></div>
             <div class="credito">Para la Jefa Mirna</div>
+          </div>
+          <div class="acciones-c" id="accC" hidden>
+            <button class="b s" id="btnDeshacer" type="button">Deshacer</button>
+            <button class="b s" id="btnOtraVez" type="button">Empezar de nuevo</button>
           </div>
 
           <div id="zonaFinal"></div>
@@ -203,6 +242,7 @@
   <script src="../assets/hub.js"></script>
   <script src="/assets/marco.js" data-sinabajo></script>
   <script src="../assets/juego.js" data-tabla="vitrina" data-sigue="memorama,munchies,conecta,escudos"></script>
+  <script src="/assets/vitrina-motor.js"></script>
   <script>
   (function () {
     const $ = id => document.getElementById(id);
@@ -236,7 +276,13 @@
       ["v11", "🏛️", "250 tríos",             "250 tríos de por vida"],
       ["v12", "🎖️", "10 días",               "Completa 10 días"],
       ["v13", "🧹", "Sin atascos",           "Un día sin reacomodar"],
-      ["v14", "🐐", "Día de 700+",           "700 puntos o más en un día"]
+      ["v14", "🐐", "Día de 700+",           "700 puntos o más en un día"],
+      ["v15", "🏪", "Primer capítulo",       "Pasa el nivel 10 del Camino"],
+      ["v16", "🔑", "Llave maestra",         "Pasa el nivel 25 del Camino"],
+      ["v17", "🏟️", "Medio centenar",        "Pasa el nivel 50 del Camino"],
+      ["v18", "🌎", "Rumbo al Mundial",      "Pasa el nivel 100 del Camino"],
+      ["v19", "💎", "Capítulo perfecto",     "30 estrellas en un capítulo"],
+      ["v20", "👑", "100 estrellas",         "100 estrellas en el Camino"]
     ];
 
     const ESTRELLA = '<svg class="est" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5-4.8-4.6 6.6-.9z"/></svg>';
@@ -253,6 +299,19 @@
     let cronometro = null;
     let combo = 0, ultimoTrio = 0;
     let logros = Cascarita.cargar("vitrina:logros", []);
+
+    // El Camino: niveles sin fin (assets/vitrina-motor.js). modo = "dia" | "camino".
+    // En el camino, `estado` es la partida del nivel: { v, n, cfg, meta, inicial, est, movs, trios, metaTrios, seg, hecho }.
+    const M = window.VitrinaMotor;
+    const CLAVE_C = "vitrina:camino";
+    let modo = "dia";
+    let cam = Object.assign({ v: 1, nivel: 1, estrellas: "", enCurso: null, sig: null, vistos: [] }, Cascarita.cargar(CLAVE_C, {}));
+    let hist = [];          // para Deshacer: fotos del tablero antes de cada movida
+    let turno = 0;          // cambia cada vez que se arranca algo: una carga vieja no pisa a la nueva
+    let cargando = false;   // armando un nivel: el tablero no responde, pero sí puedes cambiar de modo
+    const enCamino = () => modo === "camino";
+    const cerradoC = e => enCamino() && M.cerrado(e, estado.trios);
+    const prom = e => enCamino() ? M.promover(e) : promover(e);
 
     function mezclaCon(a, rng) {
       a = a.slice();
@@ -316,6 +375,7 @@
     }
 
     function iniciar(libre) {
+      modo = "dia"; turno++; cargando = false; $("pared").style.minHeight = "";
       modoLibre = libre;
       sel = null; bloqueado = false; combo = 0;
       clearInterval(cronometro); cronometro = null;
@@ -338,6 +398,7 @@
       }
       $("zonaFinal").innerHTML = "";
       quitarPantallaV();
+      pintarModos();
       pintarEtiqueta();
       pintar();
       pintarChips();
@@ -350,11 +411,14 @@
       }
     }
 
-    function guardar() { if (!modoLibre) { estado.est = est; Cascarita.guardar(claveHoy, estado); } }
+    function guardar() {
+      if (enCamino()) { estado.est = est; cam.enCurso = estado.hecho ? null : estado; Cascarita.guardar(CLAVE_C, cam); return; }
+      if (!modoLibre) { estado.est = est; Cascarita.guardar(claveHoy, estado); }
+    }
 
     function fmtT(s) { return Math.floor(s / 60) + ":" + String(Math.floor(s % 60)).padStart(2, "0"); }
     function arrancarCrono() {
-      if (cronometro || estado.hecho) return;
+      if (cronometro || estado.hecho || enCamino()) return;
       cronometro = setInterval(() => {
         estado.seg++;
         guardar();
@@ -365,6 +429,7 @@
     /* ================== Pintado ================== */
 
     function pintarEtiqueta() {
+      if (enCamino()) { pintarEtiquetaCamino(); return; }
       if (modoLibre) {
         $("etiqueta").innerHTML = '<span class="sello libre">Ronda libre · ' + NIVELES[estado.nivel].nom + "</span>";
         return;
@@ -382,20 +447,22 @@
 
     function pintar() {
       $("tablero").innerHTML = est.map((e, ei) => `
-        <div class="estante${(est.length % 2 === 1 && ei === est.length - 1) ? " ancho" : ""}" data-e="${ei}">
-          <div class="fila atras">${e.back.map(t =>
+        <div class="estante${(est.length % 2 === 1 && ei === est.length - 1) ? " ancho" : ""}${cerradoC(e) ? " cerrado" : ""}" data-e="${ei}">
+          <div class="fila atras">${enCamino() ? htmlAtras(e) : e.back.map(t =>
             `<div class="item ${t ? "atras-t" : "vacio"}">${t || ""}</div>`).join("")}
           </div>
           <div class="fila frente">${e.front.map((t, c) =>
             `<button class="item ${t ? "" : "vacio"}${sel && sel.ei === ei && sel.c === c ? " sel" : ""}" data-c="${c}" data-tipo="${t || ""}">${t || ""}</button>`).join("")}
           </div>
-          <div class="base"></div>
+          <div class="base"></div>${cerradoC(e) ? htmlCandado(e) : ""}
         </div>`).join("");
       $("tablero").querySelectorAll(".estante").forEach(el =>
         el.addEventListener("click", ev => clic(Number(el.dataset.e), ev)));
     }
 
     function pintarChips() {
+      if (enCamino()) { pintarChipsCamino(); return; }
+      $("chipTiempoE").textContent = "Tiempo";
       $("chipTrios").textContent = estado.trios + "/" + estado.metaTrios;
       $("chipMovs").textContent = estado.movs;
       $("chipTiempo").textContent = fmtT(estado.seg);
@@ -452,6 +519,7 @@
     function clic(ei, ev) {
       if (bloqueado || estado.hecho) return;
       if (Date.now() - ultimoDrag < 250) return;   // el drop ya movió: ignora el click fantasma
+      if (cerradoC(est[ei])) { if (sel) { sel = null; marcarSel(); } return; }
       const btn = ev.target.closest("button.item");
       const c = btn ? Number(btn.dataset.c) : -1;
       const esItem = btn && est[ei].front[c];
@@ -472,9 +540,10 @@
     }
 
     function mover(desde, ei, hueco) {
+      if (enCamino()) { hist.push({ est: M.clonar(est), trios: estado.trios }); if (hist.length > 60) hist.shift(); }
       const t = est[desde.ei].front[desde.c];
       est[desde.ei].front[desde.c] = null;
-      promover(est[desde.ei]);
+      prom(est[desde.ei]);
       est[ei].front[hueco] = t;
       sel = null;
       estado.movs++;
@@ -484,6 +553,7 @@
       const nuevo = $("tablero").querySelector(`[data-e="${ei}"] .frente [data-c="${hueco}"]`);
       if (nuevo) nuevo.classList.add("llega");
       pintarChips();
+      pintarAccC();
       checarTrios();
     }
 
@@ -498,7 +568,7 @@
       const cont = btn.closest(".estante");
       if (!cont || !btn.closest(".frente")) return;
       const ei = +cont.dataset.e, c = +btn.dataset.c;
-      if (!est[ei] || !est[ei].front[c]) return;
+      if (!est[ei] || !est[ei].front[c] || cerradoC(est[ei])) return;
       drag = { ei, c, x0: e.clientX, y0: e.clientY, activo: false, tipo: est[ei].front[c], el: btn };
     });
     document.addEventListener("pointermove", e => {
@@ -528,7 +598,7 @@
       sel = { ei: d.ei, c: d.c };
       if (destEl && !bloqueado && !estado.hecho) {
         const ei = +destEl.dataset.e;
-        if (ei !== d.ei) {
+        if (ei !== d.ei && est[ei] && !cerradoC(est[ei])) {
           const hueco = est[ei].front.indexOf(null);
           if (hueco >= 0) { mover(sel, ei, hueco); return; }
         }
@@ -556,7 +626,7 @@
     }
 
     function checarTrios() {
-      const ei = est.findIndex(e => e.front[0] && e.front[0] === e.front[1] && e.front[1] === e.front[2]);
+      const ei = est.findIndex(e => !cerradoC(e) && e.front[0] && e.front[0] === e.front[1] && e.front[1] === e.front[2]);
       if (ei < 0) { checarFinal(); return; }
       bloqueado = true;
       // animación de explosión sobre las 3 cartas
@@ -564,8 +634,9 @@
       particulas(ei);
       setTimeout(() => {
         est[ei].front = [null, null, null];
-        promover(est[ei]);
+        prom(est[ei]);
         estado.trios++;
+        const abiertos = enCamino() ? est.map((e, k) => e.candado === estado.trios ? k : -1).filter(k => k >= 0) : [];
         if (!modoLibre) {
           const s = cargarStats();
           s.triosVida++;
@@ -587,12 +658,21 @@
         guardar();
         pintar();
         pintarChips();
+        if (abiertos.length) {
+          abiertos.forEach(k => { const el = $("tablero").querySelector(`[data-e="${k}"]`); if (el) el.classList.add("abre"); });
+          toast(abiertos.length > 1 ? "Se abrieron " + abiertos.length + " estantes" : "Se abrió un estante");
+        }
         bloqueado = false;
         checarTrios();   // cascada: la promoción pudo armar otro trío
       }, 430);
     }
 
     function checarFinal() {
+      if (enCamino()) {
+        if (M.vacio(est)) nivelCompletoCamino();
+        else if (M.atascado(est, estado.trios)) pantallaAtoradoCamino();
+        return;
+      }
       const quedan = est.some(e => e.front.some(Boolean) || e.back.some(Boolean));
       if (!quedan) { nivelCompleto(); return; }
       // ¿atorado? ningún hueco al frente en toda la vitrina
@@ -741,7 +821,7 @@
       const compartirBtn = (modoLibre || estado.legacy) ? "" : '<button class="b" id="btnCompartir" type="button">Compartir</button>';
       const pie = modoLibre ? "Ronda libre: no cuenta para la tabla."
         : estado.legacy ? "Mañana estrenas el formato nuevo: 3 niveles con estrellas."
-        : "Vuelve mañana por 3 vitrinas nuevas.";
+        : "Vuelve mañana por 3 vitrinas nuevas. Mientras, el Camino sigue.";
       const sig = modoLibre ? null : Juego.siguiente();
       $("zonaFinal").innerHTML =
         `<div class="final">
@@ -754,7 +834,7 @@
              <div class="stat"><div class="n">${fmtT(estado.seg)}</div><div class="e">Tiempo</div></div>
            </div>
            <p class="tenue">${pie}</p>
-           <div class="acciones">${compartirBtn}<button class="b s" id="btnLibre" type="button">${modoLibre ? "Otra vitrina" : "Seguir jugando"}</button></div>
+           <div class="acciones">${compartirBtn}<button class="b s" id="btnLibre" type="button">${modoLibre ? "Otra vitrina" : "Seguir en el Camino · Nivel " + cam.nivel}</button></div>
            ${sig ? `<a class="otro" href="${sig.href}">Sigue con ${sig.nombre}</a>` : ""}
            ${statsHtml}
          </div>`;
@@ -763,20 +843,343 @@
         const t = `Cascarita 🗄️ La Vitrina #${nDia}\n${estLinea} (${estDia}/${maxEst} ⭐)\n${estado.movs} movimientos · ${fmtT(estado.seg)} ⏱️ · ${estado.puntaje} pts\n¿La acomodas mejor?`;
         Cascarita.compartir(t, location.origin + location.pathname);
       });
-      $("btnLibre").addEventListener("click", () => iniciar(true));
+      $("btnLibre").addEventListener("click", () => {
+        if (modoLibre) { iniciar(true); return; }
+        iniciarCamino();
+        const pr = $("modos"); if (pr.scrollIntoView) pr.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
       const z = $("zonaFinal");
       if (z.scrollIntoView) z.scrollIntoView({ behavior: "smooth", block: "center" });
     }
 
-    /* ================== Arranque ================== */
+    /* ================== El Camino: niveles sin fin ================== */
+    // Cada nivel lo arma assets/vitrina-motor.js con una semilla fija (el nivel 37 es el mismo
+    // para todos) y lo resuelve antes de entregarlo: siempre tiene salida, y la cantidad de
+    // movimientos de esa salida es la meta de las 3 estrellas. Se arma en un Web Worker para que
+    // la página no se congele, y el siguiente se arma mientras juegas el actual.
 
-    iniciar(false);
+    const CANDADO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 9V7A5 5 0 0 0 7 7v2H5v13h14V9zm-8-2a3 3 0 0 1 6 0v2H9zm4 9.7V19h-2v-2.3a2 2 0 1 1 2 0z"/></svg>';
+    let obrero = null;
+    const pend = {}, esperas = {}, listos = {};
+
+    function obreroListo() {
+      if (obrero !== null) return obrero;
+      try {
+        obrero = new Worker("/assets/vitrina-obrero.js");
+        obrero.onmessage = ev => { const d = ev.data || {}; const f = pend[d.n]; delete pend[d.n]; if (f) f(d.nivel); };
+        obrero.onerror = () => {            // sin Worker: se arma aquí mismo
+          obrero = false;
+          Object.keys(pend).forEach(k => { const f = pend[k]; delete pend[k]; f(M.nivel(+k)); });
+        };
+      } catch (e) { obrero = false; }
+      return obrero;
+    }
+    function pedirNivel(n) {
+      if (listos[n]) return Promise.resolve(listos[n]);
+      if (cam.sig && cam.sig.cfg && cam.sig.cfg.n === n) return Promise.resolve(listos[n] = cam.sig);
+      if (esperas[n]) return esperas[n];
+      esperas[n] = new Promise(res => {
+        const fin = L => { delete esperas[n]; if (L) listos[n] = L; res(L); };
+        const w = obreroListo();
+        if (w) { pend[n] = fin; w.postMessage({ n }); }
+        else setTimeout(() => fin(M.nivel(n)), 30);
+      });
+      return esperas[n];
+    }
+    // arma el que sigue y lo deja guardado: al recargar o al terminar sale al instante
+    function adelantar(n) {
+      if (cam.sig && cam.sig.cfg && cam.sig.cfg.n === n) return;
+      pedirNivel(n).then(L => { if (L && L.cfg.n === n) { cam.sig = { cfg: L.cfg, est: L.est, meta: L.meta }; Cascarita.guardar(CLAVE_C, cam); } });
+    }
+
+    const estrellasDe = n => Number(cam.estrellas[n - 1] || 0);
+    function ponerEstrellas(n, e) {
+      let s = cam.estrellas;
+      while (s.length < n) s += "0";
+      if (e > Number(s[n - 1])) s = s.slice(0, n - 1) + e + s.slice(n);
+      cam.estrellas = s;
+    }
+    const estrellasTotal = () => [...cam.estrellas].reduce((k, d) => k + Number(d), 0);
+
+    function partidaDe(L) {
+      return { v: 1, n: L.cfg.n, cfg: L.cfg, meta: L.meta, inicial: M.clonar(L.est), est: M.clonar(L.est),
+               movs: 0, trios: 0, metaTrios: L.cfg.trios, seg: 0, hecho: false, atascos: 0 };
+    }
+
+    async function iniciarCamino(n, otraVez) {
+      const mio = ++turno;
+      modo = "camino"; modoLibre = false;
+      sel = null; bloqueado = false; combo = 0; ultimoTrio = 0; hist = [];
+      clearInterval(cronometro); cronometro = null;
+      $("zonaFinal").innerHTML = "";
+      quitarPantallaV();
+      const ec = cam.enCurso;
+      if (!n) n = ec ? ec.n : cam.nivel;
+      pintarModos();
+      if (ec && ec.n === n && !otraVez && ec.est) {
+        estado = ec; est = ec.est;
+      } else {
+        $("tablero").innerHTML = "";
+        pantallaCargando(n);
+        cargando = bloqueado = true;
+        const L = await pedirNivel(n);
+        if (mio !== turno) return;          // cambiaste de modo mientras se armaba
+        cargando = bloqueado = false;
+        $("pared").style.minHeight = "";
+        if (!L) { pantallaError(); return; }
+        if (cam.sig && cam.sig.cfg && cam.sig.cfg.n === n) cam.sig = null;
+        estado = partidaDe(L); est = estado.est;
+        guardar();
+      }
+      quitarPantallaV();
+      pintarModos();
+      pintarEtiqueta();
+      pintar();
+      pintarChips();
+      pintarAccC();
+      pintarTrofeos();
+      novedades();
+      adelantar(estado.n + 1);
+    }
+
+    function pintarModos() {
+      document.querySelectorAll("#modos .modo-btn").forEach(b => {
+        const on = b.dataset.m === modo;
+        b.classList.toggle("on", on); b.setAttribute("aria-selected", on ? "true" : "false");
+      });
+      $("modoCamino").textContent = "Camino · Nivel " + cam.nivel;
+      $("accC").hidden = !enCamino();
+    }
+
+    function pintarEtiquetaCamino() {
+      const cfg = estado.cfg, n = estado.n, ini = cfg.capitulo * 10 + 1;
+      let botones = "";
+      for (let k = ini; k < ini + 10; k++) {
+        const e = estrellasDe(k), cur = k === n, abierto = k <= cam.nivel;
+        botones += `<button type="button" class="cn${cur ? " cur" : ""}${e ? " ok" : ""}${k % 10 === 0 ? " jefe" : ""}" data-n="${k}"` +
+          `${abierto && !cur ? "" : " disabled"} aria-label="Nivel ${k}${e ? ", " + e + " estrellas" : ""}"><span>${k}</span><i>${"★".repeat(e)}</i></button>`;
+      }
+      $("etiqueta").innerHTML = `<span class="sello">Camino · Nivel ${n}</span>` +
+        `<div class="niv-linea">${cfg.jefe ? "Nivel jefe · " : ""}Capítulo ${cfg.capitulo + 1}: ${cfg.nombreCap}</div>` +
+        `<div class="cap-niveles">${botones}</div>`;
+      $("etiqueta").querySelectorAll(".cn:not(:disabled)").forEach(b => b.addEventListener("click", () => {
+        if (bloqueado) return;
+        iniciarCamino(Number(b.dataset.n), true);
+      }));
+    }
+
+    function htmlAtras(e) {
+      return e.back.map((t, c) => {
+        if (!t) return '<div class="item vacio"></div>';
+        const hondo = (e.mas || []).reduce((k, f) => k + (f[c] ? 1 : 0), 0);
+        const b = hondo ? `<span class="hondo" title="${hondo} más al fondo">+${hondo}</span>` : "";
+        return e.tapado ? `<div class="item atras-t tap">?${b}</div>` : `<div class="item atras-t">${t}${b}</div>`;
+      }).join("");
+    }
+    function htmlCandado(e) {
+      const faltan = e.candado - estado.trios;
+      return `<div class="candado-v">${CANDADO}<span>Se abre con <b>${e.candado}</b> tríos</span><span>${faltan === 1 ? "falta 1" : "faltan " + faltan}</span></div>`;
+    }
+
+    function pintarChipsCamino() {
+      const m = estado.movs, o = estado.meta.oro, p = estado.meta.plata;
+      $("chipTrios").textContent = estado.trios + "/" + estado.metaTrios;
+      $("chipMovs").textContent = m;
+      $("chipTiempo").textContent = m <= o ? o : m <= p ? p : "—";
+      $("chipTiempoE").textContent = m <= o ? "Para 3 estrellas" : m <= p ? "Para 2 estrellas" : "1 estrella";
+      $("progBar").style.width = (estado.hecho ? 100 : Math.round(estado.trios / estado.metaTrios * 100)) + "%";
+    }
+    function pintarAccC() {
+      if (!enCamino()) return;
+      $("btnDeshacer").disabled = !hist.length || estado.hecho;
+      $("btnOtraVez").disabled = estado.hecho || (!estado.movs && !hist.length);
+    }
+
+    function deshacer() {
+      if (!enCamino() || bloqueado || estado.hecho || !hist.length) return;
+      const h = hist.pop();
+      est = h.est; estado.est = est; estado.trios = h.trios;
+      estado.movs++;                          // deshacer cuesta un movimiento: así no regala estrellas
+      sel = null;
+      guardar(); quitarPantallaV(); pintar(); pintarChips(); pintarAccC();
+    }
+    let confirmaOtraVez = 0;
+    function otraVez(directo) {
+      if (!enCamino() || bloqueado || estado.hecho) return;
+      const b = $("btnOtraVez");
+      if (!directo && Date.now() - confirmaOtraVez > 3000) {   // dos toques: que no se borre por accidente
+        confirmaOtraVez = Date.now(); b.textContent = "¿Seguro? Toca otra vez";
+        setTimeout(() => { if (Date.now() - confirmaOtraVez >= 3000) b.textContent = "Empezar de nuevo"; }, 3100);
+        return;
+      }
+      confirmaOtraVez = 0; b.textContent = "Empezar de nuevo";
+      est = M.clonar(estado.inicial); estado.est = est;
+      estado.movs = 0; estado.trios = 0; estado.atascos++;
+      hist = []; sel = null; combo = 0;
+      guardar(); quitarPantallaV(); pintar(); pintarChips(); pintarAccC();
+    }
+    $("btnDeshacer").addEventListener("click", deshacer);
+    $("btnOtraVez").addEventListener("click", () => otraVez(false));
+
+    function pantalla(html) {
+      quitarPantallaV();
+      const p = document.createElement("div");
+      p.className = "pantalla-v"; p.id = "pantallaV";
+      p.innerHTML = html;
+      $("pared").appendChild(p);
+      return p;
+    }
+    function pantallaCargando(n) {
+      pantalla(`<h2>Nivel ${n}</h2><p>Acomodando la vitrina…</p>`);
+      $("pared").style.minHeight = "360px";
+    }
+    function pantallaError() {
+      const p = pantalla(`<h2>No se pudo armar el nivel</h2><p>Revisa tu conexión y vuelve a intentar.</p><button class="b" type="button">Reintentar</button>`);
+      p.querySelector("button").addEventListener("click", () => iniciarCamino(cam.nivel, true));
+    }
+
+    function pantallaAtoradoCamino() {
+      const p = pantalla(`<h2>¡Vitrina atascada!</h2>
+        <p>Ya no queda ninguna movida posible.</p>
+        <div class="botones">${hist.length ? '<button class="b" type="button" data-a="d">Deshacer</button>' : ""}
+        <button class="b s" type="button" data-a="o">Empezar de nuevo</button></div>
+        <p class="nota">Deshacer cuesta un movimiento. Empezar de nuevo pone el contador en cero.</p>`);
+      p.querySelectorAll("button").forEach(b => b.addEventListener("click", () => b.dataset.a === "d" ? deshacer() : otraVez(true)));
+    }
+
+    // La primera vez que aparece algo nuevo en el camino, se explica antes de jugar.
+    const NOVEDADES = [
+      ["camino",   () => true, "El Camino", "Niveles que no se acaban y se van poniendo más difíciles. Cada 10 niveles cambias de capítulo y el último es nivel jefe. Menos movimientos, más estrellas; Deshacer está permitido, pero cuesta un movimiento."],
+      ["fondo",    cfg => cfg.filas > 2, "Más fondo", "Ahora caben más artículos detrás. El número sobre uno de atrás dice cuántos más hay escondidos en esa columna."],
+      ["tapado",   (cfg, es) => es.some(e => e.tapado), "Fondo tapado", "En los estantes con «?» no se ve qué hay atrás: lo sabrás cuando avance al frente."],
+      ["candado",  (cfg, es) => es.some(e => e.candado), "Estantes con candado", "Un estante con candado no se puede usar hasta que lleves los tríos que dice. Al abrirse, su mercancía entra al juego."],
+      ["jefe",     cfg => cfg.jefe, "Nivel jefe", "El último nivel de cada capítulo trae más mercancía de lo normal. Tómalo con calma."]
+    ];
+    function novedades() {
+      const nueva = NOVEDADES.find(([id, si]) => !cam.vistos.includes(id) && si(estado.cfg, est));
+      if (!nueva) return;
+      cam.vistos.push(nueva[0]); Cascarita.guardar(CLAVE_C, cam);
+      const p = pantalla(`<h2>${nueva[2]}</h2><p>${nueva[3]}</p><button class="b" type="button">Entendido</button>`);
+      p.querySelector("button").addEventListener("click", () => { quitarPantallaV(); novedades(); });
+    }
+
+    function fiesta(k) {
+      const pared = $("pared");
+      for (let i = 0; i < k; i++) {
+        const p = document.createElement("span");
+        p.className = "parti-v c" + (i % 3);
+        p.style.left = (10 + Math.random() * 80) + "%"; p.style.top = (20 + Math.random() * 50) + "%";
+        p.style.setProperty("--dx", (Math.random() * 160 - 80) + "px");
+        p.style.setProperty("--dy", (-40 - Math.random() * 120) + "px");
+        p.style.animationDelay = (Math.random() * .5) + "s";
+        pared.appendChild(p);
+        setTimeout(() => p.remove(), 1300);
+      }
+    }
+
+    function nivelCompletoCamino() {
+      const n = estado.n, m = estado.movs;
+      const estrellas = m <= estado.meta.oro ? 3 : m <= estado.meta.plata ? 2 : 1;
+      const antes = estrellasDe(n);
+      ponerEstrellas(n, estrellas);
+      if (n >= cam.nivel) cam.nivel = n + 1;
+      estado.hecho = true;
+      cam.enCurso = null;
+      Cascarita.guardar(CLAVE_C, cam);
+      subirCamino();
+      hist = []; pintarAccC(); pintarModos(); pintarChips();
+      // trofeos
+      if (estrellas === 3) otorga("v2");
+      const pasado = cam.nivel - 1;
+      if (pasado >= 10) otorga("v15");
+      if (pasado >= 25) otorga("v16");
+      if (pasado >= 50) otorga("v17");
+      if (pasado >= 100) otorga("v18");
+      const ini = estado.cfg.capitulo * 10 + 1;
+      let delCap = 0; for (let k = ini; k < ini + 10; k++) delCap += estrellasDe(k);
+      if (delCap >= 30) otorga("v19");
+      if (estrellasTotal() >= 100) otorga("v20");
+      pintarEtiqueta();
+
+      const finCap = n % 10 === 0;
+      const sigCfg = M.config(n + 1);
+      const mejora = antes && estrellas > antes ? '<p class="nota">Mejoraste tu marca en este nivel.</p>' : "";
+      const meta = estrellas < 3 ? `<p class="nota">Con ${estado.meta.oro} movimientos o menos son 3 estrellas.</p>` : "";
+      const html = finCap
+        ? `<img src="/assets/cascara/trofeo.webp" alt="">
+           <h2>¡Capítulo ${estado.cfg.capitulo + 1} completo!</h2>
+           <p>${estado.cfg.nombreCap}: ${delCap} de 30 estrellas</p>
+           <div class="est-fila">${estrellasHtml(estrellas)}</div>
+           <p>${m} movimientos</p>${mejora}
+           <div class="botones"><button class="b" type="button" data-a="sig">Capítulo ${sigCfg.capitulo + 1}: ${sigCfg.nombreCap}</button>
+           ${estrellas < 3 ? '<button class="b s" type="button" data-a="otra">Repetir el nivel</button>' : ""}</div>`
+        : `<h2>¡Nivel ${n} listo!</h2>
+           <div class="est-fila">${estrellasHtml(estrellas)}</div>
+           <p>${m} movimientos</p>${meta}${mejora}
+           <div class="botones"><button class="b" type="button" data-a="sig">${sigCfg.jefe ? "Nivel jefe" : "Nivel " + (n + 1)}</button>
+           ${estrellas < 3 ? '<button class="b s" type="button" data-a="otra">Repetir</button>' : ""}</div>`;
+      const p = pantalla(html);
+      p.querySelectorAll("button").forEach(b => b.addEventListener("click", () => iniciarCamino(b.dataset.a === "sig" ? n + 1 : n, true)));
+      fiesta(finCap ? 36 : estrellas === 3 ? 14 : 0);
+    }
+
+    /* ---- El avance en tu cuenta (si entraste): nunca baja, se queda lo mejor de los dos ---- */
+    let conCuenta = false;
+    function fusionarCamino(a, b) {
+      const largo = Math.max(a.estrellas.length, b.estrellas.length);
+      let s = "";
+      for (let k = 0; k < largo; k++) s += String(Math.max(Number(a.estrellas[k] || 0), Number(b.estrellas[k] || 0)));
+      return { nivel: Math.max(a.nivel, b.nivel), estrellas: s.replace(/0+$/, "") };
+    }
+    function subirCamino() {
+      if (!conCuenta) return;
+      fetch("/api/vitrina/camino", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ nivel: cam.nivel, estrellas: cam.estrellas.replace(/0+$/, "") }) }).catch(() => {});
+    }
+    Cascarita.alCambiarSesion(u => {
+      conCuenta = !!u;
+      if (!u) return;
+      fetch("/api/vitrina/camino", { credentials: "same-origin" }).then(r => r.ok ? r.json() : null).then(d => {
+        const remoto = d && d.camino;
+        const local = { nivel: cam.nivel, estrellas: cam.estrellas.replace(/0+$/, "") };
+        const junto = remoto ? fusionarCamino(local, remoto) : local;
+        const cambiaLocal = junto.nivel !== local.nivel || junto.estrellas !== local.estrellas;
+        if (cambiaLocal) {
+          cam.nivel = junto.nivel; cam.estrellas = junto.estrellas;
+          Cascarita.guardar(CLAVE_C, cam);
+          pintarModos();
+          if (enCamino() && estado) pintarEtiqueta();
+        }
+        if (!remoto || remoto.nivel !== junto.nivel || remoto.estrellas !== junto.estrellas) {
+          if (junto.nivel > 1 || junto.estrellas) subirCamino();
+        }
+      }).catch(() => {});
+    });
+
+    document.querySelectorAll("#modos .modo-btn").forEach(b => b.addEventListener("click", () => {
+      if (b.dataset.m === modo || (bloqueado && !cargando)) return;
+      Cascarita.guardar("vitrina:modo", { fecha: Cascarita.fechaHoy(), m: b.dataset.m });
+      if (b.dataset.m === "camino") iniciarCamino(); else iniciar(false);
+    }));
+
+    /* ================== Arranque ================== */
+    // Si el reto de hoy ya está hecho (o llegas con #camino), abre el Camino; si no, el reto del día.
+    {
+      const hoy = Cascarita.cargar(claveHoy, null);
+      const ultimo = Cascarita.cargar("vitrina:modo", null);   // si hoy ya elegiste el Camino, vuelves ahí
+      const caminoHoy = ultimo && ultimo.fecha === Cascarita.fechaHoy() && ultimo.m === "camino";
+      if (location.hash === "#camino" || caminoHoy || (hoy && hoy.hecho)) iniciarCamino(); else iniciar(false);
+    }
 
     // gancho mínimo para pruebas automatizadas
     window.__vit = {
       estanterias: () => est,
       estado: () => estado,
-      forzar(fn) { fn(est); guardar(); pintar(); pintarChips(); checarTrios(); }
+      forzar(fn) { fn(est); guardar(); pintar(); pintarChips(); checarTrios(); },
+      modo: () => modo,
+      camino: () => cam,
+      irCamino: (n, otra) => iniciarCamino(n, otra),
+      irDia: () => iniciar(false)
     };
   })();
   </script>
