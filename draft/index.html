@@ -81,6 +81,8 @@
   <script src="../data/jugadores.js"></script>
   <script src="../data/jugadores_global.js"></script>
   <script>
+    // Sonido del sitio (hub.js): fichajes en la tirada y el estadio del partido simulado.
+    function suena(id, o) { try { Cascarita.sonar(id, o); } catch (e) {} }
   (function () {
     const $ = id => document.getElementById(id);
     const DATA_MX = window.CASCARITA_DATA;
@@ -411,7 +413,7 @@
         ops.querySelectorAll("[data-op]").forEach(b =>
           b.addEventListener("click", () => {
             if (girando) return;
-            elegida = Number(b.dataset.op);
+            elegida = Number(b.dataset.op); suena("ui.button_tap");
             ops.querySelectorAll("[data-op]").forEach(x => x.classList.toggle("sel", x === b));
             const j = tiradaActual().cartas[elegida];
             $("avisoT").textContent = `${apellido(j)} (${nombrePos(j.pos)}): toca una posición iluminada.`;
@@ -431,7 +433,8 @@
       if (elegida == null) { $("avisoT").textContent = "Primero elige una de las 4 cartas."; return; }
       const t = tiradaActual();
       const j = t.cartas[elegida];
-      if (j.pos !== s.cat) { $("avisoT").textContent = `${apellido(j)} es ${nombrePos(j.pos)}, no cabe en ${s.et}.`; return; }
+      if (j.pos !== s.cat) { $("avisoT").textContent = `${apellido(j)} es ${nombrePos(j.pos)}, no cabe en ${s.et}.`; suena("ui.error", { vol: 0.6 }); return; }
+      suena("ui.confirm");
       st.puestos[s.id] = j.id;
       st.idx = t.sigIdx;   // la tirada completa se consume, elijas la que elijas
       elegida = null;
@@ -443,6 +446,7 @@
 
     $("btnReroll").addEventListener("click", () => {
       if (girando || st.rerolls <= 0) return;
+      suena("ui.navigation");
       st.rerolls--;
       st.idx = tiradaActual().sigIdx;
       guardar();
@@ -595,11 +599,13 @@
         setTimeout(() => f.classList.remove("festeja"), 1100);
       }
 
+      suena("futbol.whistle");
+      try { Cascarita.ambiente("football_stadium"); } catch (e) {}
       const iv = setInterval(() => {
         if (pausa > 0) { pausa--; return; }
         min++;
         $("simMin").textContent = min + "'";
-        if (min === 45) { evento("Descanso. A rehidratarse.", ""); bolaA(50, 50); pausa = 5; }
+        if (min === 45) { evento("Descanso. A rehidratarse.", ""); bolaA(50, 50); pausa = 5; suena("futbol.whistle"); }
 
         const pGolM = lamM / 93, pGolR = lamR / 93;
         const r = rnd();
@@ -608,16 +614,17 @@
           const an = eligeAnotador(mioP, rnd);
           evento(min + "' " + frase(FRASES_GOL, apellido(an)), "gol");
           bolaA(50, 2);              // a las redes de arriba
-          festeja("m", an);
+          festeja("m", an); suena("futbol.goal");
           poss = "r"; pausa = 8;     // saca el rival
         } else if (r < pGolM + pGolR) {
           gr++; $("simGr").textContent = gr;
           const an = eligeAnotador(rivalP, rnd);
           evento(min + "' Gol del rival. " + frase(FRASES_GOL, apellido(an)), "golr");
           bolaA(50, 98);             // a tu portería
-          festeja("r", an);
+          festeja("r", an); suena("futbol.net_impact", { vol: 0.7 });
           poss = "m"; pausa = 8;
         } else if (r < pGolM + pGolR + 0.035) {
+          suena("futbol.crossbar", { vol: 0.7 });
           evento(min + "' " + frase(FRASES_CASI, apellido(eligeAnotador(rnd() < 0.5 ? mioP : rivalP, rnd))), "");
           coreografia();
         } else {
@@ -628,6 +635,8 @@
         if (min >= 90) {
           clearInterval(iv);
           $("simMin").textContent = "¡Final del partido!";
+          suena("futbol.final_whistle");
+          try { Cascarita.ambiente(null); } catch (e) {}
           bolaA(50, 50);
           const gana = gu > gr, empata = gu === gr;
           if (gana) SLOTS.forEach(s => { const f = $("fm-" + s.id); if (f) f.classList.add("festeja"); });
@@ -765,7 +774,7 @@
     }
     function cerrarTodo() {
       const ov = document.querySelector(".partido-ov");
-      if (ov) ov.remove();
+      if (ov) { ov.remove(); try { Cascarita.ambiente(null); } catch (e) {} }
     }
 
     function cambiarModo(m) {

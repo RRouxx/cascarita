@@ -334,6 +334,7 @@
     /* ================== Fases ================== */
 
     function empezar() {
+      try { Cascarita.ambiente("football_stadium"); } catch (e) {}   // ambiente del estadio mientras juegas
       juego.oficial = !hoy.hecho;
       juego.rng = juego.oficial ? Cascarita.rngDelDia("atajadas") : Math.random;
       juego.plan = armarPlan(juego.rng);
@@ -409,6 +410,7 @@
     }
 
     function pantallaFin(a, ms, puntaje, marca) {
+      try { Cascarita.ambiente(null); } catch (e) {}
       const frase = a === 5 && ms >= 3 ? "¡San portero!" : a === 5 ? "¡Muro total!" : a === 4 ? "¡Manos de héroe!" : a === 3 ? "¡Figura del partido!" : a >= 1 ? "Te llovieron goles" : "Ni la viste pasar";
       const sig = juego.oficial && Juego.siguiente(), rf = juego.reflejos;
       const p = pantalla("pantallaFin", `

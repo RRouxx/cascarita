@@ -518,6 +518,7 @@
     /* ================== Fases ================== */
 
     function empezar() {
+      try { Cascarita.ambiente("street_football"); } catch (e) {}   // ambiente del estadio mientras juegas
       juego.fase = "corriendo";
       suena("futbol.whistle");
       try { Cascarita.precargar(["futbol.dribble", "futbol.header", "futbol.perfect_pass", "futbol.tackle"]); } catch (e) {}
@@ -592,6 +593,7 @@
     }
 
     function pantallaFin(puntaje, esRecord) {
+      try { Cascarita.ambiente(null); } catch (e) {}
       const s = Cascarita.cargar("contragolpe:stats", statsDefault());
       const frase = esRecord ? "¡Récord nuevo!" : puntaje >= 400 ? "¡Corrida de crack!" : puntaje >= 200 ? "¡Bien ahí!" : "Te frenaron";
       const sig = juego.oficial && Juego.siguiente();

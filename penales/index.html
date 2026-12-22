@@ -429,6 +429,7 @@
     /* ================== Fases ================== */
 
     function empezar() {
+      try { Cascarita.ambiente("football_stadium"); } catch (e) {}   // ambiente del estadio mientras juegas
       juego.oficial = !hoy.hecho;
       juego.rng = juego.oficial ? Cascarita.rngDelDia("penales") : Math.random;
       juego.plan = armarPlan(juego.rng);
@@ -509,6 +510,7 @@
     }
 
     function pantallaFin(g5, msGoles, puntaje, marca) {
+      try { Cascarita.ambiente(null); } catch (e) {}
       const frase = g5 === 5 && msGoles >= 3 ? "¡Leyenda de los once pasos!"
         : g5 === 5 ? "¡Tanda perfecta!" : g5 === 4 ? "¡Frialdad de crack!"
         : g5 === 3 ? "¡Se sufre pero se gana!" : g5 >= 1 ? "El portero te leyó" : "Tanda para el olvido";

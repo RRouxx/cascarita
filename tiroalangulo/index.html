@@ -339,6 +339,7 @@
     /* ================== Fases ================== */
 
     function empezar() {
+      try { Cascarita.ambiente("football_stadium"); } catch (e) {}   // ambiente del estadio mientras juegas
       juego.fase = "jugando";
       juego.oficial = !hoy.hecho;
       juego.rng = juego.oficial ? Cascarita.rngDelDia("tiro") : Math.random;
@@ -407,6 +408,7 @@
     }
 
     function pantallaFin(precision, esRecord) {
+      try { Cascarita.ambiente(null); } catch (e) {}
       const s = Cascarita.cargar("tiro:stats", statsDefault()), pts = juego.puntos;
       const frase = esRecord ? "¡Récord nuevo!" : pts >= 400 ? "¡Francotirador!" : pts >= 250 ? "¡Buena mira!" : "A la próxima caen";
       const sig = juego.oficial && Juego.siguiente();

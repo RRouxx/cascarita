@@ -837,11 +837,12 @@ window.Cascarita = (function () {
   //   Cascarita.sonar("futbol.goal")       un efecto (si los efectos están prendidos)
   //   Cascarita.musica("focus_mode")       música de fondo en bucle (si la música está prendida); null = callar
   //   Cascarita.precargar([...ids])        baja y decodifica antes de que haga falta
-  // Ajustes en "sonido": { efectos: true, musica: false }. Efectos prendidos de inicio; música apagada.
-  const SND = { ctx: null, bufs: {}, pend: {}, ajustes: null, bus: null, busM: null, pista: null, quiere: null, fuente: null, ultimo: {}, log: [] };
-  const SND_VOL = { efectos: 0.7, musica: 0.32 };
+  //   Cascarita.ambiente("football_stadium") ambiente del estadio en bucle mientras juegas; null = callar
+  // Ajustes en "sonido": { efectos, ambiente, musica }. Efectos y ambiente prendidos de inicio; música apagada.
+  const SND = { ctx: null, bufs: {}, pend: {}, ajustes: null, bus: null, canales: {}, ultimo: {}, log: [] };
+  const SND_VOL = { efectos: 0.7, musica: 0.32, ambiente: 0.22 };
   function sndAjustes() {
-    if (!SND.ajustes) SND.ajustes = Object.assign({ efectos: true, musica: false }, cargar("sonido", {}));
+    if (!SND.ajustes) SND.ajustes = Object.assign({ efectos: true, musica: false, ambiente: true }, cargar("sonido", {}));
     return SND.ajustes;
   }
   function sndRuta(id) {
@@ -856,7 +857,6 @@ window.Cascarita = (function () {
       if (navigator.audioSession) navigator.audioSession.type = "ambient";   // iPhone: obedece el silencio y no corta tu música
       SND.ctx = new AC();
       SND.bus = SND.ctx.createGain(); SND.bus.gain.value = SND_VOL.efectos; SND.bus.connect(SND.ctx.destination);
-      SND.busM = SND.ctx.createGain(); SND.busM.gain.value = 0; SND.busM.connect(SND.ctx.destination);
     } catch (e) { SND.ctx = null; }
     return SND.ctx;
   }
@@ -874,7 +874,7 @@ window.Cascarita = (function () {
   // Desbloqueo: el primer toque/tecla despierta el audio (y arranca la música pendiente, si la hay).
   function _sndDespierta() {
     const ctx = sndCtx(); if (!ctx) return;
-    const sigue = () => { if (SND.quiere && !SND.fuente) musica(SND.quiere); };
+    const sigue = () => Object.keys(SND.canales).forEach(k => { const C = SND.canales[k]; if (C.quiere && !C.fuente) _bucle(k, C.quiere); });
     if (ctx.state === "suspended") ctx.resume().then(sigue, () => {}); else sigue();
   }
   ["pointerdown", "keydown", "touchend"].forEach(t => document.addEventListener(t, _sndDespierta, { capture: true, passive: true }));
@@ -901,41 +901,50 @@ window.Cascarita = (function () {
       });
     } catch (e) {}
   }
-  function musica(pista) {
-    SND.quiere = pista || null;
+  // Bucles: la música y el ambiente del estadio son dos canales iguales, cada uno con su interruptor.
+  //   Cascarita.musica("focus_mode") · Cascarita.ambiente("football_stadium") · null = callar
+  const BUCLES = { musica: { vol: SND_VOL.musica, ruta: "musica." }, ambiente: { vol: SND_VOL.ambiente, ruta: "ambiente." } };
+  function _bucle(canal, pista) {
+    const C = SND.canales[canal] || (SND.canales[canal] = { quiere: null, pista: null, fuente: null, bus: null });
+    C.quiere = pista || null;
     const ctx = SND.ctx;
     const apagar = () => {
-      if (!SND.fuente || !ctx) return;
-      const f = SND.fuente; SND.fuente = null; SND.pista = null;
-      try { SND.busM.gain.setTargetAtTime(0, ctx.currentTime, 0.25); setTimeout(() => { try { f.stop(); } catch (e) {} }, 1200); } catch (e) {}
+      if (!C.fuente || !ctx) return;
+      const f = C.fuente, g = C.bus; C.fuente = null; C.pista = null;
+      try { g.gain.setTargetAtTime(0, ctx.currentTime, 0.25); setTimeout(() => { try { f.stop(); } catch (e) {} }, 1200); } catch (e) {}
     };
-    if (!pista || !sndAjustes().musica) { apagar(); return; }
-    if (SND.pista === pista && SND.fuente) return;
+    if (!pista || !sndAjustes()[canal]) { apagar(); return; }
+    if (C.pista === pista && C.fuente) return;
     if (!ctx || ctx.state !== "running") return;                           // arranca al primer toque (_sndDespierta)
     apagar();
-    SND.pista = pista;
-    sndBuffer("musica." + pista).then(b => {
-      if (!b || SND.quiere !== pista || !sndAjustes().musica || SND.fuente) return;
+    C.pista = pista;
+    sndBuffer(BUCLES[canal].ruta + pista).then(b => {
+      if (!b || C.quiere !== pista || !sndAjustes()[canal] || C.fuente) return;
+      const g = ctx.createGain(); g.gain.value = 0; g.connect(ctx.destination);
       const src = ctx.createBufferSource(); src.buffer = b; src.loop = true;
-      src.connect(SND.busM); src.start();
-      SND.fuente = src;
-      SND.busM.gain.cancelScheduledValues(ctx.currentTime);
-      SND.busM.gain.setValueAtTime(0, ctx.currentTime);
-      SND.busM.gain.linearRampToValueAtTime(SND_VOL.musica, ctx.currentTime + 1.2);
+      src.connect(g); src.start();
+      C.fuente = src; C.bus = g;
+      g.gain.linearRampToValueAtTime(BUCLES[canal].vol, ctx.currentTime + 1.2);
     });
   }
+  const musica = pista => _bucle("musica", pista);
+  const ambiente = pista => _bucle("ambiente", pista);
   function ajustarSonido(cambios) {
     const a = sndAjustes(); Object.assign(a, cambios || {}); guardar("sonido", a);
-    const q = SND.quiere;
-    if (!a.musica) { musica(null); SND.quiere = q; }          // calla, pero recuerda qué pista va aquí
-    else if (q) { SND.pista = null; musica(q); }
+    Object.keys(BUCLES).forEach(canal => {
+      const C = SND.canales[canal]; if (!C) return;
+      const q = C.quiere;
+      if (!a[canal]) { _bucle(canal, null); C.quiere = q; }               // calla, pero recuerda qué pista va aquí
+      else if (q) { C.pista = null; _bucle(canal, q); }
+    });
     _sndPinta();
+    try { document.dispatchEvent(new CustomEvent("cascarita:sonido", { detail: Object.assign({}, a) })); } catch (e) {}   // DT y Ping Pong tienen su propio botón
     return a;
   }
   // Botón de la barra: bocina → panel con dos interruptores (efectos / música).
   function _sndPinta() {
     const b = document.getElementById("btnSonido"); if (!b) return;
-    const a = sndAjustes(), algo = a.efectos || a.musica;
+    const a = sndAjustes(), algo = a.efectos || a.musica || a.ambiente;
     b.classList.toggle("mudo", !algo);
     b.setAttribute("aria-label", algo ? "Sonido prendido" : "Sonido apagado");
     const p = document.getElementById("panelSonido");
@@ -950,6 +959,7 @@ window.Cascarita = (function () {
     p.id = "panelSonido"; p.hidden = true; p.setAttribute("role", "dialog"); p.setAttribute("aria-label", "Sonido");
     p.innerHTML = '<b>Sonido</b>' +
       '<button type="button" role="switch" data-s="efectos"><span>Efectos</span><i></i></button>' +
+      '<button type="button" role="switch" data-s="ambiente"><span>Ambiente<small>estadio y cancha al jugar</small></span><i></i></button>' +
       '<button type="button" role="switch" data-s="musica"><span>Música<small>en algunos juegos</small></span><i></i></button>';
     const cierra = () => { p.hidden = true; b.setAttribute("aria-expanded", "false"); };
     b.addEventListener("click", e => { e.stopPropagation(); p.hidden = !p.hidden; b.setAttribute("aria-expanded", p.hidden ? "false" : "true"); });
@@ -1080,7 +1090,7 @@ window.Cascarita = (function () {
     guardarResultado, ranking, abrirRanking, salir, alCambiarSesion, urlEntrar, fijarUsuario, compartir, tarjetaImagen, compartirTarjeta, racha, marcarJugado, retar, jugadosHoy,
     semana, cofreHoy, abrirCofre, COFRE_META, reaccionCascara, toastLogros, escH, urlSegura,
     activarAvisos, desactivarAvisos,
-    sonar, musica, precargar, ajustarSonido, ajustesSonido: sndAjustes, _sonidos: () => ({ log: SND.log.slice(), musica: SND.pista && SND.fuente ? SND.pista : null, estado: SND.ctx ? SND.ctx.state : "sin" }),
+    sonar, musica, ambiente, precargar, ajustarSonido, ajustesSonido: sndAjustes, _sonidos: () => ({ log: SND.log.slice(), musica: (SND.canales.musica || {}).fuente ? SND.canales.musica.pista : null, ambiente: (SND.canales.ambiente || {}).fuente ? SND.canales.ambiente.pista : null, estado: SND.ctx ? SND.ctx.state : "sin" }),
     consentimiento, medicionActiva, adsActivos, fijarConsentimiento, abrirBannerCookies, borrarCuenta
   };
 })();

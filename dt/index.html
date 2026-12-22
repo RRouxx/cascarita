@@ -1036,7 +1036,8 @@
   }
 
   // ---- Sonido (Web Audio, sintetizado — sin archivos, carga instantánea) ----
-  var audioCtx = null, sonidoOn = Cascarita.cargar("dt:sonido", true);
+  // Desde el 22-dic su botón es el mismo interruptor de «Efectos» del sitio (bocina de la barra).
+  var audioCtx = null, sonidoOn = Cascarita.ajustesSonido ? Cascarita.ajustesSonido().efectos : Cascarita.cargar("dt:sonido", true);
   function initAudio(){
     if (!audioCtx){ try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} }
     if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
@@ -1062,7 +1063,8 @@
   }
   function pintaSonido(){ $("btnSon").classList.toggle("no", !sonidoOn); $("btnSon").setAttribute("aria-label", sonidoOn ? "Quitar sonido" : "Poner sonido"); }
   function toggleSonido(){
-    sonidoOn = !sonidoOn; Cascarita.guardar("dt:sonido", sonidoOn);
+    sonidoOn = !sonidoOn;
+    if (Cascarita.ajustarSonido) Cascarita.ajustarSonido({ efectos: sonidoOn }); else Cascarita.guardar("dt:sonido", sonidoOn);
     pintaSonido();
     if (sonidoOn){ initAudio(); sfx("ui"); }
   }
@@ -1162,6 +1164,7 @@
     setInterval(function(){ guardar(); }, 15000); // autosave
     // Sonido: toggle + arranca el AudioContext en la primera interacción.
     pintaSonido(); $("btnSon").addEventListener("click", toggleSonido);
+    document.addEventListener("cascarita:sonido", function(e){ sonidoOn = !!e.detail.efectos; pintaSonido(); });
     document.addEventListener("click", initAudio, { once: true });
     document.addEventListener("touchstart", initAudio, { once: true });
     // Al volver a DT, refresca (por si ganaste en otro juego del hub → sobre gratis nuevo).

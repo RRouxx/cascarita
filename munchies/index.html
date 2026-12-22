@@ -199,6 +199,30 @@
   <script>
   (function () {
     const $ = id => document.getElementById(id);
+    // Sonido: Munchies no carga el marco del sitio (hub.js), así que trae su reproductor mínimo con
+    // los mismos archivos y el mismo ajuste «Efectos» que el resto de Cascarita (cascarita:sonido).
+    const Snd = (() => {
+      let ctx = null, bus = null; const buf = {}, ultimo = {}, log = [];
+      const on = () => { try { const a = JSON.parse(localStorage.getItem("cascarita:sonido") || "{}"); return a.efectos !== false; } catch (e) { return true; } };
+      const carga = id => buf[id] || (buf[id] = fetch("/assets/audio/" + id.replace(".", "/") + ".mp3")
+        .then(r => r.ok ? r.arrayBuffer() : null).then(a => a && ctx.decodeAudioData(a)).catch(() => null));
+      function despierta() {
+        if (!on()) return;
+        try { if (navigator.audioSession) navigator.audioSession.type = "ambient"; } catch (e) {}
+        if (!ctx) { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return; ctx = new AC(); bus = ctx.createGain(); bus.gain.value = 0.7; bus.connect(ctx.destination); }
+        if (ctx.state === "suspended") ctx.resume();
+        ["ui.game_launch", "ui.toggle_switch", "premio.reward", "premio.combo_x2", "premio.combo_x3", "ui.error", "premio.game_over", "premio.victory"].forEach(carga);
+      }
+      function suena(id, o) {
+        if (!ctx || ctx.state !== "running" || !on() || document.hidden) return;
+        const t = ctx.currentTime; if (ultimo[id] && t - ultimo[id] < 0.045) return; ultimo[id] = t;
+        o = o || {};
+        carga(id).then(b => { if (!b) return; const src = ctx.createBufferSource(); src.buffer = b; if (o.tono) src.playbackRate.value = o.tono; const g = ctx.createGain(); g.gain.value = o.vol == null ? 1 : o.vol; src.connect(g); g.connect(bus); src.start(); log.push(id); if (log.length > 40) log.shift(); });
+      }
+      document.addEventListener("visibilitychange", () => { if (ctx) document.hidden ? ctx.suspend() : ctx.resume(); });
+      return { despierta, suena, log };   // log: qué sonó (para las pruebas)
+    })();
+    window.__munchiesSnd = Snd;
     const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 
     // Catálogo (dulces importados + jerseys). Cambia por tus productos reales cuando quieras.
@@ -322,7 +346,7 @@
       // recoger de las repisas que brillan
       for (let k = 0; k < st.orden.length; k++) {
         if (st.grabbed[k]) continue;
-        if (rectDist(st.player, st.shelves[st.orden[k]]) < GRAB) { st.grabbed[k] = true; pintarOrden(); }
+        if (rectDist(st.player, st.shelves[st.orden[k]]) < GRAB) { st.grabbed[k] = true; pintarOrden(); Snd.suena("ui.toggle_switch", { tono: 1 + st.grabbed.filter(Boolean).length * 0.08 }); }
       }
       // entregar en el mostrador
       if (st.grabbed.length && st.grabbed.every(Boolean) && rectDist(st.player, COUNTER) < GRAB) { acierto(); return; }
@@ -338,6 +362,7 @@
       const bono = Math.round(st.pac * 10), mult = 1 + Math.min(st.combo, 6) * 0.25;
       const pts = Math.round((80 + bono) * mult);
       st.score += pts; st.combo++;
+      Snd.suena(st.combo >= 4 ? "premio.combo_x3" : st.combo >= 2 ? "premio.combo_x2" : "premio.reward");
       st.cara = CARAS_OK[Math.floor(Math.random() * CARAS_OK.length)]; st.caraFlash = 0.8;
       pintarHud();
       setTimeout(() => { if (st.jugando) nuevoCliente(); }, 320);
@@ -345,6 +370,7 @@
     function fallo() {
       st.entre = true;
       st.combo = 0; st.vidas--; st.cara = CARA_ENOJO; st.caraFlash = 0.9;
+      if (st.vidas > 0) Snd.suena("ui.error");
       actualizarPac(); pintarHud();
       if (st.vidas <= 0) { finDelJuego(); return; }
       setTimeout(() => { if (st.jugando) nuevoCliente(); }, 550);
@@ -602,6 +628,7 @@
     }
     function finDelJuego() {
       st.jugando = false; cancelAnimationFrame(st.raf);
+      Snd.suena(st.ronda > 15 ? "premio.victory" : "premio.game_over");
       $("finTxt").innerHTML = "Atendiste <b>" + (st.ronda - 1) + "</b> clientes · <b>" + st.score + "</b> puntos.<br>" +
         (st.ronda > 15 ? "¡Crack del mostrador!" : st.ronda > 8 ? "¡Nada mal! Otra y la rompes." : "El antojo no espera. ¡Otra vez!");
       $("finImg").src = "/assets/cascara/" + (st.ronda > 15 ? "trofeo" : st.ronda > 8 ? "celebrar" : "agotado") + ".webp";
@@ -663,8 +690,9 @@
 
     pintarHud(); initCanvas(); initInput();
     if (document.fonts) document.fonts.ready.then(pintaQuieto);
-    $("btnStart").addEventListener("click", iniciar);
-    $("btnOtra").addEventListener("click", iniciar);
+    const arranca = () => { Snd.despierta(); setTimeout(() => Snd.suena("ui.game_launch", { vol: 0.8 }), 60); iniciar(); };
+    $("btnStart").addEventListener("click", arranca);
+    $("btnOtra").addEventListener("click", arranca);
     $("btnShare").addEventListener("click", compartir);
 
     window.__munchies = {

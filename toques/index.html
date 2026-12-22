@@ -114,6 +114,8 @@
   <script src="/assets/marco.js"></script>
   <script src="../assets/juego.js" data-sigue="penales,dt,carrera,trivia"></script>
   <script>
+    // Sonido del sitio (hub.js). El toque es el sonido más repetido: bajito y con un poco de tono distinto cada vez.
+    function suena(id, o) { try { Cascarita.sonar(id, o); } catch (e) {} }
   (function () {
     const $ = id => document.getElementById(id);
     const CLAVE = "toques:estado";
@@ -371,7 +373,7 @@
         </button>`;
       }).join("");
       $("listaUps").querySelectorAll("[data-up]").forEach(b =>
-        b.addEventListener("click", () => { const antes = st.ups.length; comprarUp(b.dataset.up); if (st.ups.length > antes) Vista.mejora(); }));
+        b.addEventListener("click", () => { const antes = st.ups.length; comprarUp(b.dataset.up); if (st.ups.length > antes) { Vista.mejora(); suena("ui.unlock"); } else suena("ui.error", { vol: 0.5 }); }));
     }
 
     function pintarGens() {
@@ -383,7 +385,7 @@
         </button>`;
       }).join("");
       $("listaGens").querySelectorAll("[data-gen]").forEach(b =>
-        b.addEventListener("click", () => { const id = b.dataset.gen, antes = st.gens[id] || 0; comprarGen(id); if ((st.gens[id] || 0) > antes) Vista.compro(b); }));
+        b.addEventListener("click", () => { const id = b.dataset.gen, antes = st.gens[id] || 0; comprarGen(id); if ((st.gens[id] || 0) > antes) { Vista.compro(b); suena("ui.confirm"); } else suena("ui.error", { vol: 0.5 }); }));
       refrescarPrecios();
     }
 
@@ -470,6 +472,7 @@
       }
       if (r[1] !== rangoPrevio) {
         toast(`¡Subiste de rango! Ahora eres ${sinEmoji(r[1])}`);
+        suena("premio.level_up");
         burst("record"); flashCampo();
         rangoPrevio = r[1];
       }
@@ -489,7 +492,7 @@
       LOGROS.forEach(l => {
         if (!st.logros.includes(l[0]) && l[3](st)) {
           st.logros.push(l[0]);
-          toast(`Logro: ${l[2]}`);
+          toast(`Logro: ${l[2]}`); suena("premio.achievement");
           nuevo = true;
         }
       });
@@ -533,7 +536,7 @@
       st.toques = 0; st.total = 0; st.gens = {}; st.ups = [];
       rangoPrevio = rangoActual().r[1];
       guardar();
-      burst("mastery"); flashCampo();
+      burst("mastery"); flashCampo(); suena("premio.championship");
       toast(`¡Colgaste los botines! +${gan} ${gan === 1 ? "estrella" : "estrellas"} · ahora +${Math.round((multPrestigio() - 1) * 100)}% de producción`);
       ultimoGanables = estrellasGanables();
       pintarUps(); pintarGens(); pintarPrestigio(); pintarSkins(); pintarContadores(); refrescarPrecios();
@@ -586,6 +589,7 @@
     }
 
     function tocar(ev) {
+      suena("futbol.ball_kick", { vol: 0.35, tono: 0.92 + Math.random() * 0.16 });
       const gana = porToque();
       ganar(gana); st.clicks++;
       // "+N" flotante donde tocaste
@@ -620,7 +624,7 @@
         e.stopPropagation();
         const bono = Math.ceil(Math.max(porToque() * 100, tps() * 90));
         ganar(bono); st.dorados = (st.dorados||0) + 1;
-        toast(`¡Balón dorado! +${fmt(bono)} toques`);
+        toast(`¡Balón dorado! +${fmt(bono)} toques`); suena("premio.reward");
         burst("perfect", 14, b.offsetLeft + b.offsetWidth / 2, b.offsetTop + b.offsetHeight / 2);
         b.remove();
         guardar();

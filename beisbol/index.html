@@ -242,12 +242,15 @@
 
     /* ================== Lógica ================== */
 
+    const suena = (id, o) => { try { Cascarita.sonar(id, o); } catch (e) {} };   // sonido del sitio (hub.js)
     function vibra(p) { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) {} }
     function actua(a) { juego.acto = a; juego.desde = juego.reloj; }
     function guardarCurso(p) { if (juego.oficial) { hoy = { hecho: false, curso: p }; Cascarita.guardar(claveHoy, hoy); } }
     function otro() { Object.assign(juego, { u: 0, res: null, marca: null, fiesta: false, pitcher: "", estela: [], volando: null, golpe: null }); actua("espera"); }
 
     function empezar(oficial, seguir) {
+      try { Cascarita.ambiente("baseball_park"); } catch (e) {}   // ambiente del estadio mientras juegas
+      try { Cascarita.precargar(["deportes.home_run_rush.pitch", "deportes.home_run_rush.swing", "deportes.home_run_rush.bat_hit", "deportes.home_run_rush.catch", "deportes.home_run_rush.home_run", "deportes.home_run_rush.strike"]); } catch (e) {}
       juego.oficial = oficial;
       juego.cond = oficial ? COND_HOY : juego.condLibre || COND_HOY;
       juego.guion = oficial ? GUION_HOY : B.guion(Math.random, juego.cond);
@@ -263,6 +266,7 @@
     function batear(t) {
       if (juego.fase !== "juego" || juego.acto !== "viaja" || juego.reloj - juego.desde < .1) return;   // solo con la bola en el aire
       const g = lanza(), dur = B.duracion(g, juego.cond), e = (t - juego.t0) / 1000 - dur - 0.012;      // lo que se ve va un cuadro atrás del dedo
+      suena("deportes.home_run_rush.swing", { vol: .7 });
       resolver(e);
     }
     function resolver(e) {
@@ -271,9 +275,10 @@
       if (r.metros) {
         const b = B.bola(g, juego.u, juego.cond); juego.origen = [b.x, b.y]; juego.golpe = { x: b.x, y: b.y, t: juego.reloj }; juego.estela = []; juego.volando = null;
         juego.sacude = B.esJonron(r) ? .3 : .12; vibra(B.esJonron(r) ? [25, 25, 40] : 15); actua("vuela");
+        suena("deportes.home_run_rush.bat_hit");
       } else if (e !== null) actuaPasa(); else decidido();
     }
-    function actuaPasa() { const d = juego.desde; actua("pasa"); juego.desde = d; }
+    function actuaPasa() { const d = juego.desde; actua("pasa"); juego.desde = d; suena("deportes.home_run_rush.catch", { vol: .8 }); }
     function decidido() {
       const r = juego.res, g = lanza(), p = juego.p, hr = B.esJonron(r);
       p.racha = hr ? p.racha + 1 : r.tipo === "ojo" ? p.racha : 0;                          // dejar pasar una mala no corta la racha
@@ -289,6 +294,7 @@
       }[r.tipo];
       juego.avisos.push({ txt, sub, mas: pts ? "+" + pts : "", x: 262, y: 396, tam, col, t: 0, dura: hr ? 1.35 : 1.05 });
       $("voz").textContent = txt + " " + sub + ". " + p.pts + " puntos.";
+      if (hr) suena("deportes.home_run_rush.home_run"); else if (["aire", "cantado"].includes(r.tipo)) suena("deportes.home_run_rush.strike");
       if (hr && juego.volando) juego.golpe = { x: juego.volando.x, y: Math.max(98, juego.volando.y), t: juego.reloj, dura: .4 };
       juego.fiesta = hr; juego.pitcher = hr ? "pierde" : ["aire", "cantado", "foul"].includes(r.tipo) ? "gana" : "";
       if (hr && !quieto) {
@@ -315,7 +321,7 @@
       if (A === "espera") { if (q > g.espera + (juego.p.i ? 0 : .7)) actua("impulso"); }
       else if (A === "impulso") {
         if (q >= .64) {
-          juego.t0 = t; juego.u = 0; juego.estela = []; actua("viaja");
+          juego.t0 = t; juego.u = 0; juego.estela = []; actua("viaja"); suena("deportes.home_run_rush.pitch", { vol: .8 });
           if (juego.oficial) guardarCurso(Object.assign({}, juego.p, { i: juego.p.i + 1, racha: 0, tiros: juego.p.tiros + (g.mala >= 0 ? "M" : "X") }));   // si recargas con la bola en el aire, cuenta como strike
         }
       } else if (A === "viaja" || A === "pasa") {
@@ -418,6 +424,7 @@
     }
 
     function pantallaFin() {
+      try { Cascarita.ambiente(null); } catch (e) {}
       const p = juego.p, puntaje = B.puntaje(p.pts), hr = cuenta(p.tiros, "S", "J"), fuera = cuenta(p.tiros, "S"), ojo = cuenta(p.tiros, "O"), plural = (n, a, b) => n + " " + (n === 1 ? a : b);
       const frase = p.pts >= 850 ? "¡Rey del jonrón!" : p.pts >= 700 ? "¡Bate de fuego!" : p.pts >= 575 ? "¡Qué tanda!" : p.pts >= META_GANAR ? "¡Buena tanda!" : p.pts >= 250 ? "Ya le vas midiendo" : "Hoy ganó El Curvas";
       const sig = juego.oficial && Juego.siguiente();

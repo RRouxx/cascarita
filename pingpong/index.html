@@ -107,7 +107,7 @@
       { n: "Japón", iso: "jp", c: ["#e03a3a", "#e9edf2"] },
     ];
     const bandera = iso => "https://flagcdn.com/w40/" + iso + ".png";
-    let selTu = 0, selRival = 1, modo = "clasico", dif = 1, sonidoOn = true;
+    let selTu = 0, selRival = 1, modo = "clasico", dif = 1, sonidoOn = Cascarita.ajustesSonido ? Cascarita.ajustesSonido().efectos : true;   // el mismo interruptor del sitio
 
     const W = 360, H = 560, R = 9, META = 7;
     // 2D (clásico)
@@ -146,10 +146,12 @@
     // ---- Audio (Web Audio, sin archivos; solo en modo estadio) ----
     let AC = null;
     function audioInit() { if (AC || !sonidoOn) return; try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { AC = null; } }
-    function pock(fq) { if (!AC) return; try { const o = AC.createOscillator(), g = AC.createGain(); o.type = "triangle"; o.frequency.value = fq || (500 + Math.random() * 130); o.connect(g); g.connect(AC.destination); const t = AC.currentTime; g.gain.setValueAtTime(.16, t); g.gain.exponentialRampToValueAtTime(.0001, t + .09); o.start(t); o.stop(t + .1); } catch (e) {} }
-    function cheer() { if (!AC) return; try { const dur = .7, buf = AC.createBuffer(1, (AC.sampleRate * dur) | 0, AC.sampleRate), d = buf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 1.6); const s = AC.createBufferSource(); s.buffer = buf; const f = AC.createBiquadFilter(); f.type = "bandpass"; f.frequency.value = 850; const g = AC.createGain(); g.gain.value = .3; s.connect(f); f.connect(g); g.connect(AC.destination); s.start(); } catch (e) {} }
-    function ambStart() { if (!AC || st._amb) return; try { const buf = AC.createBuffer(1, AC.sampleRate * 2, AC.sampleRate), d = buf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; const s = AC.createBufferSource(); s.buffer = buf; s.loop = true; const f = AC.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = 380; const g = AC.createGain(); g.gain.value = .045; s.connect(f); f.connect(g); g.connect(AC.destination); s.start(); st._amb = s; } catch (e) {} }
-    function ambStop() { try { if (st._amb) st._amb.stop(); } catch (e) {} st._amb = null; }
+    function pock(fq) { if (!AC || !sonidoOn) return; try { const o = AC.createOscillator(), g = AC.createGain(); o.type = "triangle"; o.frequency.value = fq || (500 + Math.random() * 130); o.connect(g); g.connect(AC.destination); const t = AC.currentTime; g.gain.setValueAtTime(.16, t); g.gain.exponentialRampToValueAtTime(.0001, t + .09); o.start(t); o.stop(t + .1); } catch (e) {} }
+    function cheer() { if (!AC || !sonidoOn) return; try { const dur = .7, buf = AC.createBuffer(1, (AC.sampleRate * dur) | 0, AC.sampleRate), d = buf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 1.6); const s = AC.createBufferSource(); s.buffer = buf; const f = AC.createBiquadFilter(); f.type = "bandpass"; f.frequency.value = 850; const g = AC.createGain(); g.gain.value = .3; s.connect(f); f.connect(g); g.connect(AC.destination); s.start(); } catch (e) {} }
+    // ambiente: el del sitio (ruido de tribuna grabado en assets/audio/ambiente), con su interruptor «Ambiente»
+    function ambStart() { try { Cascarita.ambiente("tennis_open"); } catch (e) {} }
+    function ambStop() { try { Cascarita.ambiente(null); } catch (e) {} }
+    function sonidoDelSitio(on) { try { Cascarita.ajustarSonido({ efectos: on, ambiente: on }); } catch (e) {} }
 
     // ---- Común ----
     function marcar() { $("scTu").textContent = st.pPts; $("scAI").textContent = st.aiPts; }
@@ -444,7 +446,7 @@
       pintarPaises($("paisesRival"), () => selRival, i => { selRival = i; previa(); });
       selector($("modos"), "data-m", m => { modo = m; if (ctx) render(); });
       selector($("difs"), "data-d", d => { dif = +d; if (ctx) render(); });
-      $("chkSnd").addEventListener("change", e => { sonidoOn = e.target.checked; });
+      $("chkSnd").addEventListener("change", e => { sonidoOn = e.target.checked; sonidoDelSitio(sonidoOn); });
       $("btnListo").addEventListener("click", pantallaInicio);
     }
     function pantallaFin(gano, margen) {
@@ -463,7 +465,10 @@
 
     initCanvas(); initInput();
     pantallaInicio();
-    $("btnSnd").addEventListener("click", () => { sonidoOn = !sonidoOn; $("btnSnd").innerHTML = sonidoOn ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>' : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 9.5l5 5M21.5 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>'; $("btnSnd").title = sonidoOn ? "Silenciar" : "Activar sonido"; $("btnSnd").setAttribute("aria-label", $("btnSnd").title); if (!sonidoOn) ambStop(); else if (modo === "estadio" && st.jugando) { audioInit(); ambStart(); } });
+    function pintaSnd() { $("btnSnd").innerHTML = sonidoOn ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>' : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 9.5l5 5M21.5 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>'; $("btnSnd").title = sonidoOn ? "Silenciar" : "Activar sonido"; $("btnSnd").setAttribute("aria-label", $("btnSnd").title); }
+    $("btnSnd").addEventListener("click", () => { sonidoOn = !sonidoOn; sonidoDelSitio(sonidoOn); pintaSnd(); if (!sonidoOn) ambStop(); else if (modo === "estadio" && st.jugando) { audioInit(); ambStart(); } });
+    pintaSnd();
+    document.addEventListener("cascarita:sonido", e => { sonidoOn = !!e.detail.efectos; pintaSnd(); const c = $("chkSnd"); if (c) c.checked = sonidoOn; });   // la bocina de la barra
 
     window.__pingpong = {
       st, iniciar, META, W, H, PW, R, PY_TU, PY_AI, PAISES, Z_TU, Z_AI, PAD,

@@ -19,7 +19,10 @@ navegadores (los Ogg Opus fallan en algunos iPhone). Copiados sin modificar.
 | `marca/` | Sonic Logo | 4 | firma sonora de Cascarita |
 | `deportes/` | Sports Universe (3 de 10 juegos) | 18 | básquet, béisbol y boliche |
 | `musica/` | OST Vol. 01 | 10 | música de fondo (solo si la prendes) |
+| `ambiente/` | Ambientes (6 de 14) | 6 | estadio, cascarita de barrio, cancha de básquet, parque de béisbol, boliche, tenis |
 
-No están en el sitio (siguen en la biblioteca): Ambientes (14) y los otros 7 juegos de Sports Universe.
+No están en el sitio (siguen en la biblioteca): los otros 8 ambientes y los otros 7 juegos de Sports Universe.
 
-Cómo suenan en el sitio: `Cascarita.sonar("futbol.goal")`, `Cascarita.musica("focus_mode")` (assets/hub.js).
+Cómo suenan en el sitio: `Cascarita.sonar("futbol.goal")`, `Cascarita.musica("focus_mode")`,
+`Cascarita.ambiente("football_stadium")` (assets/hub.js). Munchies no carga hub.js: trae su propio
+reproductor mínimo que lee el mismo ajuste (`cascarita:sonido`).

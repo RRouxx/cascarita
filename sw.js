@@ -1,5 +1,5 @@
 // Service worker de Cascarita (PWA). Sube VERSION para forzar actualización.
-const VERSION = "casc-v29";
+const VERSION = "casc-v30";
 const SHELL = [
   "/", "/index.html",
   "/assets/hub.js", "/assets/hub.css", "/assets/marco.css", "/assets/marco.js", "/assets/nuevo.css", "/assets/portada.css", "/assets/juego.css", "/assets/juego.js",

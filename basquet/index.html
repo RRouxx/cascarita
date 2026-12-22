@@ -250,11 +250,13 @@
 
     /* ================== Lógica ================== */
 
+    const suena = (id, o) => { try { Cascarita.sonar(id, o); } catch (e) {} };   // sonido del sitio (hub.js)
     function vibra(p) { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) {} }
     function cambia(t) { juego.tirador = t; juego.desde = juego.reloj; }
     function guardarCurso() { if (juego.oficial) { hoy = { hecho: false, curso: juego.p }; Cascarita.guardar(claveHoy, hoy); } }
 
     function empezar(oficial, seguir) {
+      try { Cascarita.ambiente("street_basketball"); } catch (e) {}   // ambiente del estadio mientras juegas
       juego.oficial = oficial;
       juego.cond = oficial ? COND_HOY : juego.condLibre || COND_HOY;
       juego.guion = oficial ? GUION_HOY : B.guion(Math.random, 60);
@@ -262,6 +264,7 @@
       carga("cancha-" + juego.cond.id);
       Object.assign(juego, { fase: "juego", x: tiro().x, balon: null, avisos: [], chispas: [], estela: [], red: 9, sacude: 0, apretado: false, ensena: true, reloj: 0, desde: 0 });
       cambia("listo"); quitarPantalla(); pintarInfo(); cv.focus({ preventScroll: true });
+      try { Cascarita.precargar(["deportes.buzzer_beater.shot", "deportes.buzzer_beater.rim", "deportes.buzzer_beater.bounce", "deportes.buzzer_beater.net", "deportes.buzzer_beater.basket", "deportes.buzzer_beater.perfect_shot", "premio.extra_time"]); } catch (e) {}
       Juego.encuadra();
       if (!raf) { ultimo = performance.now(); raf = requestAnimationFrame(ciclo); }
     }
@@ -283,6 +286,7 @@
       juego.ultima = v; juego.balon = B.crear(g.x, v, juego.cond, g.viento); juego.acum = 0; juego.estela = [];
       juego.fuego = enLlamas(); juego.color = g.oro ? "dorado" : st.balon; juego.visto = false; juego.golpe = false;
       cambia("aire");
+      suena("deportes.buzzer_beater.shot");
       if (juego.oficial) { const q = Object.assign({}, p, { i: p.i + 1, racha: 0, tiros: p.tiros + "F" }); hoy = { hecho: false, curso: q }; Cascarita.guardar(claveHoy, hoy); }   // si recargas con el tiro en el aire, cuenta como falla
     }
     function decidido() {
@@ -297,6 +301,8 @@
         if (p.racha === 3) juego.avisos.push({ txt: "¡En llamas!", x: W / 2, y: 330, tam: 32, col: "#ff9a3d", t: 0, dura: 1.1 });
         for (let i = 0; i < (r.limpia ? 22 : 10) && !quieto; i++) { const a = Math.random() * 6.3, v = 50 + Math.random() * 130; juego.chispas.push({ x: B.ARO.x, y: B.ARO.y + 20, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 40, v: .7, col: ["#ffd23a", "#ff8a1f", "#fff", "#a86bff"][i % 4] }); }
         vibra(r.limpia ? [18, 30, 18] : 15);
+        suena(r.limpia ? "deportes.buzzer_beater.net" : "deportes.buzzer_beater.basket");
+        if (pts >= 6 || p.racha === 3) setTimeout(() => suena("deportes.buzzer_beater.perfect_shot", { vol: .8 }), 180);
       } else {
         if (p.racha >= 3) juego.avisos.push({ txt: "Se apagó la racha", x: 236, y: 158, tam: 17, col: "#ffb0a0", t: 0, dura: 1 });
         else juego.avisos.push({ txt: juego.ultima > B.optimo(g.x) ? "Larga" : "Corta", x: 236, y: 158, tam: 20, col: "#ffc9c0", t: 0, dura: .8 });
@@ -306,7 +312,7 @@
       guardarCurso();
       juego.xDe = juego.x; juego.x = tiro().x; cambia("cambia");
     }
-    function acabar() { juego.fase = "tiempo"; juego.reloj = 0; juego.apretado = false; vibra([60, 40, 120]); $("voz").textContent = "Tiempo. " + juego.p.pts + " puntos."; if (juego.oficial) cerrarOficial(); else { st.mejor = Math.max(st.mejor, juego.p.pts); guardarStats(); } }
+    function acabar() { suena("premio.extra_time"); juego.fase = "tiempo"; juego.reloj = 0; juego.apretado = false; vibra([60, 40, 120]); $("voz").textContent = "Tiempo. " + juego.p.pts + " puntos."; if (juego.oficial) cerrarOficial(); else { st.mejor = Math.max(st.mejor, juego.p.pts); guardarStats(); } }
 
     function paso(dt, t) {
       juego.reloj += dt; juego.red += dt;
@@ -320,7 +326,7 @@
         juego.acum += dt;
         while (juego.acum >= B.PASO && !b.fin) { B.paso(b); juego.acum -= B.PASO; }
         juego.estela.push([b.x, b.y]); if (juego.estela.length > 14) juego.estela.shift();
-        if (!juego.golpe && (b.toco || b.tablero) && !b.dentro) { juego.golpe = true; juego.sacude = .22; vibra(8); }
+        if (!juego.golpe && (b.toco || b.tablero) && !b.dentro) { juego.golpe = true; juego.sacude = .22; vibra(8); suena(b.tablero && !b.toco ? "deportes.buzzer_beater.bounce" : "deportes.buzzer_beater.rim"); }
       }
       if (juego.fase === "tiempo") { if (juego.reloj > 1.5) terminar(); return; }
       if (juego.fase !== "juego") return;
@@ -429,6 +435,7 @@
     }
 
     function pantallaFin() {
+      try { Cascarita.ambiente(null); } catch (e) {}
       const p = juego.p, puntaje = B.puntaje(p.pts), n = p.tiros.length, dentro = cuenta(p.tiros, "L", "C"), limpias = cuenta(p.tiros, "L");
       const frase = p.pts >= 140 ? "¡Leyenda de la duela!" : p.pts >= 110 ? "¡Mano caliente!" : p.pts >= 85 ? "¡Qué partidazo!" : p.pts >= META_GANAR ? "¡Buena partida!" : p.pts >= 40 ? "Ya le vas agarrando" : "Hoy el aro se hizo chiquito";
       const sig = juego.oficial && Juego.siguiente();

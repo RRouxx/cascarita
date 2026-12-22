@@ -357,9 +357,12 @@
 
     /* ================== Tiros ================== */
 
+    const suena = (id, o) => { try { Cascarita.sonar(id, o); } catch (e) {} };   // sonido del sitio (hub.js)
     function vibra(p) { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) {} }
 
     function empezar(n, seguir) {
+      try { Cascarita.ambiente("neon_bowling"); } catch (e) {}   // ambiente del estadio mientras juegas
+      try { Cascarita.precargar(["deportes.strike_night.roll", "deportes.strike_night.pins", "deportes.strike_night.strike", "deportes.strike_night.spare", "deportes.strike_night.turkey", "deportes.strike_night.ball_impact"]); } catch (e) {}
       juego.oficial = !hoy.hecho && n === CUADROS;
       const c = seguir && juego.oficial && hoy.curso;                 // partida oficial que dejaste a medias
       juego.g = c ? c.g : B.partida(n);
@@ -382,6 +385,7 @@
       juego.tiro = B.crear(juego.pinos, COND, LADO);
       B.lanzar(juego.tiro, { x: juego.x, destino: o.destino, fuerza: o.fuerza, efecto: o.efecto });
       juego.fase = "rueda"; juego.gesto = null; juego.flecha = null; juego.ensenar = false;
+      suena("deportes.strike_night.roll", { vol: .8 });
       juego.acum = 0; juego.reloj = 0; juego.estela = []; juego.nuevaHuella = []; juego.golpesVistos = 0;
     }
     function acabarTiro() {
@@ -401,6 +405,7 @@
       else a.txt = r.tirados === 0 ? "Ni uno" : r.tirados === 1 ? "1 pino" : r.tirados + " pinos";
       juego.aviso = a;
       if (chuza || spare) { juego.sacude = Math.max(juego.sacude, .35); vibra(chuza ? [40, 50, 90] : 40); }
+      if (chuza) suena(juego.seguidas >= 3 ? "deportes.strike_night.turkey" : "deportes.strike_night.strike"); else if (spare) suena("deportes.strike_night.spare"); else if (r.canal) suena("deportes.strike_night.ball_impact", { vol: .7 });
       $("voz").textContent = a.txt + (oro ? ", con pino dorado" : "") + ". Llevas " + B.total(g) + ".";
       // lo que queda para el siguiente tiro
       juego.nuevos = !g.fin && B.parados(g) === 10;
@@ -437,7 +442,7 @@
           if (!s.canal && b.y < L - .2 && (!h.length || b.y - h[h.length - 1][1] > .7)) h.push([b.x, b.y]);
         } else juego.estela.shift();
         if (s.golpes > juego.golpesVistos) {
-          if (!juego.golpesVistos) { juego.sacude = .3; vibra(18); }
+          if (!juego.golpesVistos) { juego.sacude = .3; vibra(18); suena("deportes.strike_night.pins"); }
           for (let i = (s.golpes - juego.golpesVistos) * 6; i > 0 && !quieto; i--) {
             const a = Math.random() * 6.3, v = 40 + Math.random() * 130;
             juego.chispas.push({ x: px(b.x, L) + Math.random() * 24 - 12, y: py(L) - 24, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 60, v: .55, col: Math.random() < .5 ? "#ffd76a" : "#fff" });
@@ -583,6 +588,7 @@
     }
 
     function pantallaFin() {
+      try { Cascarita.ambiente(null); } catch (e) {}
       const g = juego.g, tot = B.total(g), max = B.maximo(g.n), puntaje = B.puntaje(tot, g.n, juego.dorados), marca = marcaDe(g), p = tot / max;
       const frase = p === 1 ? "¡Partida perfecta!" : p >= .8 ? "¡Noche de leyenda!" : p >= .65 ? "¡Qué manera de tirar!" : p * 150 >= META_GANAR ? "¡Buena partida!"
         : p >= .33 ? "Te faltó cerrar los spares" : "Hoy los pinos no quisieron caer";
