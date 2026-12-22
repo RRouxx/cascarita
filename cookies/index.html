@@ -13,54 +13,59 @@
   <meta property="og:description" content="Qué guardamos en tu navegador y cómo cambiar tu decisión.">
   <meta property="og:image" content="https://cascaritas.com.mx/assets/og.png">
   <meta property="og:url" content="https://cascaritas.com.mx/cookies/">
-  <link rel="stylesheet" href="../assets/hub.css">
+  <link rel="stylesheet" href="/assets/hub.css">
   <link rel="stylesheet" href="/assets/marco.css">
+  <link rel="stylesheet" href="/assets/nuevo.css">
+  <link rel="stylesheet" href="/assets/juego.css">
+  <link rel="stylesheet" href="/assets/articulo.css">
+  <link rel="preload" href="/assets/fuentes/lilita-one.woff2" as="font" type="font/woff2" crossorigin>
   <style>
-    .doc { max-width:720px; margin:0 auto; }
-    .doc h2 { font-size:1.15rem; margin:26px 0 8px; }
-    .doc h3 { font-size:1rem; margin:18px 0 6px; color:var(--verde); }
-    .doc p, .doc li { color:var(--texto); line-height:1.65; }
-    .doc ul { padding-left:20px; }
-    .doc a { color:var(--verde); }
-    .fecha { color:var(--texto-tenue); font-size:.9rem; }
-    .tabla { width:100%; border-collapse:collapse; margin:10px 0; font-size:.9rem; display:block; overflow-x:auto; }
-    .tabla th, .tabla td { border:1px solid var(--borde); padding:8px 10px; text-align:left; vertical-align:top; }
-    .tabla th { background:var(--card); color:var(--texto-tenue); font-size:.8rem; text-transform:uppercase; letter-spacing:.03em; }
-    .panel { background:var(--card); border:1px solid var(--verde); border-radius:14px; padding:18px; margin:18px 0; }
-    .panel .estado { font-size:.95rem; margin:0 0 12px; }
-    .panel .estado b { color:var(--verde); }
-    .panel .botones { display:flex; flex-wrap:wrap; gap:8px; }
-    .panel button {
-      border-radius:10px; padding:10px 16px; font-weight:800; font-size:.86rem;
-      cursor:pointer; font-family:inherit; border:1px solid var(--borde);
-    }
-    .panel .p-ok { background:var(--verde); color:#04140b; border-color:var(--verde); }
-    .panel .p-no { background:transparent; color:var(--texto); }
-    .panel .guardado { color:var(--texto-tenue); font-size:.85rem; margin:10px 0 0; min-height:1em; }
+    /* Páginas de texto (Fase 5): losas de articulo.css + lo propio de los documentos */
+    .art ul { margin: 8px 0; padding-left: 22px; }
+    .art li { margin: 5px 0; }
+    .art h2 { scroll-margin-top: 96px; }
+    .art > p:has(+ .bloque), .art > ul:has(+ .bloque) { margin-bottom: 30px; }
+    .art h3 { margin-top: 18px; color: var(--amarillo); font-size: 1.15rem; }
+    .art code { padding: 1px 6px; border-radius: 6px; background: var(--noche); font-size: .88em; }
+    .art .fecha { margin: -2px 0 24px; color: var(--texto-tenue); font-size: .9rem; font-weight: 700; }
+    .art .destaca { margin: 12px 0; padding: 12px 16px; border-radius: 14px; background: var(--card); box-shadow: inset 4px 0 0 var(--amarillo); }
+    .art .destaca > :first-child { margin-top: 0; } .art .destaca > :last-child { margin-bottom: 0; }
+    .art .resumen { margin: 0 0 32px; padding: clamp(16px, 3.4vw, 24px); border-radius: 22px; background: var(--card); box-shadow: inset 0 0 0 3px var(--amarillo); }
+    .art .resumen > strong:first-child { display: block; color: var(--amarillo); font: 1.35rem var(--titulo); font-weight: 400; }
+    .art .indice { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 32px; }
+    .art .indice a { padding: 6px 13px; border-radius: 999px; background: var(--card); font-size: .86rem; text-decoration: none; }
+    .art .indice a:hover { background: var(--card-hover); }
+    .art .tabla { display: block; width: 100%; margin: 12px 0; overflow-x: auto; border-collapse: collapse; font-size: .9rem; }
+    .art .tabla th, .art .tabla td { padding: 9px 11px; border: 1px solid rgba(255,255,255,.08); text-align: left; vertical-align: top; }
+    .art .tabla th { background: var(--noche); color: var(--texto-tenue); font-size: .76rem; font-weight: 900; letter-spacing: .03em; text-transform: uppercase; }
+    .panel { margin: 0 0 18px; padding: 18px; border-radius: 18px; background: var(--card); box-shadow: inset 0 0 0 3px var(--amarillo); }
+    .panel .estado { margin: 0 0 12px; } .panel .estado b { color: var(--amarillo); }
+    .panel .botones { display: flex; flex-wrap: wrap; gap: 10px; }
+    .panel .guardado { min-height: 1em; margin: 10px 0 0; color: var(--texto-tenue); font-size: .88rem; font-weight: 700; }
   </style>
 </head>
 <body>
   <header class="barra">
     <a class="logo" href="/"><img src="/assets/cascara/listo.webp" alt="" width="46" height="46">Cascarita</a>
-    <span class="creced">Cookies</span>
   </header>
 
   <main class="contenedor">
-    <div class="doc">
-      <h1>Política de Cookies</h1>
+    <article class="art">
+      <nav class="migas"><a href="/">Inicio</a> › Cookies</nav>
+      <div class="encabezado"><h1>Política de Cookies</h1></div>
       <p class="fecha">Última actualización: 20 de diciembre de 2026</p>
 
       <p>Las cookies y el almacenamiento local son pequeños archivos que un sitio guarda en tu navegador.
       En Cascarita los usamos para dos cosas muy distintas: <strong>que el sitio funcione</strong> (guardar tu
       partida, recordar tu sesión) y, <strong>solo si lo aceptas</strong>, para medir la audiencia y mostrar
       publicidad.</p>
-
+      <section class="bloque">
       <h2 id="preferencias">Tus preferencias</h2>
       <div class="panel">
         <p class="estado">Ahora mismo: <b id="estado">cargando…</b></p>
         <div class="botones">
-          <button class="p-ok" type="button" id="btnTodo">Permitir medición</button>
-          <button class="p-no" type="button" id="btnEsen">Solo lo esencial</button>
+          <button class="b" type="button" id="btnTodo">Permitir medición</button>
+          <button class="b s" type="button" id="btnEsen">Solo lo esencial</button>
         </div>
         <p class="guardado" id="guardado"></p>
       </div>
@@ -70,7 +75,8 @@
       <p id="notaAds"><strong>Hoy Cascarita no muestra anuncios</strong> y el script de publicidad de Google
       <strong>no se carga</strong>. Si algún día activamos la publicidad, te lo preguntaremos antes con un aviso
       en pantalla y podrás decir que no.</p>
-
+      </section>
+      <section class="bloque">
       <h2>1. Cookies y almacenamiento necesarios (siempre activos)</h2>
       <p>Sin esto el sitio no puede funcionar, así que no requieren consentimiento.</p>
       <table class="tabla">
@@ -82,7 +88,8 @@
           <tr><td>Cookies del proveedor de acceso (por ejemplo <code>g_state</code>)</td><td>Google</td><td>Solo en la página <a href="/cuenta/">Mi cuenta</a> y solo si usas «Continuar con Google»: gestionan ese inicio de sesión.</td><td>Según el proveedor</td></tr>
         </tbody>
       </table>
-
+      </section>
+      <section class="bloque">
       <h2>2. Medición de audiencia (activa por defecto, puedes apagarla)</h2>
       <table class="tabla">
         <thead><tr><th>Qué</th><th>Quién</th><th>Para qué</th><th>Duración</th></tr></thead>
@@ -94,7 +101,8 @@
       agregada, y <strong>no se venden ni se envían a plataformas de terceros</strong>. No te sigue por otros
       sitios. Es lo único que nos deja saber si el proyecto sirve, así que viene activa; puedes apagarla arriba
       con un clic y la respetamos.</p>
-
+      </section>
+      <section class="bloque">
       <h2>3. Publicidad (hoy apagada; requerirá tu consentimiento)</h2>
       <p><strong>Ahora mismo Cascarita no muestra publicidad</strong> y el script de Google
       <strong>no se carga en ninguna página</strong>. Si en el futuro la activamos, aparecerá primero un aviso
@@ -109,7 +117,8 @@
       <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener">policies.google.com/technologies/partner-sites</a>
       y gestionar la personalización de anuncios en
       <a href="https://adssettings.google.com" target="_blank" rel="noopener">adssettings.google.com</a>.</p>
-
+      </section>
+      <section class="bloque">
       <h2>4. Contenido de terceros</h2>
       <p>Algunas secciones cargan contenido directamente desde servidores de terceros: los datos deportivos de
       <strong>ESPN</strong>, las banderas de <strong>flagcdn</strong>, las transmisiones de radio de
@@ -117,12 +126,14 @@
       <strong>YouTube</strong>. Al cargarlos, tu navegador se conecta a esos servidores y ellos pueden ver tu
       dirección IP y establecer sus propias cookies conforme a sus políticas. Nosotros no les enviamos datos
       tuyos.</p>
-
+      </section>
+      <section class="bloque">
       <h2>5. Cómo borrar o bloquear cookies desde tu navegador</h2>
       <p>Además del control de esta página, cualquier navegador te deja ver, borrar y bloquear cookies y
       almacenamiento local desde sus ajustes (normalmente en «Privacidad y seguridad»). Ten en cuenta que si
       bloqueas todo, se cerrará tu sesión y podrías perder el progreso guardado de los juegos.</p>
-
+      </section>
+      <section class="bloque">
       <h2>6. Cambios</h2>
       <p>Si cambiamos las cookies que usamos, actualizaremos esta página y su fecha, y volveremos a pedirte tu
       decisión cuando la ley lo requiera.</p>
@@ -130,11 +141,12 @@
       <p>Ver también: <a href="/privacidad/">Aviso de Privacidad</a> ·
       <a href="/terminos/">Términos y Condiciones</a> ·
       <a href="mailto:help@cascaritas.com.mx">help@cascaritas.com.mx</a>.</p>
-    </div>
+      </section>
+    </article>
   </main>
 
   <footer class="pie">
-    <a href="../">← Volver a Cascarita</a>
+    <a href="/">Volver a Cascarita</a>
   </footer>
 
   <script src="../assets/hub.js"></script>
@@ -150,7 +162,7 @@
       function pinta(guardado) {
         var e = (window.Cascarita && Cascarita.consentimiento && Cascarita.consentimiento()) || null;
         $("estado").textContent = e ? TXT[e] : TXT.sinDecidir;
-        $("guardado").textContent = guardado ? "✅ Preferencia guardada." : "";
+        $("guardado").textContent = guardado ? "Preferencia guardada." : "";
         var ads = window.Cascarita && Cascarita.adsActivos && Cascarita.adsActivos();
         if (ads) $("notaAds").style.display = "none";   // con publicidad activa, la nota deja de aplicar
       }

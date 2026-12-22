@@ -571,7 +571,10 @@
         EST.E = Estadio(cv, { tirador: "/penales/img/tirador.webp", rival: "/atajadas/img/rival.webp" }, () => pintaPenal());
       }
       EST.st = Object.assign({ t0: performance.now(), tiro: null }, estado);
-      if (!EST.vivo) { EST.vivo = true; (function bucle() { if (!EST.cv.isConnected) { EST.vivo = false; return; } pintaPenal(); raf(bucle); })(); }
+      // El bucle arranca en el SIGUIENTE cuadro: aquí el lienzo todavía no está en la página
+      // (quien llama lo agrega al regresar). Arrancarlo en el acto lo apagaba al primer cuadro
+      // y el penal se quedaba congelado: elegías esquina y no pasaba nada.
+      if (!EST.vivo) { EST.vivo = true; const bucle = () => { if (!EST.cv.isConnected) { EST.vivo = false; return; } pintaPenal(); raf(bucle); }; raf(bucle); }
       return EST.cv;
     }
     function pintaPenal() {

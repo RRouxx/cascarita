@@ -10,13 +10,13 @@
        Se sirve en /offline. Todo lo que usa está en el SHELL de sw.js (hub.css + la pose), así que carga sin internet. -->
   <link rel="stylesheet" href="/assets/hub.css">
   <link rel="stylesheet" href="/assets/marco.css">
+  <link rel="stylesheet" href="/assets/nuevo.css">
+  <link rel="stylesheet" href="/assets/juego.css">
   <style>
-    .sinred { max-width:440px; margin:40px auto 0; text-align:center; }
-    .sinred img { width:190px; height:auto; display:block; margin:0 auto 6px; }
-    .sinred h1 { font-size:1.4rem; margin:10px 0 8px; }
-    .sinred p { color:var(--texto-tenue); line-height:1.55; margin:0 0 20px; }
-    .sinred button { background:var(--verde); color:#04140b; font-weight:800; padding:12px 22px; border:0;
-      border-radius:999px; font:inherit; font-weight:800; cursor:pointer; }
+    .sinred { max-width: 520px; margin: 40px auto 0; justify-items: center; text-align: center; }
+    .sinred img { width: 190px; height: auto; }
+    .sinred h1 { font-size: clamp(30px, 7vw, 40px); }
+    .sinred p { max-width: 40ch; margin: 0; color: var(--texto-tenue); font-weight: 700; line-height: 1.55; }
   </style>
 </head>
 <body>
@@ -24,12 +24,12 @@
     <a class="logo" href="/"><img src="/assets/cascara/listo.webp" alt="" width="46" height="46">Cascarita</a>
   </header>
   <main class="contenedor">
-    <div class="sinred">
+    <div class="tablero-j sinred">
       <img src="/assets/cascara/dormir.webp" alt="El Cáscara dormido" width="190" height="128">
       <h1>Sin conexión</h1>
       <p>Parece que te quedaste sin internet. Los juegos que ya abriste antes siguen funcionando;
       para los retos nuevos, El Cáscara te espera en cuanto vuelva la señal.</p>
-      <button type="button" onclick="location.reload()">🔄 Reintentar</button>
+      <button class="b" type="button" onclick="location.reload()">Reintentar</button>
     </div>
   </main>
 </body>

@@ -13,32 +13,42 @@
   <meta property="og:description" content="Las reglas de la casa: gratis, sin apuestas, juego limpio.">
   <meta property="og:image" content="https://cascaritas.com.mx/assets/og.png">
   <meta property="og:url" content="https://cascaritas.com.mx/terminos/">
-  <link rel="stylesheet" href="../assets/hub.css">
+  <link rel="stylesheet" href="/assets/hub.css">
   <link rel="stylesheet" href="/assets/marco.css">
+  <link rel="stylesheet" href="/assets/nuevo.css">
+  <link rel="stylesheet" href="/assets/juego.css">
+  <link rel="stylesheet" href="/assets/articulo.css">
+  <link rel="preload" href="/assets/fuentes/lilita-one.woff2" as="font" type="font/woff2" crossorigin>
   <style>
-    .doc { max-width:720px; margin:0 auto; }
-    .doc h2 { font-size:1.15rem; margin:26px 0 8px; }
-    .doc h3 { font-size:1rem; margin:18px 0 6px; color:var(--verde); }
-    .doc p, .doc li { color:var(--texto); line-height:1.65; }
-    .doc ul { padding-left:20px; }
-    .doc a { color:var(--verde); }
-    .fecha { color:var(--texto-tenue); font-size:.9rem; }
-    .destaca { background:var(--card); border:1px solid var(--borde); border-radius:12px; padding:14px 16px; margin:12px 0; }
-    .resumen { background:var(--card); border:1px solid var(--verde); border-radius:14px; padding:16px 18px; margin:16px 0; }
-    .resumen ul { margin:8px 0 0; }
-    .indice { font-size:.92rem; }
-    .indice a { display:inline-block; margin:0 10px 6px 0; }
+    /* Páginas de texto (Fase 5): losas de articulo.css + lo propio de los documentos */
+    .art ul { margin: 8px 0; padding-left: 22px; }
+    .art li { margin: 5px 0; }
+    .art h2 { scroll-margin-top: 96px; }
+    .art > p:has(+ .bloque), .art > ul:has(+ .bloque) { margin-bottom: 30px; }
+    .art h3 { margin-top: 18px; color: var(--amarillo); font-size: 1.15rem; }
+    .art code { padding: 1px 6px; border-radius: 6px; background: var(--noche); font-size: .88em; }
+    .art .fecha { margin: -2px 0 24px; color: var(--texto-tenue); font-size: .9rem; font-weight: 700; }
+    .art .destaca { margin: 12px 0; padding: 12px 16px; border-radius: 14px; background: var(--card); box-shadow: inset 4px 0 0 var(--amarillo); }
+    .art .destaca > :first-child { margin-top: 0; } .art .destaca > :last-child { margin-bottom: 0; }
+    .art .resumen { margin: 0 0 32px; padding: clamp(16px, 3.4vw, 24px); border-radius: 22px; background: var(--card); box-shadow: inset 0 0 0 3px var(--amarillo); }
+    .art .resumen > strong:first-child { display: block; color: var(--amarillo); font: 1.35rem var(--titulo); font-weight: 400; }
+    .art .indice { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 32px; }
+    .art .indice a { padding: 6px 13px; border-radius: 999px; background: var(--card); font-size: .86rem; text-decoration: none; }
+    .art .indice a:hover { background: var(--card-hover); }
+    .art .tabla { display: block; width: 100%; margin: 12px 0; overflow-x: auto; border-collapse: collapse; font-size: .9rem; }
+    .art .tabla th, .art .tabla td { padding: 9px 11px; border: 1px solid rgba(255,255,255,.08); text-align: left; vertical-align: top; }
+    .art .tabla th { background: var(--noche); color: var(--texto-tenue); font-size: .76rem; font-weight: 900; letter-spacing: .03em; text-transform: uppercase; }
   </style>
 </head>
 <body>
   <header class="barra">
     <a class="logo" href="/"><img src="/assets/cascara/listo.webp" alt="" width="46" height="46">Cascarita</a>
-    <span class="creced">Términos</span>
   </header>
 
   <main class="contenedor">
-    <div class="doc">
-      <h1>Términos y Condiciones</h1>
+    <article class="art">
+      <nav class="migas"><a href="/">Inicio</a> › Términos</nav>
+      <div class="encabezado"><h1>Términos y Condiciones</h1></div>
       <p class="fecha">Última actualización: 20 de diciembre de 2026</p>
 
       <div class="resumen">
@@ -68,14 +78,15 @@
         <a href="#cambios">12. Cambios</a>
         <a href="#ley">13. Ley aplicable</a>
       </p>
-
+      <section class="bloque">
       <h2 id="aceptacion">1. Aceptación de estos términos</h2>
       <p>Al entrar y usar <strong>Cascarita</strong> (<a href="https://cascaritas.com.mx">cascaritas.com.mx</a>)
       aceptas estos Términos y Condiciones y el <a href="/privacidad/">Aviso de Privacidad</a>. Si no estás de
       acuerdo, no uses el sitio.</p>
       <p>Cascarita es operada por <strong>Rogelio Uribe</strong>, persona física, con domicilio en la Ciudad de
       México, México. Contacto: <a href="mailto:help@cascaritas.com.mx">help@cascaritas.com.mx</a>.</p>
-
+      </section>
+      <section class="bloque">
       <h2 id="que-es">2. Qué es Cascarita (y qué no es)</h2>
       <p>Cascarita es un sitio de <strong>juegos diarios de fútbol</strong> —adivinanzas, trivias, quinielas
       entre amigos, mini-manager y juegos de habilidad— con foco en el fútbol mexicano. El acceso es
@@ -90,7 +101,8 @@
       <p>Nada de lo publicado en Cascarita es consejo de apuestas, financiero ni profesional. Las
       estadísticas, calificaciones y predicciones que aparecen en los juegos son estimaciones con fines de
       entretenimiento y <strong>pueden contener errores</strong> o estar desactualizadas.</p>
-
+      </section>
+      <section class="bloque">
       <h2 id="cuenta">3. Tu cuenta</h2>
       <ul>
         <li>Los juegos se pueden jugar <strong>sin cuenta</strong>. La cuenta solo sirve para rankings, grupos y
@@ -104,7 +116,8 @@
           cuentas para inflar rankings está prohibido.</li>
         <li>Puedes <strong>borrar tu cuenta</strong> cuando quieras desde tu perfil, con todo lo que contiene.</li>
       </ul>
-
+      </section>
+      <section class="bloque">
       <h2 id="conducta">4. Reglas de uso</h2>
       <p>Al usar Cascarita te comprometes a <strong>no</strong>:</p>
       <ul>
@@ -120,7 +133,8 @@
       </ul>
       <p>Si incumples estas reglas podemos <strong>ocultar tu perfil de los rankings, borrar tu contenido o
       cancelar tu cuenta</strong>, sin aviso previo cuando el caso lo amerite.</p>
-
+      </section>
+      <section class="bloque">
       <h2 id="contenido">5. Tu contenido</h2>
       <p>Los comentarios, nombres de grupo y cualquier texto que publiques son <strong>tuyos y tu
       responsabilidad</strong>, y son <strong>públicos</strong>. Al publicarlos nos das permiso, gratuito y no
@@ -128,13 +142,15 @@
       <p>Moderamos de forma manual y reactiva: podemos <strong>editar, ocultar o eliminar</strong> cualquier
       contenido que consideremos que rompe estas reglas, sin obligación de revisarlo todo. Si ves algo que no
       debería estar ahí, avísanos a <a href="mailto:help@cascaritas.com.mx">help@cascaritas.com.mx</a>.</p>
-
+      </section>
+      <section class="bloque">
       <h2 id="rankings">6. Rankings, retos diarios y juego limpio</h2>
       <p>Los retos diarios son iguales para todo el mundo y los puntajes se validan del lado del servidor
       dentro de límites razonables. Aun así, varios juegos corren en tu navegador: los rankings son un
       <strong>marcador de convivencia, no un récord oficial</strong>. Podemos ajustar, recalcular o reiniciar
       rankings, corregir puntajes anómalos y cambiar las reglas de puntuación de cualquier juego.</p>
-
+      </section>
+      <section class="bloque">
       <h2 id="propiedad">7. Propiedad intelectual y contenidos de terceros</h2>
       <p>El código, el diseño, los textos y las mecánicas originales de Cascarita pertenecen a su autor.</p>
       <div class="destaca">
@@ -150,52 +166,60 @@
         <a href="mailto:help@cascaritas.com.mx">help@cascaritas.com.mx</a> con la referencia del contenido y lo
         atenderemos.</p>
       </div>
-
+      </section>
+      <section class="bloque">
       <h2 id="radio">8. Radio y enlaces a terceros</h2>
       <p>La sección «Maneja y escucha» reproduce <strong>transmisiones de radio de terceros</strong> obtenidas de
       directorios públicos. No somos dueños ni operadores de esas estaciones, no controlamos su contenido ni su
       disponibilidad (pueden caerse o desaparecer sin aviso) y no nos hacemos responsables de lo que se
       transmita en ellas. Lo mismo aplica a cualquier enlace externo del sitio.</p>
-
+      </section>
+      <section class="bloque">
       <h2 id="publicidad">9. Publicidad</h2>
       <p><strong>Hoy Cascarita no muestra publicidad.</strong> En el futuro puede mostrar <strong>anuncios de
       terceros</strong> (Google AdSense) para sostener los costos del proyecto; en ese caso se te pedirá tu
       consentimiento antes. No controlaríamos el contenido de esos anuncios ni respaldamos a quienes se
       anuncian: cualquier trato que hagas con un anunciante es entre tú y esa empresa. El uso de cookies
       publicitarias se explica en la <a href="/cookies/">política de cookies</a> y puedes rechazarlas.</p>
-
+      </section>
+      <section class="bloque">
       <h2 id="garantias">10. El servicio se ofrece «tal cual»</h2>
       <p>Cascarita es un proyecto personal, hecho y mantenido por una sola persona. Se ofrece
       <strong>«tal cual» y «según disponibilidad»</strong>, sin garantías de que funcione sin errores, sin
       interrupciones o de que un juego, un dato o una sección seguirán existiendo. Podemos
       <strong>modificar, suspender o dar por terminado</strong> cualquier juego o el sitio completo en
       cualquier momento.</p>
-
+      </section>
+      <section class="bloque">
       <h2 id="responsabilidad">11. Limitación de responsabilidad</h2>
       <p>En la medida que lo permita la ley aplicable, el operador de Cascarita no será responsable por daños
       indirectos, incidentales o pérdidas derivadas del uso o de la imposibilidad de usar el sitio, incluida la
       pérdida de progreso, rachas, puntajes o contenido publicado. Tampoco por decisiones que tomes con base en
       la información deportiva mostrada.</p>
-
+      </section>
+      <section class="bloque">
       <h2 id="cambios">12. Cambios a estos términos</h2>
       <p>Podemos actualizar estos términos. La versión vigente siempre estará en esta página con su fecha; si el
       cambio es relevante lo anunciaremos en el sitio. Seguir usando Cascarita después de un cambio significa que
       lo aceptas.</p>
-
+      </section>
+      <section class="bloque">
       <h2 id="ley">13. Ley aplicable y jurisdicción</h2>
       <p>Estos términos se rigen por las leyes de los <strong>Estados Unidos Mexicanos</strong>. Para cualquier
       controversia, las partes se someten a los tribunales competentes de la <strong>Ciudad de México</strong>,
       renunciando a cualquier otro fuero que pudiera corresponderles.</p>
-
+      </section>
+      <section class="bloque">
       <h2>14. Contacto</h2>
       <p><a href="mailto:help@cascaritas.com.mx">help@cascaritas.com.mx</a></p>
       <p>Ver también: <a href="/privacidad/">Aviso de Privacidad</a> ·
       <a href="/cookies/">Política de Cookies</a>.</p>
-    </div>
+      </section>
+    </article>
   </main>
 
   <footer class="pie">
-    <a href="../">← Volver a Cascarita</a>
+    <a href="/">Volver a Cascarita</a>
   </footer>
 
   <script src="../assets/hub.js"></script>

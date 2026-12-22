@@ -13,35 +13,42 @@
   <meta property="og:description" content="Qué datos tratamos, para qué y cómo borrarlos.">
   <meta property="og:image" content="https://cascaritas.com.mx/assets/og.png">
   <meta property="og:url" content="https://cascaritas.com.mx/privacidad/">
-  <link rel="stylesheet" href="../assets/hub.css">
+  <link rel="stylesheet" href="/assets/hub.css">
   <link rel="stylesheet" href="/assets/marco.css">
+  <link rel="stylesheet" href="/assets/nuevo.css">
+  <link rel="stylesheet" href="/assets/juego.css">
+  <link rel="stylesheet" href="/assets/articulo.css">
+  <link rel="preload" href="/assets/fuentes/lilita-one.woff2" as="font" type="font/woff2" crossorigin>
   <style>
-    .doc { max-width:720px; margin:0 auto; }
-    .doc h2 { font-size:1.15rem; margin:26px 0 8px; }
-    .doc h3 { font-size:1rem; margin:18px 0 6px; color:var(--verde); }
-    .doc p, .doc li { color:var(--texto); line-height:1.65; }
-    .doc ul { padding-left:20px; }
-    .doc a { color:var(--verde); }
-    .fecha { color:var(--texto-tenue); font-size:.9rem; }
-    .destaca { background:var(--card); border:1px solid var(--borde); border-radius:12px; padding:14px 16px; margin:12px 0; }
-    .resumen { background:var(--card); border:1px solid var(--verde); border-radius:14px; padding:16px 18px; margin:16px 0; }
-    .resumen ul { margin:8px 0 0; }
-    .tabla { width:100%; border-collapse:collapse; margin:10px 0; font-size:.92rem; display:block; overflow-x:auto; }
-    .tabla th, .tabla td { border:1px solid var(--borde); padding:8px 10px; text-align:left; vertical-align:top; }
-    .tabla th { background:var(--card); color:var(--texto-tenue); font-size:.82rem; text-transform:uppercase; letter-spacing:.03em; }
-    .indice { font-size:.92rem; }
-    .indice a { display:inline-block; margin:0 10px 6px 0; }
+    /* Páginas de texto (Fase 5): losas de articulo.css + lo propio de los documentos */
+    .art ul { margin: 8px 0; padding-left: 22px; }
+    .art li { margin: 5px 0; }
+    .art h2 { scroll-margin-top: 96px; }
+    .art > p:has(+ .bloque), .art > ul:has(+ .bloque) { margin-bottom: 30px; }
+    .art h3 { margin-top: 18px; color: var(--amarillo); font-size: 1.15rem; }
+    .art code { padding: 1px 6px; border-radius: 6px; background: var(--noche); font-size: .88em; }
+    .art .fecha { margin: -2px 0 24px; color: var(--texto-tenue); font-size: .9rem; font-weight: 700; }
+    .art .destaca { margin: 12px 0; padding: 12px 16px; border-radius: 14px; background: var(--card); box-shadow: inset 4px 0 0 var(--amarillo); }
+    .art .destaca > :first-child { margin-top: 0; } .art .destaca > :last-child { margin-bottom: 0; }
+    .art .resumen { margin: 0 0 32px; padding: clamp(16px, 3.4vw, 24px); border-radius: 22px; background: var(--card); box-shadow: inset 0 0 0 3px var(--amarillo); }
+    .art .resumen > strong:first-child { display: block; color: var(--amarillo); font: 1.35rem var(--titulo); font-weight: 400; }
+    .art .indice { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 32px; }
+    .art .indice a { padding: 6px 13px; border-radius: 999px; background: var(--card); font-size: .86rem; text-decoration: none; }
+    .art .indice a:hover { background: var(--card-hover); }
+    .art .tabla { display: block; width: 100%; margin: 12px 0; overflow-x: auto; border-collapse: collapse; font-size: .9rem; }
+    .art .tabla th, .art .tabla td { padding: 9px 11px; border: 1px solid rgba(255,255,255,.08); text-align: left; vertical-align: top; }
+    .art .tabla th { background: var(--noche); color: var(--texto-tenue); font-size: .76rem; font-weight: 900; letter-spacing: .03em; text-transform: uppercase; }
   </style>
 </head>
 <body>
   <header class="barra">
     <a class="logo" href="/"><img src="/assets/cascara/listo.webp" alt="" width="46" height="46">Cascarita</a>
-    <span class="creced">Privacidad</span>
   </header>
 
   <main class="contenedor">
-    <div class="doc">
-      <h1>Aviso de Privacidad</h1>
+    <article class="art">
+      <nav class="migas"><a href="/">Inicio</a> › Privacidad</nav>
+      <div class="encabezado"><h1>Aviso de Privacidad</h1></div>
       <p class="fecha">Aviso de privacidad integral · Última actualización: 20 de diciembre de 2026</p>
 
       <div class="resumen">
@@ -68,7 +75,7 @@
         <a href="#menores">10. Menores</a>
         <a href="#cambios">11. Cambios</a>
       </p>
-
+      <section class="bloque">
       <h2 id="responsable">1. ¿Quién es responsable de tus datos?</h2>
       <p><strong>Rogelio Uribe</strong>, persona física, con domicilio en la <strong>Ciudad de México, México</strong>
       (domicilio completo disponible a solicitud del titular en el correo de contacto), es el responsable
@@ -78,7 +85,8 @@
       <a href="mailto:help@cascaritas.com.mx">help@cascaritas.com.mx</a>.</p>
       <p>Este aviso se emite conforme a la <strong>Ley Federal de Protección de Datos Personales en Posesión
       de los Particulares</strong> y su normativa aplicable en México.</p>
-
+      </section>
+      <section class="bloque">
       <h2 id="datos">2. ¿Qué datos personales tratamos?</h2>
       <p>Cascarita funciona con el mínimo de datos posible. <strong>Todos los juegos son jugables sin
       registrarte</strong>; si juegas sin cuenta, no sabemos quién eres.</p>
@@ -138,7 +146,8 @@
       <p>No solicitamos ni tratamos <strong>datos personales sensibles</strong> (origen étnico, estado de
       salud, creencias religiosas, preferencias sexuales, etc.), ni <strong>datos financieros o de pago</strong>:
       Cascarita es gratuito y <strong>no procesa pagos ni dinero real</strong>.</p>
-
+      </section>
+      <section class="bloque">
       <h2 id="finalidades">3. ¿Para qué usamos tus datos?</h2>
       <h3>Finalidades primarias (necesarias para el servicio)</h3>
       <ul>
@@ -161,7 +170,8 @@
       <p>Puedes negarte a estas finalidades en cualquier momento desde la
       <a href="/cookies/">política de cookies</a> o escribiéndonos a
       <a href="mailto:help@cascaritas.com.mx">help@cascaritas.com.mx</a>. Negarte no afecta tu uso de los juegos.</p>
-
+      </section>
+      <section class="bloque">
       <h2 id="cookies">4. Cookies y almacenamiento local</h2>
       <p>Usamos cookies propias necesarias (la cookie <code>sesion</code>, que recuerda tu inicio de sesión) y
       almacenamiento local en tu navegador para guardar el progreso de los juegos, tu racha y tus preferencias.
@@ -170,7 +180,8 @@
       mientras la publicidad esté desactivada.</p>
       <p>El detalle completo, y el control para cambiar tu decisión, están en la
       <strong><a href="/cookies/">política de cookies</a></strong>.</p>
-
+      </section>
+      <section class="bloque">
       <h2 id="terceros">5. ¿Con quién compartimos tus datos?</h2>
       <p><strong>No vendemos tus datos personales.</strong> Los compartimos únicamente con los proveedores
       necesarios para que el sitio funcione, y solo en la medida necesaria:</p>
@@ -191,7 +202,8 @@
       para cualquier persona que entre a los rankings, a tus grupos, a tu perfil de jugador o a la sección de comentarios. No publiques
       ahí información que no quieras que se vea.</p>
       <p>También podemos divulgar información cuando lo exija una autoridad competente o la ley.</p>
-
+      </section>
+      <section class="bloque">
       <h2 id="arco">6. Tus derechos (ARCO) y cómo ejercerlos</h2>
       <p>Tienes derecho a <strong>Acceder</strong> a tus datos, <strong>Rectificarlos</strong> si son inexactos,
       <strong>Cancelarlos</strong> (borrarlos) y <strong>Oponerte</strong> a su tratamiento. También puedes
@@ -202,7 +214,7 @@
         <li><strong>Cancelación:</strong> con el botón <strong>«Borrar mi cuenta»</strong> de tu perfil (ver el
           punto 7) o por correo.</li>
         <li><strong>Oposición y revocación:</strong> cierra sesión, rechaza las cookies no esenciales, desactiva
-          los avisos push con el botón 🔕, o escríbenos.</li>
+          los avisos push con la campana de la barra de arriba, o escríbenos.</li>
       </ul>
       <p>Para cualquiera de estos derechos escribe a
       <a href="mailto:help@cascaritas.com.mx?subject=Derechos%20ARCO">help@cascaritas.com.mx</a> desde el correo
@@ -210,7 +222,8 @@
       responderemos <strong>a más tardar en 20 días hábiles</strong>. No cobramos por esto.</p>
       <p>Si consideras que tu derecho a la protección de datos fue vulnerado, puedes acudir ante la
       <strong>autoridad competente en materia de protección de datos personales en México</strong>.</p>
-
+      </section>
+      <section class="bloque">
       <h2 id="eliminar-datos">7. Cómo eliminar tu cuenta y tus datos</h2>
       <div class="destaca">
         <p><strong>Tú mismo, en cualquier momento:</strong> entra a <a href="/cuenta/#borrar">Mi cuenta</a> (tu
@@ -224,37 +237,43 @@
       <p>Lo que se guarda en tu navegador (progreso de los juegos, racha, preferencias) vive solo en tu
       dispositivo: puedes borrarlo desde los ajustes de tu navegador. Copias de seguridad y registros técnicos
       pueden conservar información residual por un periodo corto antes de sobrescribirse.</p>
-
+      </section>
+      <section class="bloque">
       <h2 id="conservacion">8. ¿Cuánto tiempo conservamos tus datos?</h2>
       <p>Mientras tu cuenta exista, para que tu historial y tus rankings tengan sentido. Si borras tu cuenta,
       se eliminan de inmediato. Los registros de medición anónima se conservan de forma agregada.</p>
-
+      </section>
+      <section class="bloque">
       <h2 id="seguridad">9. Seguridad</h2>
       <p>Aplicamos medidas de seguridad razonables: conexión cifrada (HTTPS), sesión firmada en cookie
       <code>HttpOnly</code> y <code>Secure</code>, cabeceras de seguridad y política de contenidos, protección
       anti-bots y acceso restringido a la base de datos. Ningún sistema es infalible, pero tampoco guardamos
       contraseñas ni datos de pago.</p>
-
+      </section>
+      <section class="bloque">
       <h2 id="menores">10. Menores de edad</h2>
       <p>Cascarita no está dirigido a menores de 13 años y no recabamos sus datos a sabiendas. Si eres menor de
       edad, necesitas el permiso de tu padre, madre o tutor para crear una cuenta. Si detectamos una cuenta de
       un menor de 13 años, la eliminaremos; si eres madre, padre o tutor y crees que tu hijo creó una cuenta,
       escríbenos a <a href="mailto:help@cascaritas.com.mx">help@cascaritas.com.mx</a> y la borramos.</p>
-
+      </section>
+      <section class="bloque">
       <h2 id="cambios">11. Cambios a este aviso</h2>
       <p>Podemos actualizar este aviso cuando cambie el sitio o la ley. La versión vigente siempre estará en
       esta página con su fecha de actualización; si el cambio es relevante, lo anunciaremos en el sitio.</p>
-
+      </section>
+      <section class="bloque">
       <h2>12. Contacto</h2>
       <p>Dudas sobre privacidad, derechos ARCO o cualquier otra cosa:
       <a href="mailto:help@cascaritas.com.mx">help@cascaritas.com.mx</a>.</p>
       <p>Ver también: <a href="/terminos/">Términos y Condiciones</a> ·
       <a href="/cookies/">Política de Cookies</a>.</p>
-    </div>
+      </section>
+    </article>
   </main>
 
   <footer class="pie">
-    <a href="../">← Volver a Cascarita</a>
+    <a href="/">Volver a Cascarita</a>
   </footer>
 
   <script src="../assets/hub.js"></script>

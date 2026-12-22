@@ -8,14 +8,15 @@
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/assets/hub.css">
   <link rel="stylesheet" href="/assets/marco.css">
+  <link rel="stylesheet" href="/assets/nuevo.css">
+  <link rel="stylesheet" href="/assets/juego.css">
+  <link rel="preload" href="/assets/fuentes/lilita-one.woff2" as="font" type="font/woff2" crossorigin>
   <style>
-    .perdido { max-width:460px; margin:28px auto 0; text-align:center; }
-    .perdido img { width:200px; height:auto; display:block; margin:0 auto 6px; }
-    .perdido h1 { font-size:1.45rem; margin:10px 0 8px; }
-    .perdido p { color:var(--texto-tenue); line-height:1.55; margin:0 0 20px; }
-    .perdido .ir { display:inline-block; background:var(--verde); color:#04140b; font-weight:800; padding:12px 22px;
-      border-radius:999px; text-decoration:none; }
-    .perdido .ir:active { transform:scale(.98); }
+    .perdido { max-width: 520px; margin: 28px auto 0; justify-items: center; text-align: center; }
+    .perdido img { width: 200px; height: auto; }
+    .perdido h1 { font-size: clamp(30px, 7vw, 40px); }
+    .perdido p { max-width: 40ch; margin: 0; color: var(--texto-tenue); font-weight: 700; line-height: 1.55; }
+    .perdido .acciones { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 6px; }
   </style>
 </head>
 <body>
@@ -24,17 +25,17 @@
   </header>
 
   <main class="contenedor">
-    <div class="perdido">
+    <div class="tablero-j perdido">
       <img src="/assets/cascara/dormir.webp" alt="El Cáscara dormido" width="200" height="134">
       <h1>Aquí no hay partido</h1>
       <p>Esta página no existe (o se movió). El Cáscara se echó una siesta mientras la buscábamos.
       Los retos de hoy sí te están esperando.</p>
-      <a class="ir" href="/">▶ Ir a los retos de hoy</a>
+      <div class="acciones"><a class="b" href="/">Ir a los retos de hoy</a><a class="b s" href="/#juegos">Ver todos los juegos</a></div>
     </div>
   </main>
 
   <footer class="pie">
-    <a href="/">← Volver a Cascarita</a>
+    <a href="/">Volver a Cascarita</a>
   </footer>
 
   <script src="/assets/hub.js"></script>
