@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="google-adsense-account" content="ca-pub-2452147421495188">
   <title>Maneja y escucha — radio de tu ciudad | Cascarita</title>
-  <meta name="description" content="Ponte la radio en vivo de tu ciudad mexicana con vibra de carretera, y deja tus comentarios.">
+  <meta name="description" content="Ponte la radio en vivo de tu ciudad mexicana con vibra de carretera, o Lo-Fi, Piano y Jazz.">
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/assets/icon-180.png">
   <meta property="og:type" content="website">
@@ -26,6 +26,7 @@
     html, body { overflow-x: hidden; }
     .maneja { max-width: 1180px; margin-inline: auto; }
     .encabezado { margin-bottom: 12px; }
+    .contenedor:has(.maneja) { padding-top: 22px; }
 
     /* Ciudades y géneros: una fila que se desliza */
     .ciudades { display: flex; gap: 8px; overflow-x: auto; padding: 2px 0 12px; scrollbar-width: none; }
@@ -36,8 +37,9 @@
     .flor { width: 1.05em; height: 1.05em; flex: none; vertical-align: -.15em; }
 
     /* La cabina (kit Drive & Listen): todo va sobre el lienzo del kit de 1280×720, que cubre la caja y se recorta parejo */
-    .cabina { position: relative; width: 100%; aspect-ratio: 16 / 9; max-height: 66svh; overflow: hidden; border-radius: 22px; background: #0b0f14; container-type: size;
-      box-shadow: 0 0 0 5px var(--noche), 0 12px 0 5px var(--hondo); margin-bottom: 18px; }
+    .cabina { position: relative; height: var(--alto, calc(100svh - 230px)); min-height: 330px; width: 100vw; margin-inline: calc(50% - 50vw); overflow: hidden; background: #0b0f14; container-type: size; margin-bottom: 18px; }
+    .cabina:fullscreen { width: 100vw; height: 100vh; margin: 0; }
+    .cabina:-webkit-full-screen { width: 100vw; height: 100vh; margin: 0; }
     .cabina .in { position: absolute; top: 50%; left: 46%; width: max(100cqw, calc(100cqh * 16 / 9)); aspect-ratio: 16 / 9; transform: translate(-46%, -50%); container-type: inline-size; }
     .cabina .in > * { position: absolute; }
     .vista, .cab-img, .brillo { inset: 0; width: 100%; height: 100%; }
@@ -55,9 +57,13 @@
     .volante { left: 6.64%; top: 74.31%; width: 28.91%; animation: volante 4.8s ease-in-out infinite alternate; }
     @keyframes volante { from { transform: rotate(-4deg); } to { transform: rotate(4deg); } }
     .espejo { left: 42.2%; top: 5.4%; width: 15.6%; height: 8.8%; display: flex; align-items: center; justify-content: center; color: #eaf6fa; font: 1.55cqw/1 var(--titulo); letter-spacing: .02em; text-shadow: 0 1px 0 rgba(0,0,0,.6); white-space: nowrap; overflow: hidden; }
-    .credito { left: 46%; top: 61%; transform: translateX(-50%); padding: .35cqw 1cqw; border-radius: 999px; background: rgba(0,0,0,.55); color: #fff; font: 700 max(11px, 1.05cqw) Nunito, system-ui, sans-serif; white-space: nowrap; }
+    .credito { position: absolute; z-index: 4; left: 12px; top: 12px; max-width: calc(100% - 90px); overflow: hidden; text-overflow: ellipsis; padding: 4px 10px; border-radius: 999px; background: rgba(0,0,0,.5); color: rgba(255,255,255,.9); font: 700 12px Nunito, system-ui, sans-serif; white-space: nowrap; pointer-events: none; }
+    .completa { position: absolute; z-index: 4; right: 12px; top: 10px; width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: 12px; background: rgba(0,0,0,.5); color: #fff; cursor: pointer; }
+    .completa:hover { background: rgba(0,0,0,.72); }
+    .completa svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+    .completa .salir, .cabina:fullscreen .completa .entrar, .cabina:-webkit-full-screen .completa .entrar { display: none; }
+    .cabina:fullscreen .completa .salir, .cabina:-webkit-full-screen .completa .salir { display: block; }
     @media (max-width: 600px) {
-      .cabina { width: auto; aspect-ratio: auto; height: clamp(330px, 58svh, 560px); max-height: none; margin-inline: calc(-1 * var(--lado)); border-radius: 0; box-shadow: none; }
       .espejo { font-size: 1.9cqw; }
     }
 
@@ -87,23 +93,6 @@
     .vol input { width: 90px; accent-color: var(--amarillo); }
     @media (max-width: 520px) { .vol { display: none; } .radio { padding: 8px; gap: 8px; bottom: 8px; width: calc(100% - 16px); } .pantallita { min-height: 54px; } }
 
-    /* Comentarios */
-    .coment { max-width: 760px; margin: 26px auto 0; }
-    .coment h2 { font-size: 1.5rem; margin: 0 0 12px; }
-    .c-form { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
-    .c-form textarea { flex: 1 1 240px; padding: 11px 13px; border-radius: 14px; border: 2px solid var(--card-hover); background: var(--card); color: var(--texto); resize: vertical; min-height: 48px; font: 600 1rem Nunito, system-ui, sans-serif; }
-    .c-form .b { min-height: 48px; padding: 8px 22px; font-size: 18px; }
-    .c-login { background: var(--card); border-radius: 14px; padding: 14px 16px; color: var(--texto-tenue); text-align: center; margin-bottom: 14px; font-weight: 700; }
-    .c-login a { color: var(--amarillo); font-weight: 900; }
-    .c-lista { display: flex; flex-direction: column; gap: 10px; }
-    .c-item { display: flex; gap: 10px; }
-    .c-item img, .c-ini { width: 36px; height: 36px; border-radius: 50%; flex: none; }
-    .c-ini { background: var(--verde); color: #04150b; display: flex; align-items: center; justify-content: center; font-weight: 900; }
-    .c-cuerpo { background: var(--card); border-radius: 14px; padding: 9px 13px; flex: 1; }
-    .c-nom { font-weight: 900; font-size: .88rem; }
-    .c-txt { font-size: .95rem; margin-top: 2px; overflow-wrap: anywhere; }
-    .c-vacio { color: var(--texto-tenue); text-align: center; padding: 14px; font-weight: 700; }
-
     @media (prefers-reduced-motion: reduce) { .rayas, .luces, .aguja, .volante, .eq i, body.sonando .eq i, body.sonando .brillo { animation: none !important; } }
   </style>
 </head>
@@ -126,8 +115,9 @@
           <img class="aguja" src="/maneja/img/aguja.webp" alt="">
           <img class="volante" id="volante" src="/maneja/img/volante-street.webp" alt="">
           <div class="espejo" id="rotulo">Elige una ciudad</div>
-          <div class="credito" id="credito" hidden></div>
         </div>
+        <div class="credito" id="credito" hidden></div>
+        <button class="completa" id="btnCompleta" type="button" title="Pantalla completa" aria-label="Pantalla completa" hidden><svg class="entrar" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg><svg class="salir" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg></button>
         <div class="radio">
           <div class="pantallita">
             <div class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
@@ -143,14 +133,8 @@
         </div>
       </div>
 
-      <div class="anuncio">Espacio para anuncio</div>
-
-      <div class="coment">
-        <h2>Comentarios</h2>
-        <div id="cZona"></div>
-        <div class="c-lista" id="cLista"></div>
-      </div>
     </div>
+    <div class="anuncio">Espacio para anuncio</div>
   </main>
 
   <footer class="pie">
@@ -164,7 +148,6 @@
   (function () {
     const $ = id => document.getElementById(id);
     const api = (p, o) => fetch(p, Object.assign({ credentials: "same-origin" }, o)).then(r => r.json());
-    const apiPost = (p, b) => api(p, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(b || {}) });
 
     // Config de ciudades. youtube: pega un ID de video de manejo embebible para reemplazar el fondo.
     const CIUDADES = [
@@ -241,7 +224,6 @@
     async function elegirCiudad(c) {
       ciudad = c;
       pintarCiudades();
-      cargarComentarios(); // temprano: no depende de que cargue la radio
       // Cabina del kit: el estilo y el paisaje cambian con la ciudad; el video de la ciudad va en el parabrisas
       const e = ESCENA[c.key] || ["city", "street"], vista = $("vista");
       $("cabImg").src = "/maneja/img/cabina-" + e[1] + ".webp"; $("volante").src = "/maneja/img/volante-" + e[1] + ".webp";
@@ -343,72 +325,34 @@
     audio.addEventListener("playing", () => { botonPlay(true); $("radioEstado").textContent = "En vivo"; muestraEstacion(); });
     audio.addEventListener("pause", () => botonPlay(false));
 
-    // ---- Comentarios ----
-    const seccion = () => "maneja:" + (ciudad ? ciudad.key : "gen");
-    let logueado = false;
-    // Turnstile (anti-bot en comentarios). Se ACTIVA solo si el server expone un site key (config runtime);
-    // si no, todo funciona igual sin widget. La CSP del sitio ya permite el script/iframe de Cloudflare.
-    let TS_KEY = null, tsWidget = null;
-    fetch("/api/config").then(r => r.json()).then(c => {
-      TS_KEY = (c && c.turnstileSiteKey) || null;
-      if (TS_KEY && !document.getElementById("ts-api")) {
-        const s = document.createElement("script");
-        s.id = "ts-api"; s.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"; s.async = true; s.defer = true;
-        document.head.appendChild(s);
-      }
-      if (logueado) pintarFormComentario();   // re-render para mostrar el widget si ya había sesión
-    }).catch(() => {});
-    function renderTS() {   // renderiza cuando el script de Turnstile ya cargó (reintenta suave)
-      const el = $("cTurnstile");
-      if (!TS_KEY || !el || el.dataset.done) return;
-      if (window.turnstile) { tsWidget = window.turnstile.render(el, { sitekey: TS_KEY }); el.dataset.done = "1"; }
-      else setTimeout(renderTS, 300);
-    }
-    Cascarita.alCambiarSesion(u => { logueado = !!u; pintarFormComentario(); });
-
-    function pintarFormComentario() {
-      if (logueado) {
-        $("cZona").innerHTML =
-          `<div class="c-form"><textarea id="cTexto" maxlength="500" placeholder="Escribe un comentario…"></textarea>
-           ${TS_KEY ? '<div id="cTurnstile" style="margin:6px 0"></div>' : ''}
-           <button class="b" id="cEnviar" type="button">Enviar</button></div>`;
-        $("cEnviar").addEventListener("click", enviarComentario);
-        renderTS();
-      } else {
-        $("cZona").innerHTML = `<div class="c-login"><a href="${Cascarita.urlEntrar()}" style="color:var(--verde);font-weight:700">Entra a tu cuenta</a> para dejar un comentario.</div>`;
-      }
-    }
-    async function enviarComentario() {
-      const t = $("cTexto").value.trim();
-      if (!t) return;
-      let tsToken = "";
-      if (TS_KEY) {
-        tsToken = (window.turnstile && tsWidget != null) ? window.turnstile.getResponse(tsWidget) : "";
-        if (!tsToken) { alert("Completa la verificación anti-bot y vuelve a enviar."); return; }
-      }
-      const r = await apiPost("/api/comentario", { seccion: seccion(), texto: t, turnstileToken: tsToken });
-      if (r && r.ok) {
-        $("cTexto").value = "";
-        if (TS_KEY && window.turnstile && tsWidget != null) window.turnstile.reset(tsWidget);
-        cargarComentarios();
-      } else alert(r && r.error ? r.error : "No se pudo publicar.");
-    }
-    async function cargarComentarios() {
-      if (!ciudad) { $("cLista").innerHTML = ""; return; }
-      const r = await api("/api/comentarios/" + encodeURIComponent(seccion()));
-      const cs = (r && r.comentarios) || [];
-      if (!cs.length) { $("cLista").innerHTML = `<div class="c-vacio">Sé el primero en comentar sobre ${escapar(limpia(ciudad.nombre))}.</div>`; return; }
-      $("cLista").innerHTML = cs.map(c =>
-        `<div class="c-item">` +
-        (c.avatar ? `<img src="${c.avatar}" referrerpolicy="no-referrer" alt="">` : `<span class="c-ini">${(c.nombre || "?").charAt(0)}</span>`) +
-        `<div class="c-cuerpo"><div class="c-nom">${escapar(c.nombre || "Jugador")}</div><div class="c-txt">${escapar(c.texto)}</div></div></div>`
-      ).join("");
-    }
     function escapar(s) { return String(s).replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m])); }
+
+    // ---- Pantalla completa (donde el navegador la deja; en iPhone no existe para una página) ----
+    const cab = $("carretera"), bc = $("btnCompleta");
+    const enCompleta = () => document.fullscreenElement || document.webkitFullscreenElement;
+    if (document.fullscreenEnabled || document.webkitFullscreenEnabled) {
+      bc.hidden = false;
+      bc.addEventListener("click", () => {
+        if (enCompleta()) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+        else (cab.requestFullscreen || cab.webkitRequestFullscreen).call(cab);
+      });
+      const marca = () => { const si = !!enCompleta(); bc.title = si ? "Salir de pantalla completa" : "Pantalla completa"; bc.setAttribute("aria-label", bc.title); };
+      document.addEventListener("fullscreenchange", marca); document.addEventListener("webkitfullscreenchange", marca);
+    }
+
+    // La cabina llena lo que queda de pantalla debajo de las ciudades (y arriba del menú de abajo en el teléfono)
+    function ajustaAlto() {
+      const arriba = cab.getBoundingClientRect().top + scrollY, abajo = document.querySelector(".abajo");
+      const menu = abajo && getComputedStyle(abajo).display !== "none" ? abajo.offsetHeight : 0;
+      cab.style.setProperty("--alto", Math.max(330, Math.round(innerHeight - arriba - menu - 18)) + "px");
+    }
+    ajustaAlto();
+    addEventListener("resize", () => { if (!enCompleta()) ajustaAlto(); });
+    addEventListener("load", ajustaAlto);
+    if (window.ResizeObserver) { const ro = new ResizeObserver(() => { if (!enCompleta()) ajustaAlto(); }); document.querySelectorAll(".barra, .encabezado, #ciudades").forEach(e => ro.observe(e)); setTimeout(() => { const a = document.querySelector(".abajo"); if (a) ro.observe(a); }, 0); }
 
     // ---- Arranque ----
     pintarCiudades();
-    pintarFormComentario();
     elegirCiudad(CIUDADES[0]);
   })();
   </script>

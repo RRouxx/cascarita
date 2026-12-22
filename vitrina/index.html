@@ -20,41 +20,44 @@
   <meta name="twitter:image" content="https://cascaritas.com.mx/assets/og.png">
   <link rel="stylesheet" href="../assets/hub.css">
   <link rel="stylesheet" href="/assets/marco.css">
+  <link rel="stylesheet" href="../assets/nuevo.css">
+  <link rel="stylesheet" href="../assets/juego.css">
+  <link rel="stylesheet" href="../assets/diario.css">
+  <link rel="preload" href="/assets/fuentes/lilita-one.woff2" as="font" type="font/woff2" crossorigin>
   <style>
-    .sub { text-align:center; color:var(--texto-tenue); margin:-14px 0 16px; font-size:.9rem; }
+    .tablero-j { max-width: 520px; width: 100%; justify-self: center; }
+    .est { width: 1em; height: 1em; fill: var(--amarillo); vertical-align: -.12em; }
     .fila.frente .item { touch-action:none; }
     #fantasma { position:fixed; z-index:60; font-size:2rem; pointer-events:none; transform:translate(-50%,-65%); filter:drop-shadow(0 6px 8px rgba(0,0,0,.45)); }
     .item.origen { opacity:.35; }
 
-    .chips { display:flex; justify-content:center; gap:10px; flex-wrap:wrap; margin-bottom:8px; }
-    .chip { background:var(--card); border:1px solid var(--borde); border-radius:12px; padding:8px 14px; text-align:center; min-width:82px; }
-    .chip .v { font-size:1.35rem; font-weight:800; line-height:1.1; }
-    .chip .e { font-size:.66rem; color:var(--texto-tenue); text-transform:uppercase; letter-spacing:.04em; }
-    .chip.verde .v { color:var(--verde); }
-    .chip.amarillo .v { color:var(--amarillo); }
-    .prog { max-width:440px; height:6px; margin:0 auto 14px; background:var(--card); border:1px solid var(--borde); border-radius:99px; overflow:hidden; }
-    #progBar { height:100%; width:0; background:var(--verde); transition:width .3s ease; }
+    .chips { display: grid; grid-template-columns: repeat(3, minmax(0, 112px)); justify-content: center; gap: 8px; }
+    .chip { padding: 7px 4px; border-radius: 14px; background: var(--card); text-align: center; }
+    .chip .v { font: 1.5rem/1.1 var(--titulo); }
+    .chip .e { font-size: .62rem; font-weight: 900; letter-spacing: .04em; text-transform: uppercase; color: var(--texto-tenue); }
+    .chip.verde .v { color: var(--verde); }
+    .chip.amarillo .v { color: var(--amarillo); }
+    .prog { height: 8px; background: var(--noche); border-radius: 99px; overflow: hidden; }
+    #progBar { height: 100%; width: 0; background: var(--amarillo); border-radius: 99px; transition: width .3s ease; }
 
-    .oficial-linea { text-align:center; margin-bottom:12px; }
-    .oficial-tag { background:var(--verde); color:#04150b; font-weight:800; font-size:.72rem; padding:3px 10px; border-radius:99px; text-transform:uppercase; letter-spacing:.04em; }
-    .libre-tag { background:var(--gris-cas); color:var(--texto); font-weight:800; font-size:.72rem; padding:3px 10px; border-radius:99px; text-transform:uppercase; letter-spacing:.04em; }
-    .niv-linea { margin-top:7px; color:var(--texto-tenue); font-size:.8rem; font-weight:700; }
-    .niv-linea .dot { margin-right:2px; }
-    .niv-linea .dot.ok { color:var(--amarillo); }
-    .niv-linea .dot.cur { color:var(--verde); }
+    .oficial-linea { text-align: center; }
+    .niv-linea { margin-top: 8px; color: var(--texto-tenue); font-size: .86rem; font-weight: 800; }
+    .niv-linea .dot { margin-right: 3px; }
+    .niv-linea .dot.ok { color: var(--amarillo); }
+    .niv-linea .dot.cur { color: var(--verde); }
 
     /* ---- La pared con la vitrina ---- */
     #pared {
-      position:relative; max-width:440px; margin:0 auto; padding:16px 12px 18px;
-      border-radius:var(--radio); border:1px solid var(--borde);
+      position:relative; padding:16px 12px 30px;
+      border-radius:18px;
       background:
         radial-gradient(ellipse at 50% 0%, rgba(255,255,255,.07), transparent 60%),
         repeating-linear-gradient(90deg, #6e5138 0 46px, #654a32 46px 92px);
-      box-shadow:var(--sombra);
+      box-shadow:0 0 0 4px var(--noche);
     }
     /* reflejo de cristal sobre la vitrina */
     #pared::after {
-      content:""; position:absolute; inset:0; border-radius:var(--radio); z-index:3; pointer-events:none;
+      content:""; position:absolute; inset:0; border-radius:18px; z-index:3; pointer-events:none;
       background:linear-gradient(115deg, transparent 30%, rgba(255,255,255,.05) 38%, rgba(255,255,255,.12) 45%, transparent 55%);
     }
     #tablero { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
@@ -87,12 +90,13 @@
     .item.llega { animation:llega .22s ease; }
     @keyframes llega { from { transform:scale(.6); } to { transform:scale(1); } }
 
-    .parti-v { position:absolute; font-size:1rem; pointer-events:none; z-index:6; animation:partiV .7s ease-out forwards; }
+    .parti-v { position:absolute; width:10px; height:10px; border-radius:50%; background:var(--amarillo); pointer-events:none; z-index:6; animation:partiV .7s ease-out forwards; }
+    .parti-v.c1 { background:#fff; } .parti-v.c2 { background:var(--verde); }
     @keyframes partiV { to { transform:translate(var(--dx), var(--dy)) rotate(240deg) scale(.4); opacity:0; } }
 
     #combo {
       position:absolute; top:8px; left:50%; transform:translateX(-50%);
-      background:var(--amarillo); color:#150f00; font-weight:800; font-size:.85rem;
+      background:var(--amarillo); color:var(--tinta); font:1rem var(--titulo);
       padding:4px 14px; border-radius:999px; z-index:5; display:none;
       animation:comboPop .3s ease;
     }
@@ -106,9 +110,9 @@
     .pantalla-v {
       position:absolute; inset:0; z-index:10; display:flex; flex-direction:column;
       align-items:center; justify-content:center; gap:10px; text-align:center;
-      background:rgba(8,12,10,.78); border-radius:var(--radio); color:#fff; padding:20px;
+      background:rgba(5,22,14,.86); border-radius:18px; color:#fff; padding:20px;
     }
-    .pantalla-v h2 { margin:0; font-size:1.4rem; }
+    .pantalla-v h2 { margin:0; font-size:1.7rem; }
     .pantalla-v p { margin:0; color:#cfd8d3; font-size:.9rem; }
     .est-fila { font-size:2.1rem; line-height:1; }
     .estp { display:inline-block; animation:estPop .45s cubic-bezier(.2,1.8,.4,1) both; }
@@ -119,30 +123,26 @@
 
     #toast {
       position:fixed; left:50%; bottom:26px; transform:translateX(-50%);
-      background:var(--amarillo); color:#150f00; font-weight:800; font-size:.9rem;
-      padding:9px 18px; border-radius:999px; z-index:50; display:none;
+      background:var(--amarillo); color:var(--tinta); font:1.05rem var(--titulo);
+      padding:9px 18px; width:max-content; max-width:92vw; text-align:center; border-radius:999px; z-index:50; display:none;
       box-shadow:0 6px 18px rgba(0,0,0,.45); animation:comboPop .3s ease;
     }
 
-    .resumen { text-align:center; max-width:440px; margin:16px auto 0; background:var(--card); border:1px solid var(--borde); border-radius:var(--radio); padding:18px; }
-    .resumen .grande { font-size:2rem; font-weight:800; }
-    .resumen .fila-res { display:flex; gap:24px; justify-content:center; margin:8px 0; }
-    .resumen .etiq { font-size:.7rem; color:var(--texto-tenue); text-transform:uppercase; letter-spacing:.04em; }
-    .resumen .est-dia { font-size:1.3rem; margin:4px 0 2px; }
-    .acciones { display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-top:10px; }
-    .stats { display:flex; justify-content:center; gap:20px; flex-wrap:wrap; margin:12px 0 2px; }
-    .stat { text-align:center; }
-    .stat .n { font-size:1.4rem; font-weight:800; }
-    .stat .e { font-size:.7rem; color:var(--texto-tenue); text-transform:uppercase; letter-spacing:.03em; }
+    #zonaFinal:empty { display: none; }
+    .final .marcas { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+    .final .marcas .stat { min-width: 96px; background: var(--noche); }
+    .final .marcas .n { font-size: 1.7rem; }
+    .final .est-dia { font-size: 1.5rem; display: flex; gap: 10px; align-items: center; justify-content: center; flex-wrap: wrap; }
+    .final .est-dia .tenue { font-size: .95rem; }
 
     /* ---- Tu vitrina de trofeos ---- */
-    .trofeos { max-width:440px; margin:20px auto 0; }
-    .tro-tit { display:flex; justify-content:space-between; align-items:baseline; font-weight:800; margin-bottom:8px; }
-    .tro-tit span { color:var(--texto-tenue); font-size:.8rem; font-weight:700; }
+    .trofeos { max-width: 520px; width: 100%; justify-self: center; }
+    .tro-tit { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 10px; font: 1.5rem var(--titulo); }
+    .tro-tit span { color: var(--texto-tenue); font: 800 .9rem Nunito, system-ui, sans-serif; }
     .tro-pared {
-      border-radius:var(--radio); border:1px solid var(--borde); padding:12px 10px 4px;
+      border-radius:18px; padding:12px 10px 4px;
       background:repeating-linear-gradient(90deg, #6e5138 0 46px, #654a32 46px 92px);
-      box-shadow:var(--sombra);
+      box-shadow:0 0 0 4px var(--noche);
     }
     .tro-estante { background:linear-gradient(180deg,#c99a5f,#b0824a 80%); border-radius:8px; padding:6px 6px 0; margin-bottom:10px; box-shadow:0 3px 8px rgba(0,0,0,.35); }
     .tro-fila { display:grid; grid-template-columns:repeat(5, 1fr); gap:5px; }
@@ -159,33 +159,38 @@
 
   <header class="barra">
     <a class="logo" href="/"><img src="/assets/cascara/listo.webp" alt="" width="46" height="46">Cascarita</a>
-    <span class="creced">La Vitrina</span>
   </header>
 
   <main class="contenedor">
-    <div class="encabezado"><h1>🗄️ La Vitrina</h1></div>
-    <div class="sub"><b>Arrastra</b> un artículo a su estante (o toca artículo y luego estante). Junta <b>3 iguales al frente</b> y desaparecen. Cada día trae <b>3 niveles</b> que suben de dificultad: menos movimientos = más ⭐.</div>
+    <div class="encabezado"><h1>La Vitrina</h1><p>Arrastra un artículo a su estante, o tócalo y luego toca el estante. Junta 3 iguales al frente y desaparecen. 3 niveles al día: menos movimientos, más estrellas.</p></div>
 
-    <div class="oficial-linea" id="etiqueta"></div>
+    <div class="juego">
+      <div class="columna">
+        <div class="tablero-j">
+          <div class="oficial-linea" id="etiqueta"></div>
 
-    <div class="chips">
-      <div class="chip verde"><div class="v" id="chipTrios">0</div><div class="e">Tríos</div></div>
-      <div class="chip"><div class="v" id="chipMovs">0</div><div class="e">Movimientos</div></div>
-      <div class="chip amarillo"><div class="v" id="chipTiempo">0:00</div><div class="e">⏱️ Tiempo</div></div>
-    </div>
-    <div class="prog"><div id="progBar"></div></div>
+          <div class="chips">
+            <div class="chip verde"><div class="v" id="chipTrios">0</div><div class="e">Tríos</div></div>
+            <div class="chip"><div class="v" id="chipMovs">0</div><div class="e">Movimientos</div></div>
+            <div class="chip amarillo"><div class="v" id="chipTiempo">0:00</div><div class="e">Tiempo</div></div>
+          </div>
+          <div class="prog"><div id="progBar"></div></div>
 
-    <div id="pared">
-      <div id="combo"></div>
-      <div id="tablero"></div>
-      <div class="credito">Para la Jefa Mirna 💐</div>
-    </div>
+          <div id="pared">
+            <div id="combo"></div>
+            <div id="tablero"></div>
+            <div class="credito">Para la Jefa Mirna</div>
+          </div>
 
-    <div id="zonaFinal"></div>
+          <div id="zonaFinal"></div>
+        </div>
 
-    <div class="trofeos">
-      <div class="tro-tit">🏆 Tu vitrina de trofeos <span id="troN">0/14</span></div>
-      <div class="tro-pared" id="troPared"></div>
+        <section class="trofeos">
+          <div class="tro-tit">Tu vitrina de trofeos <span id="troN">0/14</span></div>
+          <div class="tro-pared" id="troPared"></div>
+        </section>
+      </div>
+      <aside class="lado" aria-label="Tabla y más juegos"></aside>
     </div>
 
     <div class="anuncio">Espacio para anuncio</div>
@@ -193,12 +198,11 @@
 
   <div id="toast"></div>
 
-  <footer class="pie">
-    <a href="../">← Volver a Cascarita</a> · 🗄️ La Vitrina, para la Jefa Mirna
-  </footer>
+  <footer class="pie"><a href="/">Volver a Cascarita</a> · La Vitrina, para la Jefa Mirna</footer>
 
   <script src="../assets/hub.js"></script>
   <script src="/assets/marco.js" data-sinabajo></script>
+  <script src="../assets/juego.js" data-tabla="vitrina" data-sigue="memorama,munchies,conecta,escudos"></script>
   <script>
   (function () {
     const $ = id => document.getElementById(id);
@@ -235,6 +239,7 @@
       ["v14", "🐐", "Día de 700+",           "700 puntos o más en un día"]
     ];
 
+    const ESTRELLA = '<svg class="est" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5-4.8-4.6 6.6-.9z"/></svg>';
     const nDia = Cascarita.numeroDia();
     const claveHoy = "vitrina:" + Cascarita.fechaHoy();
 
@@ -361,7 +366,7 @@
 
     function pintarEtiqueta() {
       if (modoLibre) {
-        $("etiqueta").innerHTML = '<span class="libre-tag">Ronda libre · ' + NIVELES[estado.nivel].nom + "</span>";
+        $("etiqueta").innerHTML = '<span class="sello libre">Ronda libre · ' + NIVELES[estado.nivel].nom + "</span>";
         return;
       }
       let linea = "";
@@ -372,7 +377,7 @@
         linea = '<div class="niv-linea">' + dots + " Nivel " + (estado.nivel + 1) + " de " + NIVELES.length +
                 " · " + NIVELES[estado.nivel].nom + "</div>";
       }
-      $("etiqueta").innerHTML = '<span class="oficial-tag">Vitrina oficial #' + nDia + "</span>" + linea;
+      $("etiqueta").innerHTML = '<span class="sello">La Vitrina #' + nDia + "</span>" + linea;
     }
 
     function pintar() {
@@ -411,7 +416,7 @@
       for (let i = 0; i < LOGROS.length; i += 5) {
         const fila = LOGROS.slice(i, i + 5).map(l => {
           const ok = logros.includes(l[0]);
-          return `<div class="tro-item${ok ? "" : " lock"}" title="${l[3]}"><div class="tico">${ok ? l[1] : "❔"}</div><div class="tnom">${l[2]}</div></div>`;
+          return `<div class="tro-item${ok ? "" : " lock"}" title="${l[3]}"><div class="tico">${ok ? l[1] : "?"}</div><div class="tnom">${l[2]}</div></div>`;
         }).join("");
         html += `<div class="tro-estante"><div class="tro-fila">${fila}</div><div class="tro-base"></div></div>`;
       }
@@ -438,7 +443,7 @@
       logros.push(id);
       Cascarita.guardar("vitrina:logros", logros);
       const l = LOGROS.find(x => x[0] === id);
-      toast("🏆 Trofeo nuevo: " + l[2]);
+      toast("Trofeo nuevo: " + l[2]);
       pintarTrofeos();
     }
 
@@ -539,11 +544,9 @@
       if (!shelf || !pared.getBoundingClientRect) return;
       const pr = pared.getBoundingClientRect(), sr = shelf.getBoundingClientRect();
       const x = sr.left - pr.left + sr.width / 2, y = sr.top - pr.top + sr.height / 2;
-      const em = ["✨", "⭐", "💫"];
       for (let i = 0; i < 6; i++) {
         const p = document.createElement("span");
-        p.className = "parti-v";
-        p.textContent = em[i % em.length];
+        p.className = "parti-v c" + (i % 3);
         p.style.left = x + "px"; p.style.top = y + "px";
         p.style.setProperty("--dx", (Math.random() * 120 - 60) + "px");
         p.style.setProperty("--dy", (-30 - Math.random() * 80) + "px");
@@ -575,7 +578,7 @@
         ultimoTrio = ahora;
         if (combo >= 2) {
           const cb = $("combo");
-          cb.textContent = "🔥 Combo ×" + combo;
+          cb.textContent = "Combo ×" + combo;
           cb.style.display = "block";
           clearTimeout(cb._t); cb._t = setTimeout(() => { cb.style.display = "none"; }, 1600);
         }
@@ -601,9 +604,9 @@
       quitarPantallaV();
       const p = document.createElement("div");
       p.className = "pantalla-v"; p.id = "pantallaV";
-      p.innerHTML = `<h2>😵 ¡Vitrina atascada!</h2>
+      p.innerHTML = `<h2>¡Vitrina atascada!</h2>
         <p>No queda ningún hueco al frente. Reacomoda este nivel desde el inicio<br>(los movimientos se siguen contando).</p>
-        <button class="boton boton-primario" id="btnReiniciar">🔄 Reacomodar</button>`;
+        <button class="b" id="btnReiniciar" type="button">Reacomodar</button>`;
       $("pared").appendChild(p);
       $("btnReiniciar").addEventListener("click", () => {
         estado.atascos++;
@@ -637,7 +640,7 @@
 
     function estrellasHtml(n) {
       let h = "";
-      for (let i = 0; i < 3; i++) h += `<span class="estp${i < n ? "" : " off"}">⭐</span>`;
+      for (let i = 0; i < 3; i++) h += `<span class="estp${i < n ? "" : " off"}">${ESTRELLA}</span>`;
       return h;
     }
 
@@ -646,10 +649,10 @@
       const sig = NIVELES[estado.nivel + 1];
       const p = document.createElement("div");
       p.className = "pantalla-v"; p.id = "pantallaV";
-      p.innerHTML = `<h2>✅ Nivel ${estado.nivel + 1} ¡listo!</h2>
+      p.innerHTML = `<h2>¡Nivel ${estado.nivel + 1} listo!</h2>
         <div class="est-fila">${estrellasHtml(estrellas)}</div>
         <p>${movs} movimientos · ${fmtT(seg)}</p>
-        <button class="boton boton-primario" id="btnSig">Nivel ${estado.nivel + 2}: ${sig.nom} →</button>`;
+        <button class="b" id="btnSig" type="button">Nivel ${estado.nivel + 2}: ${sig.nom}</button>`;
       $("pared").appendChild(p);
       $("btnSig").addEventListener("click", siguienteNivel);
     }
@@ -699,7 +702,7 @@
         estado.puntaje = Math.max(60, Math.min(1000, Math.round(1000 - estado.movs * 2.2 - estado.seg * 0.7 + estDia * 20)));
         guardar();
         const s = registrar(estDia);
-        Cascarita.guardarResultado("vitrina", { fecha: Cascarita.fechaHoy(), dia: nDia, puntaje: estado.puntaje, gano: true });
+        Cascarita.guardarResultado("vitrina", { fecha: Cascarita.fechaHoy(), dia: nDia, puntaje: estado.puntaje, gano: true }).then(Juego.recargarTabla);
         otorga("v1");
         if (estDia >= 9) otorga("v3");
         if (estado.seg < 360) otorga("v4");
@@ -718,38 +721,42 @@
       const s = cargarStats();
       const estDia = estado.porNivel.reduce((n, p) => n + p.estrellas, 0);
       const maxEst = estado.porNivel.length * 3;
-      const estLinea = estado.porNivel.map(p => "⭐".repeat(p.estrellas)).join(" · ");
-      const frase = estado.legacy ? "Quedó limpia 👏" :
-        estDia >= maxEst ? "¡Vitrina de museo! 🐐" :
-        estDia >= maxEst - 2 ? "¡Quedó preciosa! 💪" :
-        estDia >= Math.ceil(maxEst / 2) ? "Buen ojo para el acomodo 👏" : "Quedó limpia... a tu ritmo 😄";
-      const puntajeHtml = (!modoLibre && !estado.legacy)
-        ? `<div><div class="grande">${estado.puntaje}</div><div class="etiq">Puntos</div></div>` : "";
+      const estLinea = estado.porNivel.map(p => "⭐".repeat(p.estrellas)).join(" · ");   // para compartir
+      const estPantalla = estado.porNivel.map(p => "<span>" + ESTRELLA.repeat(p.estrellas) + "</span>").join("");
+      const frase = estado.legacy ? "Quedó limpia" :
+        estDia >= maxEst ? "¡Vitrina de museo!" :
+        estDia >= maxEst - 2 ? "¡Quedó preciosa!" :
+        estDia >= Math.ceil(maxEst / 2) ? "Buen ojo para el acomodo" : "Quedó limpia, a tu ritmo";
+      const cara = estado.legacy ? "listo" : estDia >= maxEst ? "trofeo" : estDia >= maxEst - 2 ? "celebrar" : estDia >= Math.ceil(maxEst / 2) ? "listo" : "pensar";
+      const conPuntos = !modoLibre && !estado.legacy;
       const estHtml = estado.porNivel.length
-        ? `<div class="est-dia">${estLinea} <span style="color:var(--texto-tenue);font-size:.85rem">(${estDia}/${maxEst} ⭐)</span></div>` : "";
+        ? `<div class="est-dia">${estPantalla}<span class="tenue">${estDia} de ${maxEst}</span></div>` : "";
       const statsHtml = modoLibre ? "" :
         `<div class="stats">
            <div class="stat"><div class="n">${s.jugados}</div><div class="e">Días</div></div>
            <div class="stat"><div class="n">${s.mejorPuntaje == null ? "—" : s.mejorPuntaje}</div><div class="e">Mejor pts.</div></div>
            <div class="stat"><div class="n">${s.racha}</div><div class="e">Racha</div></div>
-           <div class="stat"><div class="n">${s.estrellasVida}</div><div class="e">⭐ de por vida</div></div>
+           <div class="stat"><div class="n">${s.estrellasVida}</div><div class="e">Estrellas</div></div>
          </div>`;
-      const compartirBtn = (modoLibre || estado.legacy) ? "" : '<button class="boton boton-primario" id="btnCompartir">📤 Compartir</button>';
-      const pie = modoLibre ? "🔄 Ronda libre · no cuenta para el ranking"
+      const compartirBtn = (modoLibre || estado.legacy) ? "" : '<button class="b" id="btnCompartir" type="button">Compartir</button>';
+      const pie = modoLibre ? "Ronda libre: no cuenta para la tabla."
         : estado.legacy ? "Mañana estrenas el formato nuevo: 3 niveles con estrellas."
         : "Vuelve mañana por 3 vitrinas nuevas.";
+      const sig = modoLibre ? null : Juego.siguiente();
       $("zonaFinal").innerHTML =
-        `<div class="resumen">
-           <div style="font-weight:800">${frase}</div>
+        `<div class="final">
+           <img class="cara" src="/assets/cascara/${cara}.webp" alt="" width="112" height="112">
+           <h2>${frase}</h2>
            ${estHtml}
-           <div class="fila-res">
-             ${puntajeHtml}
-             <div><div class="grande">${estado.movs}</div><div class="etiq">Movimientos</div></div>
-             <div><div class="grande">${fmtT(estado.seg)}</div><div class="etiq">Tiempo</div></div>
+           ${conPuntos ? `<div class="puntos">${estado.puntaje}</div><p class="tenue">puntos para la tabla</p>` : ""}
+           <div class="marcas">
+             <div class="stat"><div class="n">${estado.movs}</div><div class="e">Movimientos</div></div>
+             <div class="stat"><div class="n">${fmtT(estado.seg)}</div><div class="e">Tiempo</div></div>
            </div>
-           <div class="acciones">${compartirBtn}<button class="boton" id="btnLibre">🔄 ${modoLibre ? "Otra vitrina" : "Seguir jugando"}</button></div>
+           <p class="tenue">${pie}</p>
+           <div class="acciones">${compartirBtn}<button class="b s" id="btnLibre" type="button">${modoLibre ? "Otra vitrina" : "Seguir jugando"}</button></div>
+           ${sig ? `<a class="otro" href="${sig.href}">Sigue con ${sig.nombre}</a>` : ""}
            ${statsHtml}
-           <p style="color:var(--texto-tenue);font-size:.85rem;margin-bottom:0">${pie}</p>
          </div>`;
       const bc = $("btnCompartir");
       if (bc) bc.addEventListener("click", () => {

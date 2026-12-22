@@ -20,67 +20,78 @@
   <meta name="twitter:image" content="https://cascaritas.com.mx/assets/og.png">
   <link rel="stylesheet" href="../assets/hub.css">
   <link rel="stylesheet" href="/assets/marco.css">
+  <link rel="stylesheet" href="../assets/nuevo.css">
+  <link rel="stylesheet" href="../assets/juego.css">
+  <link rel="stylesheet" href="../assets/diario.css">
+  <link rel="preload" href="/assets/fuentes/lilita-one.woff2" as="font" type="font/woff2" crossorigin>
   <style>
-    .sub { text-align:center; color:var(--texto-tenue); margin:-14px 0 14px; font-size:.9rem; }
-    #tablero { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; max-width:480px; margin:0 auto; }
-    .celda {
-      aspect-ratio:1/.82; display:flex; align-items:center; justify-content:center; text-align:center;
-      background:var(--card); border:1px solid var(--borde); border-radius:12px; cursor:pointer;
-      font-weight:800; font-size:.8rem; line-height:1.05; padding:4px; user-select:none;
-      -webkit-user-select:none; transition:transform .08s ease, background .12s ease, border-color .12s ease;
-      -webkit-tap-highlight-color:transparent; overflow:hidden;
-    }
-    .celda.sel { background:var(--gris-cas); border-color:var(--texto-tenue); transform:scale(.95); color:var(--texto); }
-    .celda.wob { animation:wob .3s ease; }
-    @keyframes wob { 25%{transform:translateX(-5px)} 75%{transform:translateX(5px)} }
-    .grupo { max-width:480px; margin:0 auto 8px; border-radius:12px; padding:10px 12px; text-align:center; color:#0a140d; }
-    .grupo .cat { font-weight:800; font-size:.9rem; }
-    .grupo .quienes { font-size:.8rem; opacity:.85; margin-top:2px; }
-    .g0 { background:#f5c518; } .g1 { background:#5fd08a; } .g2 { background:#61c8e8; } .g3 { background:#c39bf0; }
-    .barra-int { display:flex; justify-content:center; align-items:center; gap:8px; margin:14px 0 8px; color:var(--texto-tenue); font-size:.9rem; }
-    .vidas { display:flex; gap:5px; } .vida { width:11px; height:11px; border-radius:50%; background:var(--verde); } .vida.no { background:var(--borde); }
-    .acciones { display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-top:14px; }
-    .mensaje { text-align:center; min-height:22px; font-weight:700; margin:8px 0; }
-    .mensaje.bien { color:var(--verde); } .mensaje.mal { color:var(--rojo, #e5484d); }
-    .fin { max-width:480px; margin:14px auto 0; background:var(--card); border:1px solid var(--borde); border-radius:var(--radio); padding:16px; text-align:center; }
-    .fin .grande { font-size:1.6rem; font-weight:800; }
+    .tablero-j { max-width: 560px; width: 100%; justify-self: center; }
+    #oficial { text-align: center; }
+    #resueltos { display: grid; gap: 8px; }
+    #resueltos:empty { display: none; }
+    #tablero { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    #tablero:empty { display: none; }
+    .celda { aspect-ratio: 1 / .78; display: flex; align-items: center; justify-content: center; padding: 4px; border: 0; border-radius: 14px; background: var(--card); color: var(--texto);
+      font: 900 clamp(.72rem, 2.6vw, .92rem)/1.05 Nunito, system-ui, sans-serif; text-align: center; overflow: hidden; overflow-wrap: anywhere; cursor: pointer; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent;
+      box-shadow: 0 4px 0 var(--noche); transition: transform .08s ease, background .12s ease; }
+    .celda:hover { background: var(--card-hover); }
+    .celda.sel { background: var(--amarillo); color: var(--tinta); transform: translateY(2px); box-shadow: 0 2px 0 var(--noche); }
+    .celda.wob { animation: wob .3s ease; }
+    @keyframes wob { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+    .grupo { border-radius: 14px; padding: 10px 12px; text-align: center; color: #0a140d; }
+    .grupo .cat { font: 1.15rem/1.1 var(--titulo); }
+    .grupo .quienes { font-size: .82rem; font-weight: 800; opacity: .85; margin-top: 3px; }
+    .g0 { background: #ffd23f; } .g1 { background: #5fd08a; } .g2 { background: #61c8e8; } .g3 { background: #c39bf0; }
+    .mensaje { text-align: center; min-height: 1.3em; font: 1.2rem var(--titulo); }
+    .mensaje.bien { color: var(--verde); } .mensaje.mal { color: var(--rojo); }
+    .barra-int { display: flex; justify-content: center; align-items: center; gap: 10px; color: var(--texto-tenue); font-weight: 800; }
+    .vidas { display: flex; gap: 6px; }
+    .vida { width: 14px; height: 14px; border-radius: 50%; background: var(--amarillo); }
+    .vida.no { background: var(--card-hover); }
+    #controles { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+    #controles .b:disabled { opacity: .45; cursor: default; }
+    #zonaFin:empty { display: none; }
+    .rejilla { display: grid; gap: 4px; justify-content: center; }
+    .rejilla .f { display: flex; gap: 4px; }
+    .rejilla i { width: 18px; height: 18px; border-radius: 5px; }
+    @media (max-width: 380px) { #tablero { gap: 6px; } .celda { border-radius: 11px; } }
   </style>
 </head>
 <body>
 
   <header class="barra">
     <a class="logo" href="/"><img src="/assets/cascara/listo.webp" alt="" width="46" height="46">Cascarita</a>
-    <span class="creced">Conecta</span>
   </header>
 
   <main class="contenedor">
-    <div class="encabezado"><h1>🧩 Conecta</h1></div>
-    <div class="sub">16 jugadores, <b>4 grupos secretos</b>. Encuentra qué los conecta: club, posición, nacionalidad o dorsal. Elige 4 y envía.</div>
+    <div class="encabezado"><h1>Conecta</h1><p>16 jugadores, 4 grupos secretos: club, posición, nacionalidad o dorsal. Elige 4 y envía.</p></div>
 
-    <div id="oficial" style="text-align:center;margin-bottom:12px"></div>
-    <div id="resueltos"></div>
-    <div id="tablero"></div>
-    <div class="mensaje" id="mensaje"></div>
-    <div class="barra-int">
-      <span>Vidas:</span><span class="vidas" id="vidas"></span>
+    <div class="juego">
+      <div class="tablero-j">
+        <div id="oficial"></div>
+        <div id="resueltos"></div>
+        <div id="tablero"></div>
+        <div class="mensaje" id="mensaje"></div>
+        <div class="barra-int"><span>Vidas</span><span class="vidas" id="vidas"></span></div>
+        <div id="controles">
+          <button class="b s" id="btnMezclar" type="button">Mezclar</button>
+          <button class="b s" id="btnQuitar" type="button">Quitar</button>
+          <button class="b" id="btnEnviar" type="button" disabled>Enviar (0/4)</button>
+        </div>
+        <div id="zonaFin"></div>
+      </div>
+      <aside class="lado" aria-label="Tabla y más juegos"></aside>
     </div>
-    <div class="acciones" id="controles">
-      <button class="boton" id="btnMezclar">🔀 Mezclar</button>
-      <button class="boton" id="btnQuitar">✕ Quitar</button>
-      <button class="boton boton-primario" id="btnEnviar" disabled>Enviar (0/4)</button>
-    </div>
-    <div id="zonaFin"></div>
 
     <div class="anuncio">Espacio para anuncio</div>
   </main>
 
-  <footer class="pie">
-    <a href="../">← Volver a Cascarita</a> · 🧩 Conecta, el mismo reto para todos hoy
-  </footer>
+  <footer class="pie"><a href="/">Volver a Cascarita</a> · el mismo reto para todos hoy</footer>
 
   <script src="../data/jugadores.js"></script>
   <script src="../assets/hub.js"></script>
   <script src="/assets/marco.js"></script>
+  <script src="../assets/juego.js" data-tabla="conecta" data-sigue="wordle,trivia,mayoromenor,memorama"></script>
   <script>
   (function () {
     const $ = id => document.getElementById(id);
@@ -234,7 +245,7 @@
       if (todosIgual) {
         estado.resueltos.push(primero);
         estado.seleccion = [];
-        msg("¡Grupo! 🎯 " + PUZZLE[primero].cat, "bien");
+        msg("¡Grupo! " + PUZZLE[primero].cat, "bien");
         if (estado.resueltos.length === 4) terminar(true);
         else { guardar(); refrescar(); }
       } else {
@@ -242,7 +253,7 @@
         // ¿a uno? (3 de 4 del mismo grupo)
         const conteo = {}; gruposSel.forEach(g => conteo[g] = (conteo[g] || 0) + 1);
         const casi = Object.values(conteo).some(v => v === 3);
-        msg(casi ? "¡A uno! 😬" : "No es grupo ✕", "mal");
+        msg(casi ? "¡A uno!" : "No es grupo", "mal");
         wobble();
         if (estado.errores >= VIDAS) terminar(false);
         else { guardar(); refrescar(); }
@@ -275,30 +286,38 @@
         s.ultimoDia = nDia;
         Cascarita.guardar("conecta:stats", s);
       }
-      Cascarita.guardarResultado("conecta", { fecha: Cascarita.fechaHoy(), dia: nDia, puntaje, gano });
+      Cascarita.guardarResultado("conecta", { fecha: Cascarita.fechaHoy(), dia: nDia, puntaje, gano }).then(Juego.recargarTabla);
       guardar(); refrescar();
-      $("mensaje").textContent = gano ? "¡Conectaste los 4 grupos! 🧩" : "Se acabaron las vidas 😅";
-      $("mensaje").className = "mensaje " + (gano ? "bien" : "mal");
+      $("mensaje").textContent = ""; $("mensaje").className = "mensaje";
       $("controles").style.display = "none";
+      document.querySelector(".barra-int").hidden = true;
       pantallaFin(gano, puntaje, s);
     }
 
     function filasEmoji() { return estado.historial.map(fila => fila.map(gi => EMOJI[gi]).join("")); }
 
     function pantallaFin(gano, puntaje, s) {
-      const frase = gano
-        ? (estado.errores === 0 ? "¡PERFECTO! Sin errores 🐐" : estado.errores === 1 ? "¡Con una vida de sobra! 🔥" : "¡Lo lograste! 💪")
-        : "Casi... vuelve mañana 👊";
+      const e = estado.errores;
+      const frase = gano ? (e === 0 ? "¡Perfecto, sin errores!" : e === 1 ? "¡Con vidas de sobra!" : "¡Lo lograste!") : "Se acabaron las vidas";
+      const cara = !gano ? "agotado" : e === 0 ? "trofeo" : e === 1 ? "celebrar" : "listo";
+      const sig = Juego.siguiente();
+      const rejilla = estado.historial.map(fila => '<div class="f">' + fila.map(gi => '<i class="' + COLORES[gi] + '"></i>').join("") + "</div>").join("");
       $("zonaFin").innerHTML =
-        `<div class="fin">
-           <div style="font-weight:800">${frase}</div>
-           <div class="grande">${gano ? puntaje + " pts" : (4 - estado.errores) + " grupos"}</div>
-           <div style="color:var(--texto-tenue);font-size:.85rem">${filasEmoji().join("<br>")}</div>
-           <div class="acciones">
-             <button class="boton boton-primario" id="btnCompartir">📤 Compartir</button>
-             <a class="boton" href="../">🏠 Más juegos</a>
+        `<div class="final">
+           <img class="cara" src="/assets/cascara/${cara}.webp" alt="" width="112" height="112">
+           <span class="sello">Conecta #${nDia}</span>
+           <h2>${frase}</h2>
+           <div class="puntos">${puntaje}</div>
+           <p class="tenue">puntos para la tabla · ${estado.historial.length} ${estado.historial.length === 1 ? "intento" : "intentos"}</p>
+           <div class="rejilla" aria-hidden="true">${rejilla}</div>
+           <div class="acciones"><button class="b" id="btnCompartir" type="button">Compartir</button><a class="b s" href="/#juegos">Más juegos</a></div>
+           ${sig ? `<a class="otro" href="${sig.href}">Sigue con ${sig.nombre}</a>` : ""}
+           <div class="stats" style="grid-template-columns:repeat(3,minmax(0,86px))">
+             <div class="stat"><div class="n">${s.jugados}</div><div class="e">Días</div></div>
+             <div class="stat"><div class="n">${s.racha}</div><div class="e">Racha</div></div>
+             <div class="stat"><div class="n">${s.maxRacha}</div><div class="e">Mejor</div></div>
            </div>
-           <div style="color:var(--texto-tenue);font-size:.8rem;margin-top:8px">Racha: ${s.racha} · Mejor: ${s.maxRacha} · Vuelve mañana por 16 nuevos.</div>
+           <p class="tenue">Vuelve mañana por 16 nuevos.</p>
          </div>`;
       $("btnCompartir").addEventListener("click", () => {
         const filas = filasEmoji();
@@ -324,7 +343,7 @@
       $("controles").style.display = "none";
     } else {
       const abierta = !estado.terminado;
-      $("oficial").innerHTML = `<span class="oficial-tag" style="background:var(--verde);color:#04150b;font-weight:800;font-size:.72rem;padding:3px 10px;border-radius:99px;text-transform:uppercase;letter-spacing:.04em">Conecta oficial #${nDia}</span>`;
+      $("oficial").innerHTML = `<span class="sello">Conecta #${nDia}</span>`;
       $("btnMezclar").addEventListener("click", () => {
         const usados = new Set(estado.resueltos.flatMap(gi => PUZZLE[gi].jugadores.map(j => j.id)));
         const vivos = orden.filter(id => !usados.has(id));
