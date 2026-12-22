@@ -100,9 +100,9 @@
 
     const cv = $("lienzo");
     const ctx = cv.getContext("2d");
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const dpr = Math.min(3, (window.devicePixelRatio || 1) * Math.max(1, cv.clientWidth / W));
     cv.width = W * dpr; cv.height = H * dpr;
-    ctx.scale(dpr, dpr);
+    ctx.scale(dpr, dpr); ctx.imageSmoothingQuality = "high";
 
     /* ================== Plan del día ================== */
 

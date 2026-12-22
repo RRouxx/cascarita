@@ -60,6 +60,7 @@
     .bolas button.cerrada::after { content:"🔒"; position:absolute; inset:0; display:grid; place-items:center; font-size:.72rem; }
     #txtBola { font-size:.78rem; color:#c9c1da; min-height:1.2em; }
     .oculto { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+    @media (min-width:821px) { #marco, .info, #hoja { max-width:clamp(300px, calc((100svh - 264px) * .703), 560px); } }
   </style>
 </head>
 <body>
@@ -139,8 +140,8 @@
     const py = y => HZ + ALTO * esc(y);
 
     const cv = $("lienzo"), ctx = cv.getContext("2d");
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
-    cv.width = W * dpr; cv.height = H * dpr; ctx.scale(dpr, dpr);
+    const dpr = Math.min(3, (window.devicePixelRatio || 1) * Math.max(1, cv.clientWidth / W));
+    cv.width = W * dpr; cv.height = H * dpr; ctx.scale(dpr, dpr); ctx.imageSmoothingQuality = "high";
     const quieto = !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
 
     /* ================== Escenario (se pinta una sola vez) ================== */

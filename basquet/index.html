@@ -52,6 +52,7 @@
     .canchas button[aria-pressed=true] { border-color:#ffc83a; }
     #txtBalon { font-size:.78rem; color:#cfc3de; min-height:1.2em; }
     .oculto { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+    @media (min-width:821px) { #marco, .info { max-width:clamp(300px, calc((100svh - 200px) * .703), 560px); } }
   </style>
 </head>
 <body>
@@ -146,8 +147,8 @@
 
     /* ================== Dibujo ================== */
 
-    const W = 360, H = 512, cv = $("lienzo"), ctx = cv.getContext("2d"), dpr = Math.min(2, window.devicePixelRatio || 1);
-    cv.width = W * dpr; cv.height = H * dpr; ctx.scale(dpr, dpr);
+    const W = 360, H = 512, cv = $("lienzo"), ctx = cv.getContext("2d"), dpr = Math.min(3, (window.devicePixelRatio || 1) * Math.max(1, cv.clientWidth / W));
+    cv.width = W * dpr; cv.height = H * dpr; ctx.scale(dpr, dpr); ctx.imageSmoothingQuality = "high";
     const quieto = !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
     const FUENTE = "system-ui, sans-serif";
     function caja(x, y, w, h, r) { ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x, y, w, h, r); else ctx.rect(x, y, w, h); }

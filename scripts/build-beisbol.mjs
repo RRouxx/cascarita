@@ -61,22 +61,24 @@ for (const [k, e] of Object.entries(ESTADIOS)) {
   const q = e.letrero.map(([a, b]) => [(a - x) * esc, (b - y) * esc + top]);
   const cx = q.reduce((a, p) => a + p[0], 0) / 4, cy = q.reduce((a, p) => a + p[1], 0) / 4, ancho = Math.hypot(q[1][0] - q[0][0], q[1][1] - q[0][1]), g = Math.atan2(q[1][1] - q[0][1], q[1][0] - q[0][0]) * 180 / Math.PI;
   const letrero = `<polygon points="${poli(q)}" fill="#2b1266" stroke="#0f0622" stroke-width="5"/><g transform="translate(${cx} ${cy}) rotate(${g}) skewX(-8)" text-anchor="middle" font-family="Arial Black, Arial" font-weight="900" stroke="#10051f" stroke-width="7" paint-order="stroke"><text y="-2" font-size="${ancho * .155}" fill="#fff" textLength="${ancho * .82}">CASCARITA</text><text y="${ancho * .2}" font-size="${ancho * .17}" fill="#ffd23a" textLength="${ancho * .74}">BÉISBOL</text></g>`;
-  const gradas = await sharp(LAMINA).extract({ left: x, top: y, width: w, height: h }).resize(720, alto, { kernel: "lanczos3" }).sharpen({ sigma: 1.4, m1: .6, m2: 2 })
-    .extend({ top: Math.max(0, top), extendWith: "mirror" }).png().toBuffer();
-  await sharp({ create: { width: 720, height: 1024, channels: 3, background: "#241046" } })
-    .composite([{ input: gradas, left: 0, top: 0 }, { input: Buffer.from(`<svg width="720" height="1024"><rect width="720" height="${TECHO * 2 - 12}" fill="#160626"/>${campo(e)}${letrero}</svg>`) }]).webp({ quality: 80 }).toFile(o("estadio-" + k));
+  // Se guarda a 1.5× (1080×1536): el campo y el letrero son vectores y salen nítidos; las gradas vienen de un recorte chico,
+  // así que van suavizadas a propósito (fondo lejano), sin el realce que les dejaba bordes «crujientes».
+  const X = 1.5, gradas = await sharp(LAMINA).extract({ left: x, top: y, width: w, height: h }).resize(Math.round(720 * X), Math.round(alto * X), { kernel: "lanczos3" }).blur(1.1)
+    .extend({ top: Math.round(Math.max(0, top) * X), extendWith: "mirror" }).png().toBuffer();
+  await sharp({ create: { width: 720 * X, height: 1024 * X, channels: 3, background: "#241046" } })
+    .composite([{ input: gradas, left: 0, top: 0 }, { input: Buffer.from(`<svg width="${720 * X}" height="${1024 * X}" viewBox="0 0 720 1024"><rect width="720" height="${TECHO * 2 - 12}" fill="#160626"/>${campo(e)}${letrero}</svg>`) }]).webp({ quality: 82 }).toFile(o("estadio-" + k));
 }
 
 /* ---------- El Jonrón: 4 poses con el mismo recuadro ---------- */
 const EJ = path.join(BIB, "12_Visual_Polish/01_VP103_Character/entregas/Cascarita_VP102B_Acciones/sprites/el_jonron");
-for (const [n, f] of [["listo", "01_bateo_listo"], ["carga", "02_carga"], ["swing", "03_swing"], ["fiesta", "06_celebracion"]]) await lee(EJ, f + ".png").webp(PIEZA).toFile(o("jonron-" + n));
+for (const [n, f] of [["listo", "01_bateo_listo"], ["carga", "02_carga"], ["swing", "03_swing"], ["fiesta", "06_celebracion"]]) await lee(EJ, f + ".png").resize(768, 640, { kernel: "lanczos3" }).webp(PIEZA).toFile(o("jonron-" + n));   // al doble: el lienzo lo pinta grande y el navegador escala peor
 
 /* ---------- El Curvas, volteado para que mire al bateador ---------- */
 const EC = path.join(HR, "Cascarita_VP055_Baseball_Motion/normalizados");
 const limpia = async (dir, f, tapa) => {                                 // quita sobras de otros cuadros en la orilla
   const { data, info } = await lee(EC, dir, f + ".png").ensureAlpha().raw().toBuffer({ resolveWithObject: true });
   for (const [x, y, w, h] of tapa || []) for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) data[(j * info.width + i) * 4 + 3] = 0;
-  return sharp(data, { raw: info }).flop().extract({ left: 20, top: 110, width: 344, height: 320 }).resize({ height: 260 }).webp(PIEZA);
+  return sharp(data, { raw: info }).flop().extract({ left: 20, top: 110, width: 344, height: 320 }).resize(688, 640, { kernel: "lanczos3" }).webp(PIEZA);   // tamaño original al doble (antes se achicaba a 260)
 };
 for (const [n, f, tapa] of [["1", "01"], ["2", "03"], ["3", "04"], ["4", "05"], ["5", "06"]]) await (await limpia("curvas_pitch", f, tapa)).toFile(o("curvas-" + n));
 for (const [n, f] of [["gana", "01"], ["pierde", "04"]]) await (await limpia("curvas_reactions", f)).toFile(o("curvas-" + n));
