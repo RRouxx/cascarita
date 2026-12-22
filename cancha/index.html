@@ -92,6 +92,44 @@
     .etq { min-width: 82px; text-align: center; color: var(--texto-tenue); font-size: .7rem; font-weight: 900; letter-spacing: .03em; text-transform: uppercase; }
     .acciones { display: flex; justify-content: center; margin-top: 6px; }
 
+    /* Marcador del partido */
+    .marcador { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 4px 10px; padding: 4px 2px 8px; }
+    .m-eq { display: flex; flex-direction: column; align-items: center; gap: 4px; font: 1.15rem var(--titulo); }
+    .m-eq img { width: 40px; height: 40px; object-fit: contain; }
+    .m-cen { text-align: center; }
+    .m-goles { font: clamp(34px, 9vw, 44px)/1 var(--titulo); color: var(--amarillo); white-space: nowrap; }
+    .m-goles span { margin: 0 6px; color: var(--texto-tenue); }
+    .m-est { margin-top: 4px; color: var(--texto-tenue); font-size: .78rem; font-weight: 800; white-space: nowrap; }
+    .m-gl { display: flex; flex-direction: column; align-items: center; gap: 1px; color: var(--texto-tenue); font-size: .74rem; font-weight: 800; text-align: center; }
+    .m-gl:empty { display: none; }
+    .partido.vivo .estado b { color: var(--verde); }
+    .partido .estado small { display: block; font-size: .68rem; font-weight: 800; opacity: .8; }
+    .nav-fecha .b:disabled { opacity: .35; cursor: default; }
+
+    /* Marcas sobre la ficha */
+    .chip .num { position: relative; }
+    .marcas { position: absolute; top: -7px; right: -14px; display: flex; gap: 1px; align-items: center; }
+    .mk-gol { position: relative; display: inline-flex; width: 15px; height: 15px; }
+    .mk-gol svg { width: 15px; height: 15px; }
+    .mk-gol i { position: absolute; right: -5px; bottom: -4px; min-width: 11px; height: 11px; padding: 0 2px; border-radius: 6px; background: var(--tinta); color: #fff; font: 900 8px/11px Nunito, system-ui, sans-serif; font-style: normal; text-align: center; }
+    .mk-tarj { display: inline-block; width: 8px; height: 11px; border-radius: 2px; background: var(--amarillo); box-shadow: 0 0 0 1px rgba(0,0,0,.35); transform: rotate(8deg); }
+    .mk-tarj.roja { background: var(--rojo); }
+    .mk-sale { display: inline-flex; width: 14px; height: 14px; border-radius: 50%; background: var(--rojo); color: #fff; }
+    .mk-sale svg { width: 14px; height: 14px; }
+
+    /* Cambios */
+    .cambios { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .cambios-t { flex-basis: 100%; display: flex; align-items: center; gap: 6px; color: var(--texto-tenue); font-size: .78rem; font-weight: 900; text-transform: uppercase; letter-spacing: .03em; }
+    .cambio { display: inline-flex; align-items: center; gap: 5px; min-height: 36px; padding: 5px 10px; border: 0; border-radius: 12px; background: var(--card); color: var(--texto); font: 800 .82rem Nunito, system-ui, sans-serif; cursor: pointer; }
+    .cambio:hover { background: var(--card-hover); }
+    .cambio.sel { background: var(--amarillo); color: var(--tinta); }
+    .cambio .min { color: var(--texto-tenue); font-size: .74rem; }
+    .cambio.sel .min, .cambio.sel small { color: var(--tinta); }
+    .cambio .ent { display: inline-flex; width: 14px; height: 14px; color: var(--verde); }
+    .cambio .ent svg { width: 14px; height: 14px; }
+    .cambio small { color: var(--texto-tenue); font-size: .72rem; }
+    .sec-t { margin-top: 6px; text-align: center; color: var(--amarillo); font: 1rem var(--titulo); }
+
     .cargando, .aviso-cancha { padding: 18px; text-align: center; color: var(--texto-tenue); font-weight: 700; }
   </style>
 </head>
@@ -140,22 +178,28 @@
   <script>
   (function () {
     const LIGA = "mex.1";
-    const SB = f => `https://site.api.espn.com/apis/site/v2/sports/soccer/${LIGA}/scoreboard?dates=${f}`;
+    const BASE = `https://site.api.espn.com/apis/site/v2/sports/soccer/${LIGA}/scoreboard`;
+    const SB = f => `${BASE}?dates=${f}`;
     const SUM = id => `https://site.api.espn.com/apis/site/v2/sports/soccer/${LIGA}/summary?event=${id}`;
 
     const D = window.CASCARITA_DATA;
+    const TORNEO = (D && D.torneo) ? D.torneo.replace(" ", "\u00a0") : "último torneo";
     const DIC = {};
     ((D && D.jugadores) || []).forEach(j => DIC[String(j.id)] = j);
     const paisES = Cascarita.paisES, bandera = Cascarita.banderaImg;
     const $ = id => document.getElementById(id);
+    const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
 
     let fecha = new Date();
-    let seleccion = []; // jugadores seleccionados para comparar (máx 2)
+    let DIAS = [];        // días con partido de la temporada (calendario de ESPN), "AAAA-MM-DD"
+    let seleccion = [];   // jugadores seleccionados para comparar (máx 2)
     let eventoActivo = null;
 
     const fmt = d => `${d.getFullYear()}${String(d.getMonth()+1).padStart(2,"0")}${String(d.getDate()).padStart(2,"0")}`;
     const fmtLbl = d => d.toLocaleDateString("es-MX", { weekday:"short", day:"numeric", month:"short" });
     const fmtInput = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+    const deISO = s => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d, 12, 0, 0); };
+    const largo = s => deISO(s).toLocaleDateString("es-MX", { weekday:"long", day:"numeric", month:"long" });
 
     async function fetchJson(url) {
       const r = await fetch(url);
@@ -163,44 +207,91 @@
       return r.json();
     }
 
+    // ---- Iconos (sin emojis) ----
+    const IC = {
+      gol: '<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="#fff" stroke="#04150b" stroke-width="1.6"/><path d="M10 5.6l3.4 2.5-1.3 4H7.9l-1.3-4z" fill="#04150b"/></svg>',
+      sale: '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 15l-5-6h3V4h4v5h3z" fill="currentColor"/></svg>',
+      entra: '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4l5 6h-3v5H8v-5H5z" fill="currentColor"/></svg>',
+    };
+
+    // ---- Calendario: abrir solo en la última jornada ----
+    async function iniciar() {
+      let sb = null;
+      try { sb = await fetchJson(BASE); } catch (e) {}
+      const cal = (sb && sb.leagues && sb.leagues[0] && sb.leagues[0].calendar) || [];
+      DIAS = [...new Set(cal.map(x => String(typeof x === "string" ? x : (x && x.startDate) || "").slice(0, 10)).filter(x => /^\d{4}-\d{2}-\d{2}$/.test(x)))].sort();
+      const hoy = fmtInput(new Date());
+      let aviso = "";
+      if (DIAS.length && !DIAS.includes(hoy)) {
+        const ult = [...DIAS].reverse().find(d => d < hoy);
+        const prox = DIAS.find(d => d > hoy);
+        if (ult) {
+          fecha = deISO(ult);
+          aviso = `Hoy no hay partidos de Liga MX. Te mostramos los últimos (${largo(ult)})${prox ? `; el próximo es el <b>${largo(prox)}</b>` : ""}.`;
+        } else if (prox) {
+          aviso = `El torneo arranca el <b>${largo(prox)}</b>. Las alineaciones salen una hora antes de cada partido.`;
+        }
+      }
+      cargarFecha(aviso);
+    }
+
+    // Día con partido anterior / siguiente (sin calendario: un día).
+    function saltar(dir) {
+      const actual = fmtInput(fecha);
+      if (DIAS.length) {
+        const dest = dir < 0 ? [...DIAS].reverse().find(d => d < actual) : DIAS.find(d => d > actual);
+        if (!dest) return;
+        fecha = deISO(dest);
+      } else fecha.setDate(fecha.getDate() + dir);
+      cargarFecha("");
+    }
+    function pintarFlechas() {
+      const actual = fmtInput(fecha);
+      $("prev").disabled = DIAS.length > 0 && !DIAS.some(d => d < actual);
+      $("next").disabled = DIAS.length > 0 && !DIAS.some(d => d > actual);
+      $("prev").setAttribute("aria-label", DIAS.length ? "Día con partido anterior" : "Día anterior");
+      $("next").setAttribute("aria-label", DIAS.length ? "Día con partido siguiente" : "Día siguiente");
+    }
+
     // ---- Selector de partidos ----
-    async function cargarFecha(auto) {
+    async function cargarFecha(aviso) {
       $("fechaLbl").textContent = fmtLbl(fecha);
       $("fechaInput").value = fmtInput(fecha);
+      pintarFlechas();
+      $("banner").innerHTML = aviso ? `<div class="banner">${aviso}</div>` : "";
       $("partidos").innerHTML = `<div class="cargando">Cargando partidos…</div>`;
       $("cancha").innerHTML = ""; $("compara").innerHTML = ""; seleccion = [];
       let sb;
       try { sb = await fetchJson(SB(fmt(fecha))); }
-      catch (e) { $("partidos").innerHTML = `<div class="aviso-cancha">No se pudo conectar con ESPN.<br>(Si abriste el archivo local, prueba de nuevo o despliega el sitio.)</div>`; return; }
+      catch (e) { $("partidos").innerHTML = `<div class="aviso-cancha">No se pudo conectar con ESPN. Prueba de nuevo en un momento.</div>`; return; }
 
       const eventos = sb.events || [];
-      const hayLineups = eventos.some(e => ["in","post"].includes(e.status?.type?.state));
-
-      // La fecha por defecto es HOY. Si hoy no hay jornada en curso, lo avisamos
-      // pero NO cambiamos la fecha: el usuario navega con el calendario o las flechas.
-      if (auto && !hayLineups) {
-        $("banner").innerHTML = `<div class="banner">Hoy no hay jornada de Liga MX en curso. Usa el <b>calendario</b> o las flechas para ir a una jornada con alineaciones (por ejemplo, una fecha pasada o el próximo fin de semana).</div>`;
-      } else if (!auto) {
-        $("banner").innerHTML = "";
-      }
-
-      if (!eventos.length) { $("partidos").innerHTML = `<div class="aviso-cancha">No hay partidos este día. Usa el calendario o las flechas para cambiar de fecha.</div>`; return; }
+      if (!eventos.length) { $("partidos").innerHTML = `<div class="aviso-cancha">No hay partidos este día. Usa las flechas para ir al día con partido más cercano.</div>`; return; }
 
       $("partidos").innerHTML = "";
+      let primero = null, vivo = null;
       eventos.forEach(ev => {
         const comp = ev.competitions[0];
         const home = comp.competitors.find(c => c.homeAway === "home") || comp.competitors[0];
         const away = comp.competitors.find(c => c.homeAway === "away") || comp.competitors[1];
         const estado = ev.status?.type?.state;
         const conLineup = ["in","post"].includes(estado);
-        const marcador = conLineup ? `${home.score ?? ""}–${away.score ?? ""}` : (ev.status?.type?.shortDetail || "");
+        const hora = new Date(ev.date).toLocaleTimeString("es-MX", { hour: "numeric", minute: "2-digit" });
+        const marcador = conLineup ? `${home.score ?? ""}–${away.score ?? ""}` : hora;
         const div = document.createElement("div");
-        div.className = "partido" + (conLineup ? "" : " no-lineup");
-        div.innerHTML = `<div class="equipos">${home.team.abbreviation} <span style="color:var(--texto-tenue)">vs</span> ${away.team.abbreviation}</div>
-                         <div class="estado">${conLineup ? marcador : "alineación no disp."}</div>`;
-        if (conLineup) div.addEventListener("click", () => elegirPartido(ev.id, div));
+        div.className = "partido" + (conLineup ? "" : " no-lineup") + (estado === "in" ? " vivo" : "");
+        div.innerHTML = `<div class="equipos">${esc(home.team.abbreviation)} <span>vs</span> ${esc(away.team.abbreviation)}</div>
+                         <div class="estado">${conLineup ? `<b>${marcador}</b>${estado === "in" ? "<small>en vivo</small>" : ""}` : `${marcador}<small>sin alineación</small>`}</div>`;
+        if (conLineup) {
+          div.addEventListener("click", () => elegirPartido(ev.id, div));
+          if (!primero) primero = [ev.id, div];
+          if (estado === "in" && !vivo) vivo = [ev.id, div];
+        }
         $("partidos").appendChild(div);
       });
+      const abre = vivo || primero;
+      if (abre) elegirPartido(abre[0], abre[1]);
+      else $("cancha").innerHTML = `<div class="tablero-j"><p class="aviso-cancha">Las alineaciones salen una hora antes de cada partido.</p></div>`;
     }
 
     // ---- Cargar alineaciones de un partido ----
@@ -217,21 +308,40 @@
       if (rosters.length < 2 || !rosters[0].roster?.some(r => r.starter)) {
         $("cancha").innerHTML = `<div class="aviso-cancha">Este partido aún no tiene alineaciones publicadas.</div>`; return;
       }
+      // Minuto de cada cambio y goles del partido (keyEvents de ESPN).
+      const minEntra = {}, minSale = {}, porQuien = {}, goles = [];
+      (s.keyEvents || []).forEach(k => {
+        const t = k.type?.type || "", min = k.clock?.displayValue || "";
+        const ps = (k.participants || []).map(p => String(p.athlete?.id || ""));
+        if (t === "substitution") { if (ps[0]) { minEntra[ps[0]] = min; porQuien[ps[0]] = ps[1] || ""; } if (ps[1]) minSale[ps[1]] = min; }
+        if (k.scoringPlay && !k.shootout && ps[0]) goles.push({ id: ps[0], min, equipo: String(k.team?.id || ""), propia: /own/i.test(t) });
+      });
       const rHome = rosters.find(r => r.homeAway === "home") || rosters[0];
       const rAway = rosters.find(r => r.homeAway === "away") || rosters[1];
-      eventoActivo = { home: mapEquipo(rHome), away: mapEquipo(rAway) };
+      const comp = s.header?.competitions?.[0] || {};
+      const cH = (comp.competitors || []).find(c => c.homeAway === "home") || {};
+      const cA = (comp.competitors || []).find(c => c.homeAway === "away") || {};
+      eventoActivo = {
+        home: mapEquipo(rHome, minEntra, minSale, porQuien), away: mapEquipo(rAway, minEntra, minSale, porQuien), goles,
+        marcador: { h: cH.score ?? "", a: cA.score ?? "", shH: cH.shootoutScore, shA: cA.shootoutScore },
+        estado: comp.status?.type || {}, reloj: comp.status?.displayClock || ""
+      };
       pintarCancha();
     }
 
-    function mapEquipo(r) {
-      const jugadores = (r.roster || []).map(p => ({
-        id: String(p.athlete?.id),
-        nombre: p.athlete?.displayName || "",
-        dorsal: p.jersey,
-        pos: (p.position?.abbreviation || "").toUpperCase(),
-        starter: !!p.starter
-      }));
-      return { abbr: r.team?.abbreviation || "", nombre: r.team?.displayName || "", formacion: r.formation || "", jugadores };
+    function mapEquipo(r, minEntra, minSale, porQuien) {
+      const jugadores = (r.roster || []).map(p => {
+        const st = {}; (p.stats || []).forEach(x => { st[x.name] = Number(x.value) || 0; });
+        const id = String(p.athlete?.id);
+        return {
+          id, nombre: p.athlete?.displayName || "", dorsal: p.jersey,
+          pos: (p.position?.abbreviation || "").toUpperCase(), starter: !!p.starter,
+          entro: !!p.subbedIn, salio: !!p.subbedOut, minEntra: minEntra[id] || "", minSale: minSale[id] || "", por: porQuien[id] || "",
+          goles: st.totalGoals || 0, amarillas: st.yellowCards || 0, rojas: st.redCards || 0,
+          tiros: st.totalShots || 0, aGol: st.shotsOnTarget || 0, asis: st.goalAssists || 0
+        };
+      });
+      return { id: String(r.team?.id || ""), abbr: r.team?.abbreviation || "", nombre: r.team?.displayName || "", formacion: r.formation || "", jugadores };
     }
 
     // ---- Colocación por formación ----
@@ -273,7 +383,18 @@
       return { gk, filas };
     }
 
+    const posES = j => j.starter ? grupo(j.pos) : "Cambio";
     function corto(nombre) { const p = nombre.trim().split(/\s+/); return p.length > 1 ? p[p.length - 1] : nombre; }
+
+    // Marcas sobre la ficha: goles, tarjeta, salió de cambio.
+    function marcas(j) {
+      let h = "";
+      if (j.goles) h += `<span class="mk-gol" title="${j.goles} gol${j.goles > 1 ? "es" : ""}">${IC.gol}${j.goles > 1 ? `<i>${j.goles}</i>` : ""}</span>`;
+      if (j.rojas) h += `<span class="mk-tarj roja" title="Roja"></span>`;
+      else if (j.amarillas) h += `<span class="mk-tarj" title="Amarilla"></span>`;
+      if (j.salio) h += `<span class="mk-sale" title="Salió ${esc(j.minSale)}">${IC.sale}</span>`;
+      return h ? `<div class="marcas">${h}</div>` : "";
+    }
 
     function chipsEquipo(equipo, lado) {
       const { gk, filas } = construirFilas(equipo);
@@ -284,7 +405,7 @@
       const yFront = lado === "home" ? 55 : 45;
       const colocar = (j, x, y) => {
         chips.push(`<div class="chip ${lado}" data-id="${j.id}" style="left:${x}%;top:${y}%">
-                      <div class="num">${j.dorsal ?? ""}</div><div class="nm">${corto(j.nombre)}</div></div>`);
+                      <div class="num">${esc(j.dorsal ?? "")}${marcas(j)}</div><div class="nm">${esc(corto(j.nombre))}</div></div>`);
       };
       colocar(gk, 50, yGK);
       filas.forEach((fila, r) => {
@@ -294,11 +415,41 @@
       return chips.join("");
     }
 
+    function escudo(eq) { return eq.id ? `<img src="/assets/escudos/${esc(eq.id)}.png" alt="" width="40" height="40">` : ""; }
+    function estadoTxt() {
+      const e = eventoActivo.estado, m = eventoActivo.marcador;
+      if (e.state === "post") return "Final" + (m.shH != null && m.shA != null ? ` · penales ${m.shH}-${m.shA}` : "");
+      if (e.state === "in") return /HT|half/i.test(e.shortDetail || "") ? "Medio tiempo" : `En vivo · ${esc(eventoActivo.reloj || e.shortDetail || "")}`;
+      return "";
+    }
+    function golesHTML(eq) {
+      const ids = new Set(eq.jugadores.map(j => j.id));
+      const nombre = id => { for (const t of [eventoActivo.home, eventoActivo.away]) { const j = t.jugadores.find(x => x.id === id); if (j) return corto(j.nombre); } return ""; };
+      // Un autogol cuenta para el rival: lo anota el equipo contrario al del jugador.
+      const lista = eventoActivo.goles.filter(g => g.propia ? !ids.has(g.id) : ids.has(g.id));
+      return lista.map(g => `<span>${esc(nombre(g.id))} ${esc(g.min)}${g.propia ? " (a.g.)" : ""}</span>`).join("");
+    }
+    function cambiosHTML(eq, lado) {
+      const minuto = m => parseInt(m, 10) || 0;
+      const entran = eq.jugadores.filter(j => j.entro).sort((a, b) => minuto(a.minEntra) - minuto(b.minEntra));
+      if (!entran.length) return "";
+      return `<div class="cambios"><div class="cambios-t"><span class="punto-eq ${lado}"></span>${esc(eq.abbr)} · cambios</div>${entran.map(j => {
+        const por = j.por ? eq.jugadores.find(x => x.id === j.por) : null;
+        return `<button class="cambio" type="button" data-id="${j.id}"><span class="min">${esc(j.minEntra)}</span><span class="ent">${IC.entra}</span><b>${esc(corto(j.nombre))}</b>${por ? `<small>por ${esc(corto(por.nombre))}</small>` : ""}${j.goles ? `<span class="mk-gol">${IC.gol}</span>` : ""}</button>`;
+      }).join("")}</div>`;
+    }
+
     function pintarCancha() {
-      const { home, away } = eventoActivo;
+      const { home, away, marcador } = eventoActivo;
       $("cancha").innerHTML =
         `<div class="tablero-j cancha-wrap">
-           <div class="equipo-label"><span class="punto-eq away"></span>${away.abbr} <small>${away.formacion || "?"}</small></div>
+           <div class="marcador">
+             <div class="m-eq">${escudo(home)}<b>${esc(home.abbr)}</b></div>
+             <div class="m-cen"><div class="m-goles">${esc(marcador.h)}<span>–</span>${esc(marcador.a)}</div><div class="m-est">${estadoTxt()}</div></div>
+             <div class="m-eq">${escudo(away)}<b>${esc(away.abbr)}</b></div>
+             <div class="m-gl">${golesHTML(home)}</div><div></div><div class="m-gl der">${golesHTML(away)}</div>
+           </div>
+           <div class="equipo-label"><span class="punto-eq away"></span>${esc(away.abbr)} <small>${esc(away.formacion || "?")}</small></div>
            <div class="cancha">
              <div class="linea-media"></div><div class="circulo"></div>
              <div class="area arr"></div><div class="area aba"></div>
@@ -306,10 +457,11 @@
              ${chipsEquipo(away, "away")}
              ${chipsEquipo(home, "home")}
            </div>
-           <div class="equipo-label"><span class="punto-eq home"></span>${home.abbr} <small>${home.formacion || "?"}</small></div>
-           <div class="hint">Toca dos jugadores para compararlos. (Posiciones aproximadas por formación.)</div>
+           <div class="equipo-label"><span class="punto-eq home"></span>${esc(home.abbr)} <small>${esc(home.formacion || "?")}</small></div>
+           ${cambiosHTML(home, "home")}${cambiosHTML(away, "away")}
+           <div class="hint">Toca dos jugadores (también los de cambio) para compararlos. Posiciones aproximadas por formación.</div>
          </div>`;
-      $("cancha").querySelectorAll(".chip").forEach(ch => {
+      $("cancha").querySelectorAll("[data-id]").forEach(ch => {
         ch.addEventListener("click", () => togglear(ch.dataset.id));
       });
       pintarSeleccion();
@@ -324,12 +476,12 @@
     function togglear(id) {
       const i = seleccion.findIndex(s => s.id === id);
       if (i >= 0) seleccion.splice(i, 1);
-      else { if (seleccion.length >= 2) seleccion.shift(); seleccion.push(jugadorPorId(id)); }
+      else { const j = jugadorPorId(id); if (!j) return; if (seleccion.length >= 2) seleccion.shift(); seleccion.push(j); }
       pintarSeleccion();
     }
     function pintarSeleccion() {
       const ids = seleccion.map(s => s.id);
-      $("cancha").querySelectorAll(".chip").forEach(ch => ch.classList.toggle("sel", ids.includes(ch.dataset.id)));
+      $("cancha").querySelectorAll("[data-id]").forEach(ch => ch.classList.toggle("sel", ids.includes(ch.dataset.id)));
       if (seleccion.length === 2) pintarCompara(); else $("compara").innerHTML = "";
     }
 
@@ -345,14 +497,19 @@
       };
       const filaTxt = (etq, ta, tb) => `<div class="fila"><div class="val txt">${ta}</div><div class="etq">${etq}</div><div class="val txt">${tb}</div></div>`;
       const gA = gpp(sa), gB = gpp(sb);
-      const nota = (!sa || !sb) ? `<div class="hint">Los números son de la temporada 2025 (Clausura). "—" = jugador sin datos de esa campaña.</div>` : "";
+      const nota = (!sa || !sb) ? `<div class="hint">"—" = jugador sin datos de la Liga MX en el ${TORNEO}.</div>` : "";
       $("compara").innerHTML =
         `<div class="tablero-j compara">
            <div class="cabezas">
-             <div class="cabeza"><div class="nom">${corto(A.nombre)}</div><div class="eq">${A.equipoAbbr} · ${A.pos}</div></div>
+             <div class="cabeza"><div class="nom">${esc(corto(A.nombre))}</div><div class="eq">${esc(A.equipoAbbr)} · ${posES(A)}</div></div>
              <div class="vs">VS</div>
-             <div class="cabeza"><div class="nom">${corto(B.nombre)}</div><div class="eq">${B.equipoAbbr} · ${B.pos}</div></div>
+             <div class="cabeza"><div class="nom">${esc(corto(B.nombre))}</div><div class="eq">${esc(B.equipoAbbr)} · ${posES(B)}</div></div>
            </div>
+           <div class="sec-t">En este partido</div>
+           ${filaNum("Goles", A.goles, B.goles)}
+           ${filaNum("Tiros a gol", A.aGol, B.aGol)}
+           ${filaNum("Asistencias", A.asis, B.asis)}
+           <div class="sec-t">En el ${TORNEO}</div>
            ${filaNum("Goles", sa?.goles, sb?.goles)}
            ${filaNum("Partidos", sa?.partidos, sb?.partidos)}
            ${filaNum("Goles/partido", gA, gB, x => x.toFixed(2))}
@@ -365,16 +522,15 @@
     }
 
     // ---- Navegación ----
-    $("prev").addEventListener("click", () => { fecha.setDate(fecha.getDate() - 1); cargarFecha(false); });
-    $("next").addEventListener("click", () => { fecha.setDate(fecha.getDate() + 1); cargarFecha(false); });
+    $("prev").addEventListener("click", () => saltar(-1));
+    $("next").addEventListener("click", () => saltar(1));
     $("fechaInput").addEventListener("change", e => {
       const v = e.target.value; if (!v) return;
-      const [y, m, d] = v.split("-").map(Number);
-      fecha = new Date(y, m - 1, d, 12, 0, 0);
-      cargarFecha(false);
+      fecha = deISO(v);
+      cargarFecha("");
     });
 
-    cargarFecha(true);
+    iniciar();
   })();
   </script>
 </body>

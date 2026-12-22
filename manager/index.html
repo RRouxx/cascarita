@@ -84,6 +84,7 @@
     .mm-vacio img { width: 112px; height: 112px; }
     .mm-vacio h2 { font-size: clamp(26px, 6vw, 32px); }
     .mm-h { font-size: 26px; }
+    .mm-sub { display: block; margin-top: 2px; font: 800 .9rem Nunito, system-ui, sans-serif; color: var(--texto-tenue); }
     .mm-h small { display: block; margin-top: 4px; font: 800 .92rem Nunito, system-ui, sans-serif; color: var(--texto-tenue); }
     .mm-h b { color: var(--amarillo); font: 1.1rem var(--titulo); }
 
@@ -156,6 +157,7 @@
             <br>• <b>Goles en contra</b> (portero/defensa): −1 por cada 2.
             <br>• <b>Autogol</b> −2 · <b>amarilla</b> −1 · <b>roja</b> −3.
             <br>• Tu <b>capitán</b> (la C) suma <b>doble</b>.
+            <br>• Si juega <b>dos partidos</b> en la jornada (ida y vuelta de liguilla), suma los dos.
             <br><br>Reglas del equipo: <b>5 jugadores</b> (1 portero + 4 de cancha), <b>máximo 2 por club</b>, presupuesto de <b>45</b>. El precio refleja la calidad de la última temporada. Datos de ESPN.
           </div>
         </details>
@@ -180,6 +182,7 @@
     const $ = id => document.getElementById(id);
     const POOL = (window.CASCARITA_MANAGER && window.CASCARITA_MANAGER.jugadores) || [];
     const BYID = {}; POOL.forEach(j => BYID[j.id] = j);
+    const TORNEO_TXT = (window.CASCARITA_MANAGER && window.CASCARITA_MANAGER.torneo) ? "en el " + window.CASCARITA_MANAGER.torneo.replace(" ", "\u00a0") : "la temp. pasada";
     const EQUIPOS = [...new Set(POOL.map(j => j.equipo))].sort();
     const OUT = new Set(["DEF", "MED", "DEL"]);
 
@@ -212,7 +215,7 @@
     // ---- carga inicial ----
     function cargar() {
       api("/api/manager/jornada").then(d => {
-        S.jornada = d.jornada; S.presupuesto = d.presupuesto; S.tam = d.tam; S.maxPorEquipo = d.maxPorEquipo;
+        S.jornada = d.jornada; S.entre = d.entre || null; S.presupuesto = d.presupuesto; S.tam = d.tam; S.maxPorEquipo = d.maxPorEquipo;
         if (d.miEquipo && Array.isArray(d.miEquipo.jugadores)) preseleccionar(d.miEquipo);
         pintar();
       }).catch(() => {
@@ -230,12 +233,35 @@
 
     // ---- render principal ----
     function pintar() {
-      if (!S.jornada || !S.jornada.id) {
-        $("app").innerHTML = '<div class="tablero-j mm-vacio"><img src="/assets/cascara/dormir.webp" alt="" width="112" height="112"><h2>No hay jornada</h2><p class="nota">No hay una jornada disponible ahora mismo. Vuelve cuando se acerque el próximo fin de semana de Liga MX.</p></div>';
-        return;
-      }
+      if (!S.jornada || !S.jornada.id) { pintarEntre(S.entre); return; }
       if (S.jornada.abierta) pintarPicker();
       else pintarCerrada();
+    }
+
+    // ---- ENTRE JORNADAS: cuándo vuelve + lo mejor de los últimos partidos ----
+    const fechaLarga = iso => new Date(iso + "T12:00:00").toLocaleDateString("es-MX", { weekday: "long", day: "numeric", month: "long" });
+    function pintarEntre(e) {
+      const hoy = Cascarita.fechaHoy();
+      let cab = '<div class="tablero-j mm-vacio"><img src="/assets/cascara/dormir.webp" alt="" width="112" height="112"><h2>No hay jornada</h2><p class="nota">No hay una jornada disponible ahora mismo. Vuelve cuando se acerque el próximo fin de semana de Liga MX.</p></div>';
+      if (e && e.proxima) {
+        const dias = Math.max(1, Math.round((Date.parse(e.proxima + "T12:00:00") - Date.parse(hoy + "T12:00:00")) / 864e5));
+        const cuando = e.abre && e.abre > hoy
+          ? `Podrás armar tu quinteto desde el <b>${fechaLarga(e.abre)}</b>.`
+          : "Muy pronto podrás armar tu quinteto.";
+        cab = `<div class="tablero-j mm-vacio"><img src="/assets/cascara/dormir.webp" alt="" width="112" height="112">
+          <h2>Vuelve en ${dias} día${dias === 1 ? "" : "s"}</h2>
+          <p class="nota">La próxima jornada de la Liga MX arranca el <b>${fechaLarga(e.proxima)}</b>. ${cuando}</p></div>`;
+      }
+      let ult = "";
+      const u = e && e.ultima;
+      if (u) {
+        const mejores = (u.mejores || []).filter(x => BYID[x.id]);
+        ult = `<section class="tablero-j mm-sec"><h2>Lo mejor de la última jornada<small class="mm-sub">${escapar(u.nombre)}</small></h2>
+          <div class="partidos">${(u.partidos || []).map(pmini).join("")}</div>
+          ${mejores.length ? `<p class="nota">Quiénes más puntos habrían sumado en tu quinteto:</p><div class="slots">${mejores.map(x => slotHTML(x.id, -1, true, x.pts)).join("")}</div>` : ""}
+        </section>`;
+      }
+      $("app").innerHTML = cab + ult;
     }
 
     function bannerHTML() {
@@ -300,7 +326,7 @@
       const capTag = (conPuntos && esCap) ? ' <span class="cap-tag">C ×2</span>' : "";
       return `<div class="slot" data-i="${i}">
         <span class="pos-chip ${j.pos}">${j.pos}</span>
-        <div class="info"><div class="nom">${j.nombre}${capTag}</div><div class="meta">${j.equipo} · ${j.goles} gol${j.goles === 1 ? "" : "es"} la temp. pasada</div></div>
+        <div class="info"><div class="nom">${j.nombre}${capTag}</div><div class="meta">${j.equipo} · ${j.goles} gol${j.goles === 1 ? "" : "es"} ${TORNEO_TXT}</div></div>
         ${der}
       </div>`;
     }

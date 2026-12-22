@@ -288,17 +288,40 @@ function mapEvento(ev) {
   };
 }
 
+// ESPN site.api rechaza (403) el User-Agent por defecto de los Workers: nos presentamos como navegador.
+const ESPN_H = { headers: { "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36" } };
+
+// Meses (YYYYMM) que cubren [f1, f2] (YYYYMMDD), en orden. Tope de 24 por seguridad.
+function mesesEntre(f1, f2) {
+  const out = []; let y = +f1.slice(0, 4), m = +f1.slice(4, 6);
+  const y2 = +f2.slice(0, 4), m2 = +f2.slice(4, 6);
+  while ((y < y2 || (y === y2 && m <= m2)) && out.length < 24) {
+    out.push(`${y}${String(m).padStart(2, "0")}`);
+    if (++m > 12) { m = 1; y++; }
+  }
+  return out;
+}
 async function espnRango(f1, f2) {
   // ESPN agrupa su scoreboard por fecha del ESTE de EE.UU.: un partido de las
   // 01:00Z del día X vive en el scoreboard del día X−1 (nos comió los juegos
   // del jueves de la J1 del Apertura 2026). Pedimos un día extra por lado y
   // filtramos por la fecha UTC del evento → el rango pedido es exacto SIEMPRE.
-  const r = await fetch(`https://site.api.espn.com/apis/site/v2/sports/soccer/mex.1/scoreboard?dates=${ymdMasDias(f1, -1)}-${ymdMasDias(f2, 1)}`);
-  if (!r.ok) return [];
-  const j = await r.json();
+  // Desde 2026 ESPN responde 400 a los RANGOS (dates=AAAAMMDD-AAAAMMDD) en todas las
+  // ligas; el mes entero (dates=AAAAMM) sí funciona y viene completo → pedimos los
+  // meses que cubren el rango y filtramos igual que antes.
+  const meses = mesesEntre(ymdMasDias(f1, -1), ymdMasDias(f2, 1));
+  const listas = await Promise.all(meses.map(async ym => {
+    try {
+      const r = await fetch(`https://site.api.espn.com/apis/site/v2/sports/soccer/mex.1/scoreboard?dates=${ym}&limit=500`, ESPN_H);
+      if (!r.ok) return [];
+      return (await r.json()).events || [];
+    } catch (e) { return []; }
+  }));
+  const vistos = new Set(), evs = [];
+  for (const e of listas.flat()) if (e && e.id && !vistos.has(e.id)) { vistos.add(e.id); evs.push(e); }
   const a = `${f1.slice(0, 4)}-${f1.slice(4, 6)}-${f1.slice(6, 8)}`;
   const b = `${f2.slice(0, 4)}-${f2.slice(4, 6)}-${f2.slice(6, 8)}`;
-  return (j.events || []).map(mapEvento).filter(Boolean).filter(e => e.fecha >= a && e.fecha <= b);
+  return evs.map(mapEvento).filter(Boolean).filter(e => e.fecha >= a && e.fecha <= b);
 }
 async function traerPartidos() {
   const hoy = new Date();
@@ -851,11 +874,13 @@ async function eventosDeJornada(jId) {
 
 // Box score por jugador de toda la jornada: id de jugador (ESPN) -> stats del partido.
 async function statsJornada(jId) {
-  const eventos = await eventosDeJornada(jId);
+  return statsDeEventos(await eventosDeJornada(jId));
+}
+async function statsDeEventos(eventos) {
   const mapa = {};
   await Promise.all(eventos.map(async ev => {
     let d;
-    try { const r = await fetch(SUMMARY + ev.evento); if (!r.ok) return; d = await r.json(); }
+    try { const r = await fetch(SUMMARY + ev.evento, ESPN_H); if (!r.ok) return; d = await r.json(); }
     catch (e) { return; }
     const rosters = d.rosters || [];
     const comp = (d.header && d.header.competitions && d.header.competitions[0] && d.header.competitions[0].competitors) || [];
@@ -868,13 +893,18 @@ async function statsJornada(jId) {
         const aid = String((pl.athlete && pl.athlete.id) || "");
         if (!aid) return;
         const st = {}; (pl.stats || []).forEach(x => { st[x.name] = n2(x.value); });
-        mapa[aid] = {
+        const uno = {
+          evento: String(ev.evento),
           jugo: st.appearances > 0 || pl.starter === true,
           titular: pl.starter === true,
           goles: st.totalGoals || 0, asis: st.goalAssists || 0, ownGoals: st.ownGoals || 0,
           amarillas: st.yellowCards || 0, rojas: st.redCards || 0, saves: st.saves || 0,
           concedidosEquipo: concedidos
         };
+        // Ida y vuelta en la misma jornada (liguilla): se guardan los DOS partidos y se suman.
+        // Antes el segundo pisaba al primero y cuál quedaba dependía de qué respuesta llegaba última.
+        const prev = mapa[aid];
+        mapa[aid] = prev ? { multi: (prev.multi || [prev]).concat([uno]).sort((a, b) => a.evento.localeCompare(b.evento)) } : uno;
       });
     });
   }));
@@ -883,6 +913,11 @@ async function statsJornada(jId) {
 
 // Puntos fantasy de un jugador según su posición fija (del pool) y sus stats del partido.
 function puntosJugador(pos, s) {
+  if (s && Array.isArray(s.multi)) {   // dos partidos en la jornada: se suma cada uno con su propia regla
+    let pts = 0; const detalle = [];
+    s.multi.forEach((x, i) => { const r = puntosJugador(pos, x); pts += r.pts; r.detalle.forEach(([t, v]) => detalle.push([`Partido ${i + 1}: ${t}`, v])); });
+    return { pts, detalle };
+  }
   if (!s || !s.jugo) return { pts: 0, detalle: [] };
   const det = [];
   let pts = s.titular ? 2 : 1; det.push([s.titular ? "Jugó de titular" : "Ingresó de cambio", pts]);
@@ -901,6 +936,55 @@ function puntosJugador(pos, s) {
   return { pts, detalle: det };
 }
 
+// Calendario de la temporada (días con partido, YYYY-MM-DD) que ESPN manda en su scoreboard.
+async function calendarioLiga() {
+  try {
+    const r = await fetch("https://site.api.espn.com/apis/site/v2/sports/soccer/mex.1/scoreboard", ESPN_H);
+    if (!r.ok) return [];
+    const j = await r.json();
+    const cal = (j.leagues && j.leagues[0] && j.leagues[0].calendar) || [];
+    return cal.map(x => String(typeof x === "string" ? x : (x && x.startDate) || "").slice(0, 10)).filter(x => /^\d{4}-\d{2}-\d{2}$/.test(x)).sort();
+  } catch (e) { return []; }
+}
+// Pura: próximo día con partido y último ya jugado, respecto a «hoy» (CDMX).
+function proximaYUltima(cal, hoy) {
+  const proxima = cal.find(d => d > hoy) || null;
+  const ultima = [...cal].reverse().find(d => d < hoy) || null;
+  return { proxima, ultima, abre: proxima ? ymdGuion(ymdMasDias(proxima.replace(/-/g, ""), -12)) : null };
+}
+const ymdGuion = y => `${y.slice(0, 4)}-${y.slice(4, 6)}-${y.slice(6, 8)}`;
+// Pura: los mejores del mapa de stats según la MISMA fórmula del juego (puntosJugador) y el pool vigente.
+function mejoresDe(mapa, pool, n = 5) {
+  return Object.entries(mapa)
+    .filter(([id]) => pool[id])
+    .map(([id, st]) => ({ id, pos: pool[id].pos, abbr: pool[id].abbr, precio: pool[id].precio, pts: puntosJugador(pool[id].pos, st).pts }))
+    .filter(x => x.pts > 0)
+    .sort((a, b) => b.pts - a.pts || a.precio - b.precio)
+    .slice(0, n);
+}
+// Pantalla «entre jornadas» del Mini-manager: cuándo vuelve y quiénes brillaron en los últimos partidos.
+// Cuesta 1 scoreboard + 1–2 meses + hasta ~9 summaries → se guarda 3 h en el caché del borde.
+async function entreJornadas() {
+  const hoy = diaCDMX(Date.now());
+  const clave = new Request(`https://cache.cascarita.local/manager/entre?d=${hoy}`);
+  const cache = typeof caches !== "undefined" ? caches.default : null;
+  if (cache) { const c = await cache.match(clave); if (c) return c.json(); }
+  const { proxima, ultima, abre } = proximaYUltima(await calendarioLiga(), hoy);
+  let ult = null;
+  if (ultima) {
+    // El calendario va en días del este de EE.UU.: un partido nocturno cae al día siguiente en UTC → +1.
+    const fin = ultima.replace(/-/g, "");
+    const partidos = (await espnRango(ymdMasDias(fin, -4), ymdMasDias(fin, 1))).filter(e => e.estado === "post").sort((a, b) => new Date(a.inicio) - new Date(b.inicio));
+    if (partidos.length) {
+      const mejores = mejoresDe(await statsDeEventos(partidos), poolDel(hoy));
+      ult = { nombre: etiquetaFechas(partidos), partidos, mejores };
+    }
+  }
+  const out = { proxima, abre, ultima: ult };
+  if (cache) await cache.put(clave, new Response(JSON.stringify(out), { headers: { "content-type": "application/json", "Cache-Control": "max-age=10800" } }));
+  return out;
+}
+
 async function managerJornada(request, env) {
   const u = await usuarioDe(request, env);
   const ja = await jornadaActual();
@@ -911,7 +995,9 @@ async function managerJornada(request, env) {
     ).bind(u.uid, ja.id).first();
     if (row) miEquipo = { jugadores: JSON.parse(row.jugadores || "[]"), capitan: row.capitan };
   }
-  return json({ jornada: ja, miEquipo, presupuesto: PRESUPUESTO, tam: TAM_EQUIPO, maxPorEquipo: MAX_POR_EQUIPO });
+  let entre = null;
+  if (!ja.id) { try { entre = await entreJornadas(); } catch (e) { entre = null; } }
+  return json({ jornada: ja, miEquipo, entre, presupuesto: PRESUPUESTO, tam: TAM_EQUIPO, maxPorEquipo: MAX_POR_EQUIPO });
 }
 
 async function managerGuardar(request, env) {
@@ -1025,4 +1111,4 @@ async function managerGrupo(request, env, codigo, jornadaId) {
 }
 
 // Solo para pruebas (wrangler ignora exports extra del Worker).
-export const __test = { puntosJugador, puntuarEquipo, statsJornada, jornadaActual, eventosDeJornada, aceptarToques, decidirAvisoQuiniela, diaCDMX, borrarUsuarioTodo };
+export const __test = { mesesEntre, espnRango, proximaYUltima, mejoresDe, entreJornadas, puntosJugador, puntuarEquipo, statsJornada, jornadaActual, eventosDeJornada, aceptarToques, decidirAvisoQuiniela, diaCDMX, borrarUsuarioTodo };
