@@ -20,84 +20,56 @@
   <meta name="twitter:image" content="https://cascaritas.com.mx/assets/og.png">
   <link rel="stylesheet" href="../assets/hub.css">
   <link rel="stylesheet" href="/assets/marco.css">
+  <link rel="stylesheet" href="../assets/nuevo.css">
+  <link rel="stylesheet" href="../assets/juego.css">
+  <link rel="stylesheet" href="../assets/diario.css">
+  <link rel="preload" href="/assets/fuentes/lilita-one.woff2" as="font" type="font/woff2" crossorigin>
   <style>
-    .sub { text-align:center; color:var(--texto-tenue); margin:-14px 0 18px; font-size:.9rem; }
-    .modos { display:flex; justify-content:center; gap:8px; margin-bottom:16px; }
-    .modo-btn {
-      border:1px solid var(--borde); background:var(--card); color:var(--texto-tenue);
-      border-radius:999px; font-weight:800; font-size:.85rem; padding:8px 18px; cursor:pointer;
-      transition:filter .1s ease;
-    }
-    .modo-btn:hover { filter:brightness(1.1); }
-    .modo-btn.on { background:var(--verde); border-color:var(--verde); color:#04150b; }
-    .progreso { display:flex; gap:6px; justify-content:center; margin-bottom:18px; }
-    .paso { width:34px; height:6px; border-radius:99px; background:var(--gris-cas); }
-    .paso.ok { background:var(--verde); }
-    .paso.mal { background:var(--acento); }
-    .paso.actual { background:var(--texto-tenue); }
-
-    .tarjeta-preg {
-      background:var(--card); border:1px solid var(--borde); border-radius:var(--radio);
-      padding:22px 18px; max-width:520px; margin:0 auto;
-    }
-    .num-preg { color:var(--texto-tenue); font-size:.8rem; font-weight:700; text-transform:uppercase; letter-spacing:.04em; }
-    .texto-preg { font-size:1.25rem; font-weight:800; margin:6px 0 18px; line-height:1.3; }
-
-    .opciones { display:grid; gap:10px; }
-    .opcion {
-      width:100%; text-align:left; padding:14px 16px; border-radius:11px;
-      border:1px solid var(--borde); background:var(--bg-elev); color:var(--texto);
-      font-weight:700; font-size:1rem; cursor:pointer; transition:filter .1s, transform .06s;
-    }
-    .opcion:hover:not(:disabled) { filter:brightness(1.08); }
-    .opcion:active:not(:disabled) { transform:scale(.99); }
-    .opcion:disabled { cursor:default; }
-    .opcion.correcta { background:var(--verde); border-color:var(--verde); color:#04150b; }
-    .opcion.incorrecta { background:var(--acento); border-color:var(--acento); color:#fff; }
-    .opcion.atenuada { opacity:.5; }
-
-    .siguiente { text-align:center; margin-top:16px; min-height:44px; }
-
-    /* Resumen final */
-    .resumen { text-align:center; max-width:520px; margin:0 auto; }
-    .resumen .marca { font-size:3rem; font-weight:800; margin:6px 0; }
-    .resumen .frase { color:var(--texto-tenue); margin-bottom:16px; }
-    .acciones { display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin:14px 0; }
-    .stats { display:flex; justify-content:center; gap:20px; flex-wrap:wrap; margin:16px 0 4px; }
-    .stat { text-align:center; }
-    .stat .n { font-size:1.5rem; font-weight:800; }
-    .stat .e { font-size:.72rem; color:var(--texto-tenue); text-transform:uppercase; letter-spacing:.03em; }
+    .progreso { justify-self: center; display: flex; gap: 6px; }
+    .paso { width: 34px; height: 7px; border-radius: 4px; background: var(--card-hover); }
+    .paso.actual { background: var(--amarillo); }
+    .paso.ok { background: var(--verde); }
+    .paso.mal { background: var(--rojo); }
+    .tarjeta-preg { display: grid; gap: 12px; }
+    .num-preg { font-size: .74rem; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; color: var(--texto-tenue); }
+    .texto-preg { font: 1.55rem/1.15 var(--titulo); margin-bottom: 4px; }
+    .texto-preg b { color: var(--amarillo); font-weight: 400; }
+    .opciones { display: grid; gap: 10px; }
+    .opcion.atenuada { opacity: .45; }
+    .siguiente { display: flex; justify-content: center; min-height: 52px; margin-top: 4px; }
+    .siguiente:empty { min-height: 0; }
+    .final .puntos small { font-size: .38em; color: var(--texto-tenue); margin-left: .12em; }
   </style>
 </head>
 <body>
 
   <header class="barra">
     <a class="logo" href="/"><img src="/assets/cascara/listo.webp" alt="" width="46" height="46">Cascarita</a>
-    <span class="creced">Trivia diaria</span>
   </header>
 
   <main class="contenedor">
-    <div class="encabezado"><h1>🧠 Trivia de la Liga MX</h1></div>
-    <div class="sub" id="sub">5 preguntas de la Liga MX · nuevas cada día</div>
+    <div class="encabezado"><h1>Trivia de la Liga MX</h1><p id="sub">5 preguntas de la Liga MX · nuevas cada día</p></div>
 
-    <div class="modos">
-      <button class="modo-btn" id="modoMx">⚽ Liga MX</button>
-      <button class="modo-btn" id="modoGlobal">🌍 Global</button>
+    <div class="juego">
+      <div class="tablero-j">
+        <div class="modos">
+          <button class="modo-btn" id="modoMx" type="button">Liga MX</button>
+          <button class="modo-btn" id="modoGlobal" type="button">Global</button>
+        </div>
+        <div class="progreso" id="progreso"></div>
+        <div id="zonaJuego"></div>
+      </div>
+      <aside class="lado" aria-label="Tabla y más juegos"></aside>
     </div>
-
-    <div class="progreso" id="progreso"></div>
-
-    <div id="zonaJuego"></div>
 
     <div class="anuncio">Espacio para anuncio</div>
   </main>
 
-  <footer class="pie">
-    <a href="../">← Volver a Cascarita</a> · datos de ESPN
-  </footer>
+  <footer class="pie"><a href="/">Volver a Cascarita</a> · datos de ESPN</footer>
 
   <script src="../assets/hub.js"></script>
   <script src="/assets/marco.js"></script>
+  <script src="../assets/juego.js" data-tabla="trivia" data-sigue="wordle,orbita,banderas,escudos"></script>
   <script src="../data/jugadores.js"></script>
   <script src="../data/jugadores_global.js"></script>
   <script>
@@ -301,8 +273,8 @@
 
     function mostrarSiguiente() {
       const b = document.createElement("button");
-      b.className = "boton boton-primario";
-      b.textContent = (estado.idx >= TOTAL - 1) ? "Ver resultado" : "Siguiente →";
+      b.className = "b"; b.type = "button";
+      b.textContent = (estado.idx >= TOTAL - 1) ? "Ver resultado" : "Siguiente";
       b.addEventListener("click", () => {
         estado.idx++;
         if (!modoLibre) Cascarita.guardar(claveHoy, estado);
@@ -316,9 +288,9 @@
       const ac = aciertos();
       if (!modoLibre) {
         registrar();
-        Cascarita.guardarResultado(CFG.juego, { fecha: Cascarita.fechaHoy(), dia: nDia, puntaje: ac, gano: ac >= 3 });
+        Cascarita.guardarResultado(CFG.juego, { fecha: Cascarita.fechaHoy(), dia: nDia, puntaje: ac, gano: ac >= 3 }).then(Juego.recargarTabla);
       }
-      const frases = ["¡A darle al repaso! 📚", "Vas aprendiendo 🙂", "No está mal 👍", "¡Bien ahí! 💪", "¡Casi perfecto! 🔥", "¡Perfecto! 🐐"];
+      const frases = ["¡A darle al repaso!", "Vas aprendiendo", "No está mal", "¡Bien ahí!", "¡Casi perfecto!", "¡Perfecto!"];
       const s = Cascarita.cargar(CFG.stats, statsDefault());
       const prom = s.jugados ? (s.sumaAciertos / s.jugados).toFixed(1) : ac.toFixed(1);
       const statsHtml = modoLibre ? "" :
@@ -328,15 +300,19 @@
              <div class="stat"><div class="n">${s.racha}</div><div class="e">Racha</div></div>
              <div class="stat"><div class="n">${s.maxRacha}</div><div class="e">Récord</div></div>
            </div>`;
-      const compartirBtn = modoLibre ? "" : '<button class="boton boton-primario" id="btnCompartir">📤 Compartir</button>';
-      const pie = modoLibre ? "🔄 Modo libre · no cuenta para el ranking" : "Vuelve mañana por 5 preguntas nuevas.";
+      const compartirBtn = modoLibre ? "" : '<button class="b" id="btnCompartir" type="button">Compartir</button>';
+      const pie = modoLibre ? "Modo libre: no cuenta para la tabla." : "Vuelve mañana por 5 preguntas nuevas.";
+      const cara = ac >= 5 ? "trofeo" : ac >= 4 ? "celebrar" : ac >= 3 ? "listo" : "agotado", sig = modoLibre ? null : Juego.siguiente();
       $("zonaJuego").innerHTML =
-        `<div class="resumen">
-           <div class="marca">${ac}/${TOTAL}</div>
-           <div class="frase">${frases[ac]}</div>
-           <div class="acciones">${compartirBtn}<button class="boton" id="btnLibre">🔄 ${modoLibre ? "Otra ronda" : "Seguir jugando"}</button></div>
+        `<div class="final">
+           <img class="cara" src="/assets/cascara/${cara}.webp" alt="" width="112" height="112">
+           <span class="sello${modoLibre ? " libre" : ""}">${modoLibre ? "Modo libre" : CFG.titulo + " #" + nDia}</span>
+           <h2>${frases[ac]}</h2>
+           <div class="puntos">${ac}<small>de ${TOTAL}</small></div>
+           <p class="tenue">${pie}</p>
+           <div class="acciones">${compartirBtn}<button class="b s" id="btnLibre" type="button">${modoLibre ? "Otra ronda" : "Seguir jugando"}</button></div>
+           ${sig ? `<a class="otro" href="${sig.href}">Sigue con ${sig.nombre}</a>` : ""}
            ${statsHtml}
-           <p style="color:var(--texto-tenue);font-size:.85rem">${pie}</p>
          </div>`;
       pintarProgreso();
       const bc = $("btnCompartir");

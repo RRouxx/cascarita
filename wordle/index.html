@@ -20,166 +20,96 @@
   <meta name="twitter:image" content="https://cascaritas.com.mx/assets/og.png">
   <link rel="stylesheet" href="../assets/hub.css">
   <link rel="stylesheet" href="/assets/marco.css">
+  <link rel="stylesheet" href="../assets/nuevo.css">
+  <link rel="stylesheet" href="../assets/juego.css">
+  <link rel="stylesheet" href="../assets/diario.css">
+  <link rel="preload" href="/assets/fuentes/lilita-one.woff2" as="font" type="font/woff2" crossorigin>
   <style>
-    .sub { text-align:center; color:var(--texto-tenue); margin:-14px 0 18px; font-size:.9rem; }
-    .modos { display:flex; justify-content:center; gap:8px; margin-bottom:16px; }
-    .modo-btn {
-      border:1px solid var(--borde); background:var(--card); color:var(--texto-tenue);
-      border-radius:999px; font-weight:800; font-size:.85rem; padding:8px 18px; cursor:pointer;
-      transition:filter .1s ease;
-    }
-    .modo-btn:hover { filter:brightness(1.1); }
-    .modo-btn.on { background:var(--verde); border-color:var(--verde); color:#04150b; }
-    .intentos { text-align:center; margin-bottom:14px; font-weight:700; color:var(--texto-tenue); }
-
-    .scroll { overflow-x:auto; -webkit-overflow-scrolling:touch; }
-    .tablero { min-width:340px; margin:0 auto; }
-
-    .fila {
-      display:grid;
-      grid-template-columns: 1.7fr .85fr .8fr 1.15fr .9fr .7fr;
-      gap:6px; margin-bottom:6px;
-    }
-    .fila.cabecera { margin-bottom:8px; }
-    .fila.cabecera .celda {
-      background:transparent; color:var(--texto-tenue);
-      font-size:.66rem; text-transform:uppercase; letter-spacing:0; word-break:normal;
-      font-weight:700; min-height:auto; padding:2px 0;
-    }
-    .celda {
-      display:flex; align-items:center; justify-content:center; text-align:center;
-      min-height:46px; padding:4px 6px; border-radius:9px;
-      background:var(--gris-cas); color:#fff;
-      font-weight:700; font-size:.82rem; line-height:1.15;
-      word-break:break-word;
-    }
-    .celda.nombre { justify-content:flex-start; text-align:left; background:var(--card); color:var(--texto); border:1px solid var(--borde); font-size:.8rem; }
-    .celda.nombre.ok { background:var(--verde); color:#04150b; border-color:var(--verde); }
-    .celda.ok    { background:var(--verde);   color:#04150b; }
-    .celda.cerca { background:var(--amarillo); color:#150f00; }
-    .celda.no    { background:var(--gris-cas); color:#eaeef2; }
-    .celda .flecha { margin-left:3px; font-size:.9em; opacity:.9; }
-
-    @keyframes aparece { from{ transform:translateY(-6px); opacity:0 } to{ transform:none; opacity:1 } }
+    .scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .tablero { min-width: 340px; display: grid; gap: 6px; }
+    .fila { display: grid; grid-template-columns: 1.7fr .85fr .8fr 1.15fr .9fr .7fr; gap: 6px; }
+    .fila.cabecera .celda { min-height: auto; padding: 0 2px; background: transparent; color: var(--texto-tenue); font-size: .66rem; font-weight: 900; letter-spacing: .05em; text-transform: uppercase; }
+    .celda { display: flex; align-items: center; justify-content: center; text-align: center; min-height: 48px; padding: 4px 6px; border-radius: 10px; background: var(--card); color: var(--texto-tenue);
+      font-weight: 800; font-size: .84rem; line-height: 1.15; }
+    .celda.nombre { justify-content: flex-start; text-align: left; background: var(--noche); color: var(--texto); overflow-wrap: anywhere; }
+    .celda.ok, .celda.nombre.ok { background: var(--verde); color: #04150b; }
+    .celda.cerca { background: var(--amarillo); color: var(--tinta); }
+    .celda .flecha { margin-left: 3px; font-size: .95em; }
+    .celda .bnd { margin-right: .25em; }
+    @keyframes aparece { from { transform: translateY(-6px); opacity: 0; } to { transform: none; opacity: 1; } }
     .fila.nueva .celda { animation: aparece .25s ease both; }
-
-    /* Buscador */
-    .zona-buscar { position:relative; margin:20px auto 0; max-width:460px; }
-    #buscador {
-      width:100%; padding:13px 14px; font-size:1rem;
-      border-radius:11px; border:1px solid var(--borde);
-      background:var(--bg-elev); color:var(--texto);
+    @media (max-width: 600px) {
+      .tablero-j { padding: 12px 9px; }
+      .tablero { min-width: 0; }
+      .fila { grid-template-columns: 1.6fr .82fr .74fr .56fr .8fr .66fr; gap: 4px; }
+      .fila.cabecera .celda { font-size: .56rem; letter-spacing: 0; }
+      .celda { min-height: 44px; padding: 3px; border-radius: 8px; font-size: .76rem; }
+      .celda .pn { display: none; }
+      .celda .bnd { width: 1.7em; margin: 0; }
     }
-    #buscador:focus { outline:2px solid var(--verde); border-color:var(--verde); }
-    #buscador:disabled { opacity:.5; }
-    .sugerencias {
-      position:absolute; left:0; right:0; top:calc(100% + 6px); z-index:30;
-      background:var(--bg-elev); border:1px solid var(--borde); border-radius:11px;
-      overflow:hidden; box-shadow:var(--sombra); max-height:300px; overflow-y:auto;
-    }
-    .sugerencias:empty { display:none; }
-    .sug {
-      display:flex; align-items:center; gap:10px; padding:10px 13px; cursor:pointer;
-      border-bottom:1px solid var(--borde);
-    }
-    .sug:last-child { border-bottom:none; }
-    .sug.activa, .sug:hover { background:var(--card-hover); }
-    .sug .nom { font-weight:700; }
-    .sug .meta { margin-left:auto; color:var(--texto-tenue); font-size:.78rem; }
-
-    .mensaje { text-align:center; margin:18px 0 6px; font-weight:700; min-height:1.4em; }
-    .mensaje.gano { color:var(--verde); }
-    .mensaje.perdio { color:var(--acento); }
-
-    .respuesta { text-align:center; margin:10px 0; font-size:.95rem; }
-    .respuesta b { color:var(--verde); }
-
-    .acciones { display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin:16px 0; }
-
-    /* Leyenda */
-    .leyenda {
-      margin:22px auto 0; max-width:460px; font-size:.8rem; color:var(--texto-tenue);
-      background:var(--card); border:1px solid var(--borde); border-radius:11px; padding:14px 16px;
-    }
-    .leyenda h4 { margin:0 0 8px; color:var(--texto); font-size:.9rem; }
-    .leyenda .m { display:inline-block; width:13px; height:13px; border-radius:3px; vertical-align:-1px; margin-right:5px; }
-    .leyenda li { margin-bottom:5px; }
-
-    /* Estadísticas */
-    .stats { display:flex; justify-content:center; gap:20px; flex-wrap:wrap; margin:18px 0 4px; }
-    .stat { text-align:center; }
-    .stat .n { font-size:1.5rem; font-weight:800; }
-    .stat .e { font-size:.72rem; color:var(--texto-tenue); text-transform:uppercase; letter-spacing:.03em; }
+    @media (prefers-reduced-motion: reduce) { .fila.nueva .celda { animation: none; } }
   </style>
 </head>
 <body>
 
   <header class="barra">
     <a class="logo" href="/"><img src="/assets/cascara/listo.webp" alt="" width="46" height="46">Cascarita</a>
-    <span class="creced">¿Quién es?</span>
   </header>
 
   <main class="contenedor">
-    <div class="encabezado">
-      <h1>🕵️ ¿Quién es?</h1>
-    </div>
-    <div class="sub" id="sub">Adivina al futbolista misterioso de la Liga MX</div>
+    <div class="encabezado"><h1>¿Quién es?</h1><p id="sub">El jugador misterioso de la Liga MX</p></div>
 
-    <div class="modos">
-      <button class="modo-btn" id="modoMx">⚽ Liga MX</button>
-      <button class="modo-btn" id="modoGlobal">🌍 Global</button>
-    </div>
-
-    <div class="intentos" id="intentos"></div>
-
-    <div class="scroll">
-      <div class="tablero" id="tablero">
-        <div class="fila cabecera">
-          <div class="celda">Jugador</div>
-          <div class="celda">Equipo</div>
-          <div class="celda">Pos</div>
-          <div class="celda">País</div>
-          <div class="celda">Edad</div>
-          <div class="celda">#</div>
+    <div class="juego">
+      <div class="columna">
+        <div class="tablero-j">
+          <div class="modos">
+            <button class="modo-btn" id="modoMx" type="button">Liga MX</button>
+            <button class="modo-btn" id="modoGlobal" type="button">Global</button>
+          </div>
+          <div class="linea-j" id="intentos"></div>
+          <div class="scroll">
+            <div class="tablero" id="tablero">
+              <div class="fila cabecera"><div class="celda">Jugador</div><div class="celda">Equipo</div><div class="celda">Pos</div><div class="celda">País</div><div class="celda">Edad</div><div class="celda">#</div></div>
+            </div>
+          </div>
+          <div class="zona-buscar" id="zonaBuscar">
+            <input id="buscador" class="buscar" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Escribe el nombre de un jugador…" aria-label="Nombre de un jugador">
+            <div class="sugerencias" id="sugerencias"></div>
+          </div>
+          <div class="final" id="final" hidden>
+            <img class="cara" id="finCara" src="/assets/cascara/trofeo.webp" alt="" width="112" height="112">
+            <span class="sello" id="finSello"></span>
+            <h2 id="mensaje"></h2>
+            <div id="finPuntos" hidden><div class="puntos" id="finN"></div><p class="tenue">puntos para la tabla</p></div>
+            <p id="respuesta"></p>
+            <div class="acciones" id="acciones"><button class="b" id="btnCompartir" type="button">Compartir</button></div>
+            <a class="otro" id="finSigue" hidden></a>
+            <div class="stats" id="stats" hidden></div>
+          </div>
         </div>
+
+        <section class="leyenda">
+          <h2>Cómo se leen las pistas</h2>
+          <ul>
+            <li><span class="m" style="background:var(--verde)"></span>Coincide con el misterioso.</li>
+            <li><span class="m" style="background:var(--amarillo)"></span>Está cerca: edad ±2 o dorsal ±3. En Global, equipo amarillo es la misma liga.</li>
+            <li><span class="m" style="background:var(--card-hover)"></span>No coincide.</li>
+            <li>Las flechas ↑ ↓ en edad y dorsal dicen si el misterioso tiene un número mayor o menor.</li>
+            <li><b>Sin límite de intentos</b>: entre menos intentos lo saques, más puntos para la tabla.</li>
+          </ul>
+        </section>
       </div>
-    </div>
-
-    <div class="zona-buscar" id="zonaBuscar">
-      <input id="buscador" type="text" autocomplete="off" autocapitalize="off"
-             spellcheck="false" placeholder="Escribe el nombre de un jugador…">
-      <div class="sugerencias" id="sugerencias"></div>
-    </div>
-
-    <div class="mensaje" id="mensaje"></div>
-    <div class="respuesta" id="respuesta"></div>
-
-    <div class="acciones" id="acciones" style="display:none">
-      <button class="boton boton-primario" id="btnCompartir">📤 Compartir resultado</button>
-    </div>
-
-    <div class="stats" id="stats" style="display:none"></div>
-
-    <div class="leyenda">
-      <h4>Cómo se leen las pistas</h4>
-      <ul style="margin:0; padding-left:2px; list-style:none">
-        <li><span class="m" style="background:var(--verde)"></span> Coincide con el misterioso.</li>
-        <li><span class="m" style="background:var(--amarillo)"></span> Está cerca (edad ±2, dorsal ±3; en Global: equipo amarillo = misma liga).</li>
-        <li><span class="m" style="background:var(--gris-cas)"></span> No coincide.</li>
-        <li>↑ / ↓ en edad y dorsal indican si el misterioso tiene un número mayor o menor.</li>
-        <li><b style="color:var(--texto)">Sin límite de intentos</b>: entre menos intentos lo saques, más puntos para el ranking.</li>
-      </ul>
+      <aside class="lado" aria-label="Tabla y más juegos"></aside>
     </div>
 
     <div class="anuncio">Espacio para anuncio</div>
   </main>
 
-  <footer class="pie">
-    <a href="../">← Volver a Cascarita</a> · datos de ESPN
-  </footer>
+  <footer class="pie"><a href="/">Volver a Cascarita</a> · datos de ESPN</footer>
 
   <script src="../assets/hub.js"></script>
   <script src="/assets/marco.js"></script>
+  <script src="../assets/juego.js" data-tabla="wordle" data-sigue="orbita,trivia,trayectoria,conecta"></script>
   <script src="../data/jugadores.js"></script>
   <script src="../data/jugadores_global.js"></script>
   <script>
@@ -228,7 +158,7 @@
     }
 
     // País en español + bandera (compartido en hub.js)
-    const bandera = Cascarita.bandera;
+    const bandera = Cascarita.banderaImg;   // en pantalla, imagen (no emoji)
     const paisES = Cascarita.paisES;
 
     // ---- Comparación de un intento contra el misterioso ----
@@ -265,7 +195,7 @@
         `<div class="celda nombre ${acierto ? "ok" : ""}">${j.nombre}</div>` +
         `<div class="celda ${c.equipo}">${j.abbr}</div>` +
         `<div class="celda ${c.pos}">${j.pos}</div>` +
-        `<div class="celda ${c.nac}">${bandera(j.nac)}${paisES(j.nac)}</div>` +
+        `<div class="celda ${c.nac}" title="${paisES(j.nac)}">${bandera(j.nac)}<span class="pn">${paisES(j.nac)}</span></div>` +
         `<div class="celda ${c.edad.clase}">${j.edad}<span class="flecha">${c.edad.flecha}</span></div>` +
         `<div class="celda ${c.dorsal.clase}">${j.dorsal == null ? "—" : j.dorsal}<span class="flecha">${c.dorsal.flecha}</span></div>`;
       $("tablero").appendChild(fila);
@@ -311,7 +241,7 @@
         `<div class="stat"><div class="n">${s.mejor != null ? s.mejor : "—"}</div><div class="e">Mejor</div></div>` +
         `<div class="stat"><div class="n">${prom}</div><div class="e">Promedio</div></div>` +
         `<div class="stat"><div class="n">${s.racha}</div><div class="e">Racha</div></div>`;
-      $("stats").style.display = "flex";
+      $("stats").hidden = false;
     }
 
     // ---- Fin del juego ----
@@ -321,32 +251,35 @@
       if (!modoLibre) {
         Cascarita.guardar(claveHoy, estado);
         registrarResultado(ganado, estado.intentos.length);
-        Cascarita.guardarResultado(CFG.juego, { fecha: Cascarita.fechaHoy(), dia: nDia, puntaje: ganado ? puntajePorIntentos(estado.intentos.length) : 0, gano: ganado });
+        Cascarita.guardarResultado(CFG.juego, { fecha: Cascarita.fechaHoy(), dia: nDia, puntaje: ganado ? puntajePorIntentos(estado.intentos.length) : 0, gano: ganado }).then(Juego.recargarTabla);
       }
 
       $("buscador").disabled = true;
       $("sugerencias").innerHTML = "";
-      const m = $("mensaje");
-      const n = estado.intentos.length;
-      if (ganado) { m.textContent = `¡Correcto! 🎉 en ${n} intento${n === 1 ? "" : "s"}`; m.className = "mensaje gano"; }
-      else { m.textContent = "Fin del juego."; m.className = "mensaje perdio"; }
-
-      const a = MISTERIOSO;
-      $("respuesta").innerHTML =
-        `El jugador era <b>${a.nombre}</b> — ${a.equipo} · ${a.pos} · ${bandera(a.nac)}${paisES(a.nac)} · ${a.edad} años · #${a.dorsal}`;
-
-      $("acciones").style.display = "flex";
-      $("btnCompartir").style.display = modoLibre ? "none" : "";
+      $("zonaBuscar").hidden = true;
+      const n = estado.intentos.length, a = MISTERIOSO;
+      $("finCara").src = "/assets/cascara/" + (!ganado ? "agotado" : n <= 3 ? "trofeo" : n <= 8 ? "celebrar" : "listo") + ".webp";
+      $("finSello").textContent = modoLibre ? "Modo libre" : CFG.titulo + " #" + nDia;
+      $("finSello").className = "sello" + (modoLibre ? " libre" : "");
+      $("mensaje").textContent = ganado ? "¡Lo sacaste en " + n + " intento" + (n === 1 ? "" : "s") + "!" : "Fin del juego";
+      $("finPuntos").hidden = modoLibre || !ganado; $("finN").textContent = puntajePorIntentos(n);
+      $("respuesta").innerHTML = "El jugador era <b>" + a.nombre + "</b>: " + a.equipo + " · " + a.pos + " · " + bandera(a.nac) + paisES(a.nac) + " · " + a.edad + " años · #" + a.dorsal;
+      $("btnCompartir").hidden = modoLibre;
+      const sig = Juego.siguiente();
+      $("finSigue").hidden = !sig || modoLibre;
+      if (sig) { $("finSigue").href = sig.href; $("finSigue").textContent = "Sigue con " + sig.nombre; }
+      $("stats").hidden = true;
       actualizarIntentos();
       if (!modoLibre) mostrarStats();
       agregarBotonLibre();
+      $("final").hidden = false;
     }
 
     function agregarBotonLibre() {
       const prev = $("btnLibre"); if (prev) prev.remove();
       const btn = document.createElement("button");
-      btn.id = "btnLibre"; btn.className = "boton";
-      btn.textContent = modoLibre ? "🔄 Otra ronda" : "🔄 Seguir jugando";
+      btn.id = "btnLibre"; btn.className = "b s"; btn.type = "button";
+      btn.textContent = modoLibre ? "Otra ronda" : "Seguir jugando";
       btn.addEventListener("click", nuevaRondaLibre);
       $("acciones").appendChild(btn);
     }
@@ -357,12 +290,9 @@
       estado = { intentos: [], terminado: false, ganado: false };
       $("tablero").innerHTML =
         '<div class="fila cabecera"><div class="celda">Jugador</div><div class="celda">Equipo</div><div class="celda">Pos</div><div class="celda">País</div><div class="celda">Edad</div><div class="celda">#</div></div>';
-      $("mensaje").textContent = ""; $("mensaje").className = "mensaje";
-      $("respuesta").innerHTML = "";
-      $("acciones").style.display = "none";
-      $("stats").style.display = "none";
+      $("final").hidden = true; $("zonaBuscar").hidden = false;
       const prev = $("btnLibre"); if (prev) prev.remove();
-      $("sub").textContent = "🔄 Modo libre · no cuenta para el ranking";
+      $("sub").textContent = "Modo libre: no cuenta para la tabla.";
       $("buscador").disabled = false; input.value = "";
       actualizarIntentos();
       input.focus();
@@ -477,15 +407,12 @@
       pintarSelector();
       $("tablero").innerHTML =
         '<div class="fila cabecera"><div class="celda">Jugador</div><div class="celda">Equipo</div><div class="celda">Pos</div><div class="celda">País</div><div class="celda">Edad</div><div class="celda">#</div></div>';
-      $("mensaje").textContent = ""; $("mensaje").className = "mensaje";
-      $("respuesta").innerHTML = "";
-      $("acciones").style.display = "none";
-      $("stats").style.display = "none";
+      $("final").hidden = true; $("zonaBuscar").hidden = false;
       const prev = $("btnLibre"); if (prev) prev.remove();
       $("sub").textContent = CFG.sub;
       $("buscador").disabled = false; input.value = ""; caja.innerHTML = "";
       if (!MISTERIOSO) {
-        $("mensaje").textContent = "No se pudieron cargar los datos de jugadores.";
+        $("intentos").textContent = "No se pudieron cargar los datos de jugadores.";
         $("buscador").disabled = true;
         return;
       }

@@ -161,6 +161,12 @@ window.Cascarita = (function () {
     if (!p || !p.iso || p.iso.length !== 2) return ""; // Escocia/Gales/etc no tienen emoji ISO
     return String.fromCodePoint(...[...p.iso].map(c => 127397 + c.charCodeAt(0))) + " ";
   }
+  // La bandera como imagen (flagcdn), para las páginas rediseñadas que no usan emojis en pantalla
+  function banderaImg(nac) {
+    const p = PAISES_INFO[nac];
+    if (!p || !p.iso || p.iso.length !== 2) return "";
+    return '<img class="bnd" src="https://flagcdn.com/w40/' + p.iso.toLowerCase() + '.png" alt="" width="20" height="15" loading="lazy">';
+  }
 
   // ============ Cuenta / login (OPCIONAL; degrada solo si no hay backend) ============
   // Desde el 20-dic la cuenta vive en /cuenta/ (correo y contraseña, o Google): la barra solo muestra
@@ -929,7 +935,7 @@ window.Cascarita = (function () {
 
   return {
     fechaHoy, numeroDia, xmur3, mulberry32, indiceDelDia, rngDelDia,
-    cargar, guardar, normaliza, copiar, paisES, bandera,
+    cargar, guardar, normaliza, copiar, paisES, bandera, banderaImg,
     guardarResultado, ranking, abrirRanking, salir, alCambiarSesion, urlEntrar, fijarUsuario, compartir, tarjetaImagen, compartirTarjeta, racha, marcarJugado, retar, jugadosHoy,
     semana, cofreHoy, abrirCofre, COFRE_META, reaccionCascara, toastLogros, escH, urlSegura,
     activarAvisos, desactivarAvisos,

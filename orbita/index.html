@@ -20,107 +20,85 @@
   <meta name="twitter:image" content="https://cascaritas.com.mx/assets/og.png">
   <link rel="stylesheet" href="../assets/hub.css">
   <link rel="stylesheet" href="/assets/marco.css">
+  <link rel="stylesheet" href="../assets/nuevo.css">
+  <link rel="stylesheet" href="../assets/juego.css">
+  <link rel="stylesheet" href="../assets/diario.css">
+  <link rel="preload" href="/assets/fuentes/lilita-one.woff2" as="font" type="font/woff2" crossorigin>
   <style>
-    .sub { text-align:center; color:var(--texto-tenue); margin:-14px 0 16px; font-size:.9rem; }
-    .modos { display:flex; justify-content:center; gap:8px; margin-bottom:16px; }
-    .modo-btn { border:1px solid var(--borde); background:var(--card); color:var(--texto-tenue); border-radius:999px; font-weight:800; font-size:.85rem; padding:8px 18px; cursor:pointer; }
-    .modo-btn:hover { filter:brightness(1.1); }
-    .modo-btn.on { background:var(--verde); border-color:var(--verde); color:#04150b; }
-
-    .intentos { text-align:center; margin-bottom:14px; font-weight:700; color:var(--texto-tenue); }
-
-    .zona-buscar { position:relative; margin:0 auto 14px; max-width:460px; }
-    #buscador { width:100%; padding:13px 14px; font-size:1rem; border-radius:11px; border:1px solid var(--borde); background:var(--bg-elev); color:var(--texto); }
-    #buscador:focus { outline:2px solid var(--verde); border-color:var(--verde); }
-    #buscador:disabled { opacity:.5; }
-    .sugerencias { position:absolute; left:0; right:0; top:calc(100% + 6px); z-index:30; background:var(--bg-elev); border:1px solid var(--borde); border-radius:11px; overflow:hidden; box-shadow:var(--sombra); max-height:300px; overflow-y:auto; }
-    .sugerencias:empty { display:none; }
-    .sug { display:flex; align-items:center; gap:10px; padding:10px 13px; cursor:pointer; border-bottom:1px solid var(--borde); }
-    .sug:last-child { border-bottom:none; }
-    .sug.activa, .sug:hover { background:var(--card-hover); }
-    .sug .nom { font-weight:700; }
-    .sug .meta { margin-left:auto; color:var(--texto-tenue); font-size:.78rem; }
-
-    /* Barras de cercanía (estilo Contexto) */
-    .lista-orb { max-width:520px; margin:0 auto; display:flex; flex-direction:column; gap:7px; }
-    .orb { position:relative; height:46px; border-radius:10px; overflow:hidden; background:var(--bg-elev); border:1px solid var(--borde); }
-    .orb-fill { position:absolute; left:0; top:0; bottom:0; border-radius:10px 0 0 10px; transition:width .5s cubic-bezier(.2,.8,.2,1); }
-    .orb-cont { position:absolute; inset:0; display:flex; align-items:center; justify-content:space-between; padding:0 14px; z-index:2; }
-    .orb-nom { font-weight:800; font-size:.95rem; color:#fff; text-shadow:0 1px 3px rgba(0,0,0,.55); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-    .orb-rank { font-weight:800; font-size:.95rem; color:#fff; text-shadow:0 1px 3px rgba(0,0,0,.55); flex:none; margin-left:8px; }
-    .orb.nuevo { box-shadow:0 0 0 2px var(--verde); }
-    .orb.win .orb-cont { animation:pulsa .5s ease; }
-    @keyframes pulsa { 50% { transform:scale(1.04); } }
-
-    .mensaje { text-align:center; margin:16px 0 6px; font-weight:800; min-height:1.4em; }
-    .mensaje.gano { color:var(--verde); }
-    .respuesta { text-align:center; margin:8px 0; font-size:.95rem; }
-    .respuesta b { color:var(--verde); }
-    .acciones { display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin:16px 0; }
-
-    .stats { display:flex; justify-content:center; gap:20px; flex-wrap:wrap; margin:18px 0 4px; }
-    .stat { text-align:center; }
-    .stat .n { font-size:1.5rem; font-weight:800; }
-    .stat .e { font-size:.72rem; color:var(--texto-tenue); text-transform:uppercase; letter-spacing:.03em; }
-
-    .leyenda { margin:22px auto 0; max-width:520px; font-size:.82rem; color:var(--texto-tenue); background:var(--card); border:1px solid var(--borde); border-radius:11px; padding:14px 16px; line-height:1.5; }
-    .leyenda h4 { margin:0 0 8px; color:var(--texto); font-size:.9rem; }
-    .barra-demo { display:flex; height:10px; border-radius:99px; overflow:hidden; margin:8px 0; }
-    .barra-demo span { flex:1; }
+    .lista-orb { display: flex; flex-direction: column; gap: 7px; }
+    .lista-orb:empty { display: none; }
+    .final + .lista-orb, .zona-buscar + .lista-orb { margin-top: 14px; }
+    .orb { position: relative; height: 48px; border-radius: 12px; overflow: hidden; background: var(--noche); }
+    .orb-fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 12px 0 0 12px; transition: width .5s cubic-bezier(.2,.8,.2,1); }
+    .orb-cont { position: absolute; inset: 0; display: flex; align-items: center; justify-content: space-between; padding: 0 14px; z-index: 2; }
+    .orb-nom { font-weight: 800; font-size: .95rem; color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,.6); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .orb-rank { font-family: var(--titulo); font-size: 1.15rem; color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,.6); flex: none; margin-left: 8px; }
+    .orb.nuevo { box-shadow: 0 0 0 3px var(--amarillo); }
+    .orb.win { box-shadow: 0 0 0 3px var(--verde); }
+    .orb.win .orb-cont { animation: pulsa .5s ease; }
+    @keyframes pulsa { 50% { transform: scale(1.04); } }
+    .barra-demo { display: flex; height: 12px; border-radius: 99px; overflow: hidden; margin: 12px 0 6px; }
+    .barra-demo span { flex: 1; }
+    .barra-pie { display: flex; justify-content: space-between; font-size: .76rem; font-weight: 800; color: var(--texto-tenue); }
+    @media (prefers-reduced-motion: reduce) { .orb.win .orb-cont { animation: none; } .orb-fill { transition: none; } }
   </style>
 </head>
 <body>
 
   <header class="barra">
     <a class="logo" href="/"><img src="/assets/cascara/listo.webp" alt="" width="46" height="46">Cascarita</a>
-    <span class="creced">Órbita</span>
   </header>
 
   <main class="contenedor">
-    <div class="encabezado"><h1>🛰️ Órbita</h1></div>
-    <div class="sub" id="sub">Adivina al jugador del día por cercanía. Estilo Contexto.</div>
+    <div class="encabezado"><h1>Órbita</h1><p id="sub">Adivina al jugador del día por cercanía.</p></div>
 
-    <div class="modos">
-      <button class="modo-btn" id="modoMx">⚽ Liga MX</button>
-      <button class="modo-btn" id="modoGlobal">🌍 Global</button>
-    </div>
+    <div class="juego">
+      <div class="columna">
+        <div class="tablero-j">
+          <div class="modos">
+            <button class="modo-btn" id="modoMx" type="button">Liga MX</button>
+            <button class="modo-btn" id="modoGlobal" type="button">Global</button>
+          </div>
+          <div class="linea-j" id="intentos"></div>
+          <div class="zona-buscar" id="zonaBuscar">
+            <input id="buscador" class="buscar" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Escribe el nombre de un jugador…" aria-label="Nombre de un jugador">
+            <div class="sugerencias" id="sugerencias"></div>
+          </div>
+          <div class="final" id="final" hidden>
+            <img class="cara" id="finCara" src="/assets/cascara/trofeo.webp" alt="" width="112" height="112">
+            <span class="sello" id="finSello"></span>
+            <h2 id="mensaje"></h2>
+            <div id="finPuntos" hidden><div class="puntos" id="finN"></div><p class="tenue">puntos para la tabla</p></div>
+            <p id="respuesta"></p>
+            <div class="acciones" id="acciones"><button class="b" id="btnCompartir" type="button">Compartir</button></div>
+            <a class="otro" id="finSigue" hidden></a>
+            <div class="stats" id="stats" hidden></div>
+          </div>
+          <div class="lista-orb" id="lista"></div>
+        </div>
 
-    <div class="intentos" id="intentos"></div>
-
-    <div class="zona-buscar" id="zonaBuscar">
-      <input id="buscador" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Escribe el nombre de un jugador…">
-      <div class="sugerencias" id="sugerencias"></div>
-    </div>
-
-    <div class="mensaje" id="mensaje"></div>
-    <div class="respuesta" id="respuesta"></div>
-
-    <div class="lista-orb" id="lista"></div>
-
-    <div class="acciones" id="acciones" style="display:none">
-      <button class="boton boton-primario" id="btnCompartir">📤 Compartir</button>
-    </div>
-    <div class="stats" id="stats" style="display:none"></div>
-
-    <div class="leyenda">
-      <h4>Cómo se juega</h4>
-      Cada jugador que escribas se ordena por <b>cercanía</b> al misterioso: mismo equipo, misma
-      posición, edad y goles parecidos = más cerca. La barra y el número te dicen qué tan cerca
-      estás (más verde y más llena = más caliente 🔥; roja y corta = frío 🥶). <b>Sin límite de
-      intentos</b>: adivínalo en los menos posibles.
-      <div class="barra-demo"><span style="background:hsl(0,70%,44%)"></span><span style="background:hsl(43,70%,44%)"></span><span style="background:hsl(87,70%,44%)"></span><span style="background:hsl(130,70%,44%)"></span></div>
-      <span style="font-size:.75rem">🥶 lejos → 🔥 cerca → 🎯 ¡es él!</span>
+        <section class="leyenda">
+          <h2>Cómo se juega</h2>
+          <ul>
+            <li>Cada jugador que escribas se ordena por <b>cercanía</b> al misterioso: mismo equipo, misma posición, edad y goles parecidos lo acercan.</li>
+            <li>El número es su lugar en la lista: <b>#1</b> es el misterioso. Entre más llena y más verde la barra, más cerca estás.</li>
+            <li><b>Sin límite de intentos</b>: entre menos intentos lo saques, más puntos para la tabla.</li>
+          </ul>
+          <div class="barra-demo"><span style="background:hsl(0,70%,44%)"></span><span style="background:hsl(43,70%,44%)"></span><span style="background:hsl(87,70%,44%)"></span><span style="background:hsl(130,70%,44%)"></span></div>
+          <div class="barra-pie"><span>Lejos</span><span>Cerca</span><span>¡Es él!</span></div>
+        </section>
+      </div>
+      <aside class="lado" aria-label="Tabla y más juegos"></aside>
     </div>
 
     <div class="anuncio">Espacio para anuncio</div>
   </main>
 
-  <footer class="pie">
-    <a href="../">← Volver a Cascarita</a> · datos de ESPN
-  </footer>
+  <footer class="pie"><a href="/">Volver a Cascarita</a> · datos de ESPN</footer>
 
   <script src="../assets/hub.js"></script>
   <script src="/assets/marco.js"></script>
+  <script src="../assets/juego.js" data-tabla="contexto" data-sigue="wordle,trivia,trayectoria,conecta"></script>
   <script src="../data/jugadores.js"></script>
   <script src="../data/jugadores_global.js"></script>
   <script>
@@ -132,7 +110,7 @@
     const nDia = Cascarita.numeroDia();
     const ORD = { POR:0, DEF:1, MED:2, DEL:3 };
     const hayGlobal = !!(DATA_GL && DATA_GL.jugadores && DATA_GL.jugadores.length > 300);
-    const bandera = Cascarita.bandera, paisES = Cascarita.paisES;
+    const bandera = Cascarita.banderaImg, paisES = Cascarita.paisES;
 
     const MODOS = {
       mx: {
@@ -192,7 +170,7 @@
       const pct = Math.max(4, Math.round(c * 100));
       return `<div class="orb ${nuevo ? "nuevo" : ""} ${rank === 1 ? "win" : ""}">
         <div class="orb-fill" style="width:${pct}%; background:${color(c)}"></div>
-        <div class="orb-cont"><span class="orb-nom">${j ? j.nombre : id}</span><span class="orb-rank">${rank === 1 ? "🎯 #1" : "#" + rank}</span></div>
+        <div class="orb-cont"><span class="orb-nom">${j ? j.nombre : id}</span><span class="orb-rank">${rank === 1 ? "#1" : "#" + rank}</span></div>
       </div>`;
     }
     function pintarLista(ultimoId) {
@@ -232,7 +210,7 @@
         `<div class="stat"><div class="n">${s.mejor != null ? s.mejor : "—"}</div><div class="e">Mejor</div></div>` +
         `<div class="stat"><div class="n">${prom}</div><div class="e">Promedio</div></div>` +
         `<div class="stat"><div class="n">${s.racha}</div><div class="e">Racha</div></div>`;
-      $("stats").style.display = "flex";
+      $("stats").hidden = false;
     }
 
     function terminar(ganado) {
@@ -240,25 +218,33 @@
       if (!modoLibre) {
         Cascarita.guardar(claveHoy, estado);
         registrarResultado(ganado, estado.intentos.length);
-        Cascarita.guardarResultado(CFG.juego, { fecha: Cascarita.fechaHoy(), dia: nDia, puntaje: ganado ? puntajePorIntentos(estado.intentos.length) : 0, gano: ganado });
+        Cascarita.guardarResultado(CFG.juego, { fecha: Cascarita.fechaHoy(), dia: nDia, puntaje: ganado ? puntajePorIntentos(estado.intentos.length) : 0, gano: ganado }).then(Juego.recargarTabla);
       }
       $("buscador").disabled = true; $("sugerencias").innerHTML = "";
-      const n = estado.intentos.length;
-      $("mensaje").textContent = `¡Lo encontraste! 🎯 en ${n} intento${n === 1 ? "" : "s"}`;
-      $("mensaje").className = "mensaje gano";
-      const a = MISTERIOSO;
-      $("respuesta").innerHTML = `Era <b>${a.nombre}</b> — ${a.equipo} · ${a.pos} · ${bandera(a.nac)}${paisES(a.nac)} · ${a.edad} años`;
-      $("acciones").style.display = "flex";
-      $("btnCompartir").style.display = modoLibre ? "none" : "";
+      $("zonaBuscar").hidden = true;
+      const n = estado.intentos.length, a = MISTERIOSO;
+      $("finCara").src = "/assets/cascara/" + (n <= 5 ? "trofeo" : n <= 15 ? "celebrar" : "listo") + ".webp";
+      $("finSello").textContent = modoLibre ? "Modo libre" : CFG.titulo + " #" + nDia;
+      $("finSello").className = "sello" + (modoLibre ? " libre" : "");
+      $("mensaje").textContent = "¡Lo encontraste en " + n + " intento" + (n === 1 ? "" : "s") + "!";
+      $("finPuntos").hidden = modoLibre; $("finN").textContent = puntajePorIntentos(n);
+      $("respuesta").innerHTML = "Era <b>" + a.nombre + "</b>: " + a.equipo + " · " + a.pos + " · " + bandera(a.nac) + paisES(a.nac) + " · " + a.edad + " años";
+      $("btnCompartir").hidden = modoLibre;
+      const sig = Juego.siguiente();
+      $("finSigue").hidden = !sig || modoLibre;
+      if (sig) { $("finSigue").href = sig.href; $("finSigue").textContent = "Sigue con " + sig.nombre; }
+      $("stats").hidden = true;
+      actualizarIntentos();
       if (!modoLibre) mostrarStats();
       agregarBotonLibre();
+      $("final").hidden = false;
     }
 
     function agregarBotonLibre() {
       const prev = $("btnLibre"); if (prev) prev.remove();
       const btn = document.createElement("button");
-      btn.id = "btnLibre"; btn.className = "boton";
-      btn.textContent = modoLibre ? "🔄 Otra ronda" : "🔄 Seguir jugando";
+      btn.id = "btnLibre"; btn.className = "b s"; btn.type = "button";
+      btn.textContent = modoLibre ? "Otra ronda" : "Seguir jugando";
       btn.addEventListener("click", nuevaRondaLibre);
       $("acciones").appendChild(btn);
     }
@@ -268,10 +254,9 @@
       MISTERIOSO = pozo[Math.floor(Math.random() * pozo.length)];
       calcularRanks();
       estado = { intentos: [], terminado: false, ganado: false };
-      $("lista").innerHTML = ""; $("mensaje").textContent = ""; $("mensaje").className = "mensaje";
-      $("respuesta").innerHTML = ""; $("acciones").style.display = "none"; $("stats").style.display = "none";
+      $("lista").innerHTML = ""; $("final").hidden = true; $("zonaBuscar").hidden = false;
       const prev = $("btnLibre"); if (prev) prev.remove();
-      $("sub").textContent = "🔄 Modo libre · no cuenta para el ranking";
+      $("sub").textContent = "Modo libre: no cuenta para la tabla.";
       $("buscador").disabled = false; input.value = "";
       actualizarIntentos(); input.focus();
     }
@@ -337,12 +322,11 @@
     function pintarSelector() { $("modoMx").classList.toggle("on", modo === "mx"); $("modoGlobal").classList.toggle("on", modo === "global"); }
     function arrancarVista() {
       pintarSelector();
-      $("lista").innerHTML = ""; $("mensaje").textContent = ""; $("mensaje").className = "mensaje";
-      $("respuesta").innerHTML = ""; $("acciones").style.display = "none"; $("stats").style.display = "none";
+      $("lista").innerHTML = ""; $("final").hidden = true; $("zonaBuscar").hidden = false;
       const prev = $("btnLibre"); if (prev) prev.remove();
       $("sub").textContent = CFG.sub;
       $("buscador").disabled = false; input.value = ""; caja.innerHTML = "";
-      if (!MISTERIOSO) { $("mensaje").textContent = "No se pudieron cargar los datos de jugadores."; $("buscador").disabled = true; return; }
+      if (!MISTERIOSO) { $("intentos").textContent = "No se pudieron cargar los datos de jugadores."; $("buscador").disabled = true; return; }
       pintarLista(null);
       if (estado.terminado) terminar(estado.ganado); else actualizarIntentos();
     }
