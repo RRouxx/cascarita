@@ -104,7 +104,7 @@
       mx: {
         datos: DATA_MX, clave: "mayoromenor:", semilla: "mayoromenor",
         stats: "mayoromenor:stats", juego: "mayoromenor", titulo: "Mayor o menor",
-        sub: "¿Quién metió más goles en la Liga MX? · Clausura 2025"
+        sub: `¿Quién metió más goles en la Liga MX? · ${((DATA_MX && DATA_MX.torneo) || "último torneo").replace(" ", "\u00a0")}`
       },
       global: {
         datos: DATA_GL, clave: "mayoromenorg:", semilla: "mayoromenorg",

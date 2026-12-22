@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="google-adsense-account" content="ca-pub-2452147421495188">
   <title>Comparador de jugadores de la Liga MX | Cascarita</title>
-  <meta name="description" content="Compara dos jugadores de la Liga MX cara a cara: goles, partidos, goles por partido, edad y país. Datos de la Clausura 2025.">
+  <meta name="description" content="Compara dos jugadores de la Liga MX cara a cara: goles, partidos, goles por partido, edad y país. Datos del último torneo terminado.">
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/assets/icon-180.png">
   <meta property="og:type" content="website">
@@ -54,7 +54,7 @@
   </header>
 
   <main class="contenedor">
-    <div class="encabezado"><h1>Comparador</h1><p id="sub">Dos jugadores de la Liga MX, cara a cara · Clausura 2025</p></div>
+    <div class="encabezado"><h1>Comparador</h1><p id="sub">Dos jugadores de la Liga MX, cara a cara</p></div>
 
     <div class="juego">
       <div class="tablero-j">
@@ -83,7 +83,7 @@
   </main>
 
   <footer class="pie">
-    <a href="/">Volver a Cascarita</a> · datos de ESPN · Clausura 2025
+    <a href="/">Volver a Cascarita</a> · datos de ESPN
   </footer>
 
   <script src="../assets/hub.js"></script>
@@ -104,8 +104,8 @@
     const MODOS = {
       mx: {
         datos: DATA_MX,
-        sub: "Dos jugadores de la Liga MX, cara a cara · Clausura 2025",
-        nota: "Goles y partidos: Liga MX, Clausura 2025. Cambia cualquiera de los dos jugadores arriba."
+        sub: `Dos jugadores de la Liga MX, cara a cara · ${((DATA_MX && DATA_MX.torneo) || "último torneo").replace(" ", "\u00a0")}`,
+        nota: `Goles y partidos: Liga MX, ${((DATA_MX && DATA_MX.torneo) || "último torneo").replace(" ", "\u00a0")}. Cambia cualquiera de los dos jugadores arriba.`
       },
       global: {
         datos: DATA_GL,

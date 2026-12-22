@@ -1,5 +1,5 @@
 // Service worker de Cascarita (PWA). Sube VERSION para forzar actualización.
-const VERSION = "casc-v25";
+const VERSION = "casc-v26";
 const SHELL = [
   "/", "/index.html",
   "/assets/hub.js", "/assets/hub.css", "/assets/marco.css", "/assets/marco.js", "/assets/nuevo.css", "/assets/portada.css", "/assets/juego.css", "/assets/juego.js",
@@ -36,6 +36,18 @@ self.addEventListener("fetch", e => {
         if (res.ok) { const copia = res.clone(); caches.open(VERSION).then(c => c.put(req, copia)); }   // un 404 no se guarda
         return res;
       }).catch(() => caches.match(req).then(r => r || caches.match("/offline")))
+    );
+    return;
+  }
+
+  // Datos de jugadores (cambian cada semana a medianoche): red primero, el cache solo sin conexión.
+  // Con «cache primero» el usuario vería la lista vieja una vez más y el reto del día cambiaría.
+  if (url.pathname.startsWith("/data/")) {
+    e.respondWith(
+      fetch(req).then(res => {
+        if (res && res.ok) { const copia = res.clone(); caches.open(VERSION).then(c => c.put(req, copia)); }
+        return res;
+      }).catch(() => caches.match(req))
     );
     return;
   }

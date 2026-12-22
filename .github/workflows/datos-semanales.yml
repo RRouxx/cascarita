@@ -1,0 +1,64 @@
+# Actualización semanal de jugadores de la Liga MX (scripts/datos-semanales.mjs).
+#  - Domingo: baja plantillas y stats de ESPN y deja el «próximo» listo para el lunes
+#    (el Worker lo sirve desde las 00:00 de México; los retos de hoy no cambian).
+#  - Lunes: pasa a vigente lo que ya entró y regenera Aprende › Equipos.
+# Fuera de :00 a propósito: GitHub salta o retrasa horas los crons en punto.
+# Si ESPN trae datos incompletos, no se publica nada y el job falla (GitHub avisa por correo).
+name: Datos semanales
+
+on:
+  schedule:
+    - cron: "17 8 * * 0"    # domingo 08:17 UTC = 02:17 CDMX
+    - cron: "23 9 * * 1"    # lunes 09:23 UTC = 03:23 CDMX (solo promover)
+  workflow_dispatch:
+    inputs:
+      solo_promover:
+        description: "Solo pasar a vigente (sin bajar de ESPN)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: datos-semanales
+  cancel-in-progress: false
+
+jobs:
+  datos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Bajar y revisar datos
+        id: datos
+        env:
+          SOLO: ${{ (github.event.schedule == '23 9 * * 1' || inputs.solo_promover) && '--solo-promover' || '' }}
+        run: |
+          set +e
+          node --no-warnings scripts/datos-semanales.mjs $SOLO
+          code=$?
+          if [ $code -eq 2 ]; then echo "rechazo=1" >> "$GITHUB_OUTPUT"; elif [ $code -ne 0 ]; then exit $code; fi
+
+      - name: Pruebas
+        run: npm test
+
+      - name: Publicar (commit a main = deploy)
+        run: |
+          git config user.name "cascarita-datos"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data src/manager-pool.js src/manager-pool-proximo.js aprende/equipos-liga-mx/index.html
+          if git diff --cached --quiet; then echo "Sin cambios."; exit 0; fi
+          git commit -m "Datos semanales: jugadores Liga MX ($(TZ=America/Mexico_City date +%F))"
+          git push
+
+      - name: Avisar si ESPN trajo datos incompletos
+        if: steps.datos.outputs.rechazo == '1'
+        run: |
+          echo "::error::Datos de ESPN incompletos: no se publicó el próximo (lo vigente sigue igual). Revisa el log del paso 'Bajar y revisar datos'."
+          exit 1

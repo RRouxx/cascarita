@@ -55,16 +55,20 @@ function bloqueClub(club) {
         <p>${esc(intro)}</p>
         <div class="plantel">${cifra(plantel.length, "jugadores")}${cifra(porPos.POR, "porteros")}${cifra(porPos.DEF, "defensas")}${cifra(porPos.MED, "medios")}${cifra(porPos.DEL, "delanteros")}</div>
         <p>${extranjeros.length ? `Refuerzos extranjeros de ${extranjeros.slice(0, 6).join(", ")}${extranjeros.length > 6 ? " y más" : ""}.` : "Plantel mayoritariamente mexicano."}</p>
-        ${destacados.length ? `<p class="tenue"><b>Algunos nombres del plantel:</b></p>
+        ${destacados.length ? `<p class="tenue"><b>Algunos nombres del plantel${TORNEO_GOLES ? ` (goles en el ${TORNEO_GOLES})` : ""}:</b></p>
         <div class="chips">${destacados.map(p => `<span>${esc(p.nombre)}${p.goles ? ` <small>${p.goles} ${p.goles === 1 ? "gol" : "goles"}</small>` : ""}</span>`).join("")}</div>` : ""}
         <p class="tenue">¿Reconoces a los jugadores de ${esc(nombre)}? Ponte a prueba en <a href="/wordle/">¿Quién es?</a> o arma tu quinteto en el <a href="/manager/">Mini-manager</a>.</p>
       </article>`;
 }
 
-// El torneo sale de la fecha de los datos: enero a junio = Clausura, julio a diciembre = Apertura.
-const act = String(JSON.parse(fs.readFileSync("data/jugadores.json", "utf8")).actualizado || "");
+// Torneo de las PLANTILLAS (sale de la fecha de los datos): enero a mayo = Clausura,
+// junio a noviembre = Apertura, diciembre = el Clausura que viene. Los GOLES son del
+// último torneo terminado (data.torneo), que es otro: por eso se nombran aparte.
+const DATOS = JSON.parse(fs.readFileSync("data/jugadores.json", "utf8"));
+const act = String(DATOS.actualizado || "");
 const anio = +act.slice(0, 4) || new Date().getFullYear(), mes = +act.slice(5, 7) || 1;
-const TORNEO = (mes <= 6 ? "Clausura " : "Apertura ") + anio;
+const TORNEO = mes <= 5 ? "Clausura " + anio : mes <= 11 ? "Apertura " + anio : "Clausura " + (anio + 1);
+const TORNEO_GOLES = DATOS.torneo || "";
 
 const bloques = clubes.map(c => bloqueClub(c)).join("\n");
 const totalJug = jugadores.length;

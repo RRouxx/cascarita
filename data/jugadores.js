@@ -1,5 +1,6 @@
 window.CASCARITA_DATA = {
     "liga":  "Liga MX",
+    "torneo":  "Apertura 2025",
     "fuente":  "ESPN (site + core API)",
     "actualizado":  "2026-07-20",
     "totalEquipos":  18,

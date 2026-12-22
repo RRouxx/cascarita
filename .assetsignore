@@ -14,6 +14,8 @@ package-lock.json
 .gitignore
 *.md
 data/*.json
+data/proximo/*.json
+.github/
 
 # Biblioteca de arte de Cascarita 2.0 (zips): nunca se sirve
 Cascarita 2.0/

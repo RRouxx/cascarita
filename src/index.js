@@ -4,13 +4,14 @@
 // ranking real, perfil, grupos y comentarios. Facebook se retiró el 2026-12-20.
 // ============================================================
 
-import { POOL, PRESUPUESTO, TAM_EQUIPO, MAX_POR_EQUIPO } from "./manager-pool.js";
+import { PRESUPUESTO, TAM_EQUIPO, MAX_POR_EQUIPO } from "./manager-pool.js";
 import { enviarPush, mensajeDelDia } from "./push.js";
 import { usuarioDe, cookieBorrar } from "./sesion.js";
 import { rutasCuenta, authGoogle, perfilPublico } from "./cuentasrutas.js";
 import { filaPublica } from "./cuentas.js";
 import { rutasLogros, actualizarLogros, fichasNuevas, nivelGuardado } from "./logrosrutas.js";
 import { rutaApagada, sitemapSinApagados, selectoresApagados, avisoApagados } from "./apagados.js";
+import { rutaDatos, poolDel, esSemanal } from "./datossemanales.js";
 
 // Juegos con ranking (suman puntaje por día; el puntaje se topa a 0-1000 como anti-trampa).
 // Toques va aparte (/api/toques) por ser idle con número enorme y validación propia.
@@ -68,7 +69,12 @@ export default {
       resp = new Response(null, { status: 302, headers: { Location: "/#juegos", "Cache-Control": "no-store" } });
     } else {
       // Todo lo demás: el sitio estático (index.html de cada juego, assets, etc.)
-      resp = await env.ASSETS.fetch(request);
+      const otra = rutaDatos(url.pathname, diaCDMX(Date.now()));   // datos semanales: ¿ya entró el «próximo»?
+      resp = await env.ASSETS.fetch(otra ? new Request(new URL(otra, url), request) : request);
+      if (esSemanal(url.pathname) && resp.ok) {
+        resp = new Response(resp.body, resp);
+        resp.headers.set("Cache-Control", "no-cache");   // siempre revalidar: el contenido cambia a medianoche
+      }
       resp = await sinApagados(resp, url);
     }
     return conSeguridad(resp, request);
@@ -920,9 +926,10 @@ async function managerGuardar(request, env) {
   const ids = [...new Set(d.jugadores.map(String))];
   if (ids.length !== TAM_EQUIPO) return json({ error: `elige exactamente ${TAM_EQUIPO} jugadores` }, 400);
   let costo = 0, porteros = 0; const porEquipo = {};
+  const POOL = poolDel(diaCDMX(Date.now()));
   for (const id of ids) {
     const meta = POOL[id];
-    if (!meta) return json({ error: "hay un jugador inválido en tu equipo" }, 400);
+    if (!meta || meta.fuera) return json({ error: "hay un jugador inválido en tu equipo" }, 400);
     costo += meta.precio;
     porEquipo[meta.abbr] = (porEquipo[meta.abbr] || 0) + 1;
     if (meta.pos === "POR") porteros++;
@@ -944,6 +951,7 @@ async function managerGuardar(request, env) {
 // Puntúa un equipo (array de ids + capitán) contra el mapa de stats de la jornada.
 function puntuarEquipo(ids, capitan, mapa) {
   let total = 0; const detalle = [];
+  const POOL = poolDel(diaCDMX(Date.now()));
   ids.forEach(id => {
     const meta = POOL[id];
     if (!meta) return;

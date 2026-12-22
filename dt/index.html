@@ -62,7 +62,7 @@
     <aside class="lado" aria-label="Más juegos"></aside>
   </main>
 
-  <footer class="pie">Jugadores reales de la Liga MX, con datos del Clausura 2025<br><a href="/">Volver a Cascarita</a> · <a href="/aprende/como-jugar/">Cómo jugar</a></footer>
+  <footer class="pie">Jugadores reales de la Liga MX, con datos del <span id="torneoPie">último torneo</span><br><a href="/">Volver a Cascarita</a> · <a href="/aprende/como-jugar/">Cómo jugar</a></footer>
 
   <div id="aviso" role="status"></div>
 
@@ -115,6 +115,7 @@
   var RNG = Math.random; // NUNCA rngDelDia: los sobres/partidos deben variar cada vez
   var $ = function(id){ return document.getElementById(id); };
   var POOL = (window.CASCARITA_MANAGER && window.CASCARITA_MANAGER.jugadores) || [];
+  if (window.CASCARITA_MANAGER && window.CASCARITA_MANAGER.torneo) document.getElementById("torneoPie").textContent = window.CASCARITA_MANAGER.torneo;
 
   // ---- Jugadores: OVR + rareza derivados del precio (proxy de calidad real) ----
   function ovrDe(precio){ return Math.max(50, Math.min(95, Math.round(52 + (precio - 3.5) / 11.5 * 40))); }
