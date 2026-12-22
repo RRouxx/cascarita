@@ -8,98 +8,90 @@
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../assets/hub.css">
   <link rel="stylesheet" href="/assets/marco.css">
+  <link rel="stylesheet" href="../assets/nuevo.css">
+  <link rel="stylesheet" href="../assets/juego.css">
+  <link rel="preload" href="/assets/fuentes/lilita-one.woff2" as="font" type="font/woff2" crossorigin>
   <style>
-    html,body{overscroll-behavior:none}
-    .sub{text-align:center;color:var(--texto-tenue);margin:-8px auto 12px;font-size:.9rem;max-width:440px}
-    .marcador{display:flex;justify-content:center;align-items:flex-end;gap:14px;max-width:440px;margin:0 auto 10px;font-weight:900;position:relative}
-    .marcador .m{display:flex;flex-direction:column;align-items:center;line-height:1}
-    .marcador .m .fl{width:28px;height:19px;object-fit:cover;border-radius:3px;background:#2a3542;margin-bottom:4px;box-shadow:0 1px 3px rgba(0,0,0,.4)}
-    .marcador .m .q{font-size:.6rem;letter-spacing:.06em;text-transform:uppercase;color:var(--texto-tenue);font-weight:800;margin-bottom:3px;max-width:82px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-    .marcador .m .n{font-size:1.9rem;font-variant-numeric:tabular-nums}
-    .marcador .m.tu .n{color:var(--acento)}
-    .marcador .vs{color:var(--texto-tenue);font-size:.8rem;padding-bottom:6px}
-    .marcador .snd{position:absolute;right:0;top:0;background:none;border:1px solid var(--borde);border-radius:9px;color:var(--texto);font-size:1rem;width:34px;height:34px;cursor:pointer}
-    .escena{position:relative;line-height:0;max-width:440px;margin:0 auto}
-    canvas{width:100%;height:auto;display:block;border-radius:16px;box-shadow:0 14px 30px -18px rgba(0,0,0,.6);touch-action:none;background:#0d2233}
-    .hint{position:absolute;left:0;right:0;bottom:12px;text-align:center;color:#eaf1ea;font-weight:800;font-size:.82rem;text-shadow:0 1px 4px rgba(0,0,0,.5);pointer-events:none;transition:opacity .4s ease}
-    .ov{position:fixed;inset:0;background:rgba(6,14,20,.82);display:none;align-items:center;justify-content:center;padding:18px;z-index:50}
-    .ov.on{display:flex}
-    .modal{background:var(--card);border:1px solid var(--borde);border-radius:20px;padding:22px 20px;max-width:410px;width:100%;text-align:center;box-shadow:0 24px 60px -24px rgba(0,0,0,.7);max-height:93vh;overflow:auto}
-    .modal h2{font-size:1.55rem;margin-bottom:6px}
-    .modal p{color:var(--texto-tenue);margin-bottom:14px;font-size:.94rem}
-    .modal .como{text-align:left;background:var(--bg-elev,rgba(255,255,255,.04));border-radius:12px;padding:11px 13px;margin-bottom:8px;font-size:.85rem;color:var(--texto)}
-    .pick-lbl{font-size:.64rem;letter-spacing:.1em;text-transform:uppercase;color:var(--texto-tenue);font-weight:800;text-align:left;margin:13px 0 6px}
-    .paises{display:flex;gap:7px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
-    .paises::-webkit-scrollbar{display:none}
-    .pais{flex:none;display:flex;flex-direction:column;align-items:center;gap:4px;width:60px;padding:7px 4px;background:var(--bg-elev,rgba(255,255,255,.04));border:1px solid var(--borde);border-radius:11px;cursor:pointer;color:var(--texto);font-family:inherit}
-    .pais img{width:32px;height:21px;object-fit:cover;border-radius:3px;background:#2a3542}
-    .pais span{font-size:.56rem;font-weight:700;text-align:center;line-height:1.05;color:var(--texto-tenue)}
-    .pais.on{border-color:var(--verde);background:color-mix(in srgb,var(--verde) 18%,transparent)}
-    .pais.on span{color:var(--texto)}
-    .opts{display:flex;gap:8px;justify-content:center}
-    .opt{flex:1;background:var(--bg-elev,rgba(255,255,255,.04));border:1px solid var(--borde);border-radius:10px;padding:9px 4px;font-weight:800;font-size:.8rem;color:var(--texto);cursor:pointer;text-align:center;line-height:1.15}
-    .opt.on{border-color:var(--verde);background:color-mix(in srgb,var(--verde) 16%,transparent)}
-    .snd-row{display:flex;align-items:center;gap:8px;justify-content:center;margin-top:12px;font-size:.85rem;color:var(--texto)}
-    .btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;background:var(--verde);color:#04140b;font-weight:800;border:0;border-radius:12px;padding:13px 22px;font-size:1rem;cursor:pointer;font-family:inherit;width:100%;margin-top:10px}
-    .btn.sec{background:none;color:var(--texto);border:1px solid var(--borde)}
-    .btn:active{transform:scale(.98)}
+    html, body { overscroll-behavior: none; }
+    #marco { --forma: .643; }
+    #mesa { display: block; width: 100%; height: auto; touch-action: none; outline: none; background: #14252e; }
+    /* El marcador va pegado arriba del lienzo y del mismo ancho: los dos viven en .pila, que es la que se mide */
+    .pila { width: 100%; max-width: clamp(264px, calc((100svh - 290px) * .643), 600px); margin-inline: auto; }
+    .pila #marco { max-width: none; }
+    @media (min-width: 821px) { .pila { max-width: clamp(264px, calc((100svh - 250px) * .643), 600px); } }
+    @media (max-width: 820px), (pointer: coarse) and (max-width: 1400px) {
+      body.jugando .pila { max-width: min(100%, calc((100svh - 150px) * .643)); }
+      body.jugando .pila #marco { max-width: none; }
+    }
+    @media (max-width: 600px) {
+      body.jugando .pila { max-width: min(100%, calc((100svh - 124px) * .643)); }
+      body.jugando .marcador { border-radius: 0; margin-bottom: 0; }
+    }
+    .marcador { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto; align-items: center; gap: 8px; margin: 0 0 10px; padding: 6px 10px; border-radius: 14px; background: var(--noche); }
+    .marcador .m { display: flex; align-items: center; gap: 7px; min-width: 0; }
+    .marcador .m.tu { justify-content: flex-end; }
+    .marcador .fl { width: 30px; height: 20px; flex: none; object-fit: cover; border-radius: 4px; background: var(--card); }
+    .marcador .q { font-size: .8rem; font-weight: 800; color: var(--texto-tenue); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .marcador .n { font: 1.7rem/1 var(--titulo); color: var(--texto); font-variant-numeric: tabular-nums; }
+    .marcador .tu .n { color: var(--amarillo); }
+    .marcador .vs { font: .9rem var(--titulo); color: var(--texto-tenue); }
+    .marcador .snd { width: 34px; height: 34px; padding: 6px; border: 0; border-radius: 10px; background: var(--card); color: var(--texto); cursor: pointer; }
+    .marcador .snd svg { display: block; width: 100%; height: 100%; fill: currentColor; }
+    .hint { position: absolute; left: 0; right: 0; bottom: 14px; text-align: center; color: #fff; font: 15px var(--titulo); letter-spacing: .02em; text-shadow: 0 2px 0 rgba(0,0,0,.55), 0 0 8px rgba(0,0,0,.5); pointer-events: none; transition: opacity .4s ease; }
+    .ops { width: 100%; max-width: 340px; display: grid; gap: 5px; text-align: left; }
+    .ops .et { font-size: .7rem; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; color: var(--texto-tenue); margin-top: 3px; }
+    .opts { display: flex; gap: 6px; }
+    .opt { flex: 1; min-height: 40px; padding: 6px 4px; border: 2px solid transparent; border-radius: 12px; background: var(--card); color: var(--texto); font: 800 .9rem/1.1 Nunito, system-ui, sans-serif; cursor: pointer; }
+    .opt small { display: block; font-size: .7rem; font-weight: 700; color: var(--texto-tenue); }
+    .opt.on { border-color: var(--amarillo); background: var(--card-hover); }
+    .paises { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 3px; scrollbar-width: none; }
+    .paises::-webkit-scrollbar { display: none; }
+    .pais { flex: none; width: 58px; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 6px 3px; border: 2px solid transparent; border-radius: 11px; background: var(--card); color: var(--texto-tenue); font: 700 .6rem/1.05 Nunito, system-ui, sans-serif; cursor: pointer; }
+    .pais img { width: 30px; height: 20px; object-fit: cover; border-radius: 3px; background: var(--hondo); }
+    .pais.on { border-color: var(--amarillo); background: var(--card-hover); color: var(--texto); }
+    .snd-row { display: flex; align-items: center; gap: 8px; justify-content: center; font-size: .9rem; font-weight: 700; color: var(--texto); margin-top: 2px; }
+    .snd-row input { width: 18px; height: 18px; accent-color: var(--amarillo); }
+    .duelo { display: flex; align-items: center; justify-content: center; gap: 10px; font: 1.25rem var(--titulo); }
+    .duelo img { width: 36px; height: 24px; object-fit: cover; border-radius: 4px; background: var(--card); }
+    .duelo .vs { font-size: .95rem; color: var(--texto-tenue); }
+    .pantalla .ajuste { color: var(--texto-tenue); font-size: .92rem; font-weight: 800; margin-top: -4px; }
+    .pantalla button.otro { background: none; border: 0; cursor: pointer; font-family: inherit; font-size: 1rem; }
+    .pantalla .puntos .g { color: var(--texto-tenue); margin: 0 .12em; }
+    @media (max-height: 700px) { .ops { gap: 3px; } .opt { min-height: 36px; } .pais { padding: 4px 3px; } }
   </style>
 </head>
 <body>
   <header class="barra"><a class="logo" href="/"><img src="/assets/cascara/listo.webp" alt="" width="46" height="46">Cascarita</a></header>
 
   <main class="contenedor">
-    <div class="encabezado"><h1>🏓 Ping Pong</h1></div>
-    <p class="sub">Representa a tu país y llega a <b>7</b> antes que el rival.</p>
+    <div class="encabezado"><h1>Ping Pong</h1><p id="linea">Representa a tu país y llega a <b>7</b> antes que el rival.</p></div>
 
-    <div class="marcador">
-      <div class="m"><img class="fl" id="flagAI" alt=""><span class="q" id="nomAI">Rival</span><span class="n" id="scAI">0</span></div>
-      <span class="vs">—</span>
-      <div class="m tu"><img class="fl" id="flagTu" alt=""><span class="q" id="nomTu">Tú</span><span class="n" id="scTu">0</span></div>
-      <button class="snd" id="btnSnd" title="Silenciar" type="button" style="display:none">🔊</button>
+    <div class="juego">
+      <div>
+        <div class="pila">
+          <div class="marcador">
+            <div class="m"><img class="fl" id="flagAI" alt=""><span class="q" id="nomAI">Rival</span><b class="n" id="scAI">0</b></div>
+            <span class="vs">a 7</span>
+            <div class="m tu"><b class="n" id="scTu">0</b><span class="q" id="nomTu">Tú</span><img class="fl" id="flagTu" alt=""></div>
+            <button class="snd" id="btnSnd" title="Silenciar" aria-label="Silenciar" type="button" style="display:none"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+          </div>
+          <div id="marco">
+            <canvas id="mesa" width="360" height="560" tabindex="0" role="img" aria-label="Mesa de ping pong. Con teclado: flechas izquierda y derecha."></canvas>
+            <div class="hint" id="hint">Arrastra para mover, o usa las flechas</div>
+          </div>
+        </div>
+      </div>
+      <aside class="lado" aria-label="Más juegos"></aside>
     </div>
 
-    <div class="escena">
-      <canvas id="mesa" width="360" height="560"></canvas>
-      <div class="hint" id="hint">🕹️ Arrastra para mover · o usa ← →</div>
-    </div>
+    <div class="anuncio">Espacio para anuncio</div>
   </main>
 
-  <footer class="pie"></footer>
-
-  <!-- Inicio -->
-  <div class="ov on" id="ovInicio"><div class="modal">
-    <h2>🏓 Ping Pong</h2>
-    <div class="como">Mueve tu paleta (abajo) y devuelve la bola. <b>Pega con la orilla</b> para mandar ángulos. Cada rally va más rápido. Primero a <b>7</b> gana.</div>
-    <div class="pick-lbl">🎮 Modo</div>
-    <div class="opts" id="modos">
-      <div class="opt on" data-m="clasico">🎯 Clásico<br><small>vista cenital</small></div>
-      <div class="opt" data-m="estadio">🏟️ Estadio<br><small>1ª persona</small></div>
-    </div>
-    <div class="pick-lbl">🎽 Tú representas a</div>
-    <div class="paises" id="paisesTu"></div>
-    <div class="pick-lbl">🆚 Tu rival</div>
-    <div class="paises" id="paisesRival"></div>
-    <div class="pick-lbl">Dificultad</div>
-    <div class="opts" id="difs">
-      <div class="opt" data-d="0">🟢 Fácil</div>
-      <div class="opt on" data-d="1">🟡 Normal</div>
-      <div class="opt" data-d="2">🔴 Difícil</div>
-    </div>
-    <label class="snd-row"><input type="checkbox" id="chkSnd" checked> 🔊 Sonido de estadio</label>
-    <button class="btn" id="btnStart">▶ ¡A jugar!</button>
-  </div></div>
-
-  <!-- Fin -->
-  <div class="ov" id="ovFin"><div class="modal">
-    <h2 id="finTit"></h2>
-    <p id="finTxt"></p>
-    <button class="btn" id="btnOtra">🔄 Otra</button>
-    <button class="btn sec" id="btnShare">📤 Compartir</button>
-  </div></div>
+  <footer class="pie"><a href="/">Volver a Cascarita</a> · <a href="/aprende/como-jugar/">Cómo jugar</a></footer>
 
   <script src="../assets/hub.js"></script>
-  <script src="/assets/marco.js" data-sinabajo></script>
+  <script src="/assets/marco.js"></script>
+  <script src="../assets/juego.js" data-sigue="munchies,toques,penales,basquet"></script>
   <script>
   (function () {
     const $ = id => document.getElementById(id);
@@ -126,6 +118,18 @@
     const DIF3 = [{ ai: 0.95, err: 0.34, falla: 0.26 }, { ai: 1.35, err: 0.2, falla: 0.13 }, { ai: 1.85, err: 0.09, falla: 0.05 }];
     const HOR = H * 0.34, SUELO = H * 0.99;
     let ctx = null, DPR = 1;
+    // Dibujo: colores de las mesas del kit, arenas del modo Estadio (una por dificultad) y efectos
+    const LETRA = '"Lilita One","Arial Black",sans-serif';
+    const MESA = { clasico: { a: "#267ca8", b: "#16496a", l: "#d6efff" }, club: { a: "#258c69", b: "#145343", l: "#e0fff1" }, pro: { a: "#455b9b", b: "#29345b", l: "#e6edff" }, legend: { a: "#61502f", b: "#382b20", l: "#ffd36a" } };
+    const ARENA = [
+      { img: "comunidad", mesa: "club", acento: "#49dc96", caja: [127, 128.5, 106, 23] },
+      { img: "pro", mesa: "pro", acento: "#ff566c", caja: [103, 43.5, 154, 25] },
+      { img: "campeones", mesa: "legend", acento: "#ffce57", caja: [103, 43.5, 154, 25] },
+    ];
+    const GRADA = 189;   // alto de las gradas en el lienzo (llegan al horizonte)
+    const IMG = {};
+    ["comunidad", "pro", "campeones", "fx"].forEach(n => { const i = new Image(); i.onload = () => { if (!st.jugando && ctx) render(); }; i.src = "/pingpong/img/" + (n === "fx" ? "fx.png" : "grada-" + n + ".webp"); IMG[n] = i; });
+    const efectos = [], visto = { tu: 0, ai: 0, pts: 0 };
 
     const st = {
       jugando: false, pPts: 0, aiPts: 0, espera: 0, tPrev: 0, raf: 0, flashTu: 0, flashAI: 0,
@@ -160,11 +164,9 @@
     function finDelJuego() {
       st.jugando = false; cancelAnimationFrame(st.raf); ambStop();
       const gano = st.pPts > st.aiPts, margen = Math.abs(st.pPts - st.aiPts);
-      $("finTit").textContent = gano ? "¡" + st.paisTu.n + " gana! 🏆" : "Perdiste 😅";
-      $("finTxt").innerHTML = "<b>" + st.pPts + " — " + st.aiPts + "</b> · " + st.paisTu.n + " vs " + st.paisRival.n + " · " + (gano ? (margen >= 5 ? "¡paliza!" : "bien jugado.") : "la revancha te espera.");
       const puntaje = Math.max(0, Math.min(1000, st.pPts * 60 + (gano ? 250 : 0) + (gano ? margen * 30 : 0)));
       try { Cascarita.guardarResultado("pingpong", { puntaje, gano }); } catch (e) {}
-      $("ovFin").classList.add("on");
+      pantallaFin(gano, margen);
     }
 
     // ================= MODO CLÁSICO (2D cenital) =================
@@ -196,25 +198,66 @@
     function rr(x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
     function paleta2D(x, yc, col, flash, abajo) {
       const hw = 13, hh = 20, hy = abajo ? yc + PH / 2 - 2 : yc - PH / 2 - hh + 2;
-      ctx.fillStyle = "#6f4420"; rr(x - hw / 2, hy, hw, hh, 4); ctx.fill();
-      ctx.fillStyle = flash ? "#fff" : col[0]; rr(x - PW / 2, yc - PH / 2, PW, PH, PH / 2); ctx.fill();
-      ctx.lineWidth = 2.5; ctx.strokeStyle = col[1]; rr(x - PW / 2, yc - PH / 2, PW, PH, PH / 2); ctx.stroke();
-      ctx.fillStyle = "rgba(255,255,255,.18)"; rr(x - PW / 2 + 4, yc - PH / 2 + 2, PW - 8, PH * 0.38, PH * 0.19); ctx.fill();
+      ctx.lineWidth = 2.5; ctx.strokeStyle = "#101c27";
+      ctx.fillStyle = "#e3ad70"; rr(x - hw / 2, hy, hw, hh, 4); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "rgba(170,105,57,.55)"; ctx.fillRect(x - 1, hy + 3, 2, hh - 6);
+      ctx.lineWidth = 3; ctx.fillStyle = flash ? "#fff" : col[0]; rr(x - PW / 2, yc - PH / 2, PW, PH, PH / 2); ctx.fill(); ctx.stroke();
+      ctx.lineWidth = 2; ctx.strokeStyle = col[1]; rr(x - PW / 2 + 3, yc - PH / 2 + 3, PW - 6, PH - 6, (PH - 6) / 2); ctx.stroke();
+      ctx.fillStyle = "rgba(255,255,255,.28)"; rr(x - PW / 2 + 9, yc - PH / 2 + 4, PW * .42, 3, 1.5); ctx.fill();
+    }
+    // Bola del kit: blanca con sombra azulada, contorno oscuro y brillo
+    function bola(x, y, r) {
+      ctx.fillStyle = "rgba(0,0,0,.22)"; ctx.beginPath(); ctx.arc(x + r * .3, y + r * .45, r, 0, 7); ctx.fill();
+      ctx.fillStyle = "#13232d"; ctx.beginPath(); ctx.arc(x, y, r + Math.max(1, r * .16), 0, 7); ctx.fill();
+      const g = ctx.createRadialGradient(x - r * .35, y - r * .35, r * .1, x, y, r); g.addColorStop(0, "#ffffff"); g.addColorStop(.6, "#eef6f8"); g.addColorStop(1, "#a9c6d0");
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill();
+      ctx.fillStyle = "rgba(255,255,255,.95)"; ctx.beginPath(); ctx.ellipse(x - r * .38, y - r * .42, r * .3, r * .2, -.6, 0, 7); ctx.fill();
+    }
+    // La red como en el kit: malla clara sobre fondo oscuro, cinta blanca y postes
+    function red(x1, x2, yb, alto) {
+      ctx.fillStyle = "rgba(20,35,46,.78)"; ctx.fillRect(x1, yb - alto, x2 - x1, alto);
+      ctx.strokeStyle = "rgba(196,215,227,.5)"; ctx.lineWidth = 1; ctx.beginPath();
+      const paso = Math.max(3, alto * .5);
+      for (let x = x1 + paso; x < x2; x += paso) { ctx.moveTo(x, yb - alto); ctx.lineTo(x, yb); }
+      for (let y = yb - alto + paso; y < yb; y += paso) { ctx.moveTo(x1, y); ctx.lineTo(x2, y); }
+      ctx.stroke();
+      ctx.fillStyle = "#f1faff"; ctx.fillRect(x1, yb - alto - Math.max(1.5, alto * .18), x2 - x1, Math.max(1.5, alto * .18));
+      ctx.fillStyle = "#8399aa"; const pw = Math.max(3, alto * .45); ctx.fillRect(x1 - pw, yb - alto * 1.3, pw, alto * 1.3); ctx.fillRect(x2, yb - alto * 1.3, pw, alto * 1.3);
+    }
+    // Efectos del kit (golpe, punto, remate): 8 cuadros en 0.35 s; solo vista, salen de lo que ya pasó en el juego
+    function efecto(fila, x, y, tam) { efectos.push({ fila, x, y, tam, t0: performance.now() }); if (efectos.length > 8) efectos.shift(); }
+    function pintaEfectos() {
+      const fx = IMG.fx, ahora = performance.now();
+      for (let i = efectos.length - 1; i >= 0; i--) {
+        const e = efectos[i], k = Math.floor((ahora - e.t0) / 44);
+        if (k >= 8) { efectos.splice(i, 1); continue; }
+        if (fx.complete && fx.naturalWidth) ctx.drawImage(fx, k * 160, e.fila * 160, 160, 160, e.x - e.tam / 2, e.y - e.tam / 2, e.tam, e.tam);
+      }
+    }
+    function vigila(dondeTu, dondeAI, dondePunto, rapido) {
+      if (st.flashTu > visto.tu + .01) { efecto(rapido ? 2 : 0, dondeTu[0], dondeTu[1], dondeTu[2]); }
+      if (st.flashAI > visto.ai + .01) efecto(0, dondeAI[0], dondeAI[1], dondeAI[2]);
+      if (st.pPts > visto.pts) efecto(1, dondePunto[0], dondePunto[1], dondePunto[2]);
+      visto.tu = st.flashTu; visto.ai = st.flashAI; visto.pts = st.pPts;
     }
     function render2D() {
-      ctx.clearRect(0, 0, W, H); ctx.fillStyle = "#12496b"; ctx.fillRect(0, 0, W, H);
-      ctx.strokeStyle = "rgba(255,255,255,.5)"; ctx.lineWidth = 2; ctx.strokeRect(10, 10, W - 20, H - 20);
-      ctx.setLineDash([2, 10]); ctx.beginPath(); ctx.moveTo(W / 2, 12); ctx.lineTo(W / 2, H - 12); ctx.stroke(); ctx.setLineDash([]);
-      ctx.fillStyle = "rgba(255,255,255,.14)"; ctx.fillRect(10, H / 2 - 4, W - 20, 8);
-      ctx.setLineDash([6, 4]); ctx.beginPath(); ctx.moveTo(10, H / 2); ctx.lineTo(W - 10, H / 2); ctx.stroke(); ctx.setLineDash([]);
-      ctx.fillStyle = "rgba(255,255,255,.08)"; ctx.font = "900 92px system-ui,sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      const M = MESA.clasico;
+      ctx.clearRect(0, 0, W, H);
+      const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, M.a); g.addColorStop(.5, M.b); g.addColorStop(1, M.a); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      ctx.strokeStyle = M.l; ctx.lineWidth = 3; ctx.strokeRect(10, 10, W - 20, H - 20);
+      ctx.globalAlpha = .6; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(W / 2, 12); ctx.lineTo(W / 2, H - 12); ctx.stroke(); ctx.globalAlpha = 1;
+      ctx.strokeStyle = "rgba(255,255,255,.2)"; ctx.lineWidth = 4; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(28, 26); ctx.lineTo(118, 26); ctx.stroke(); ctx.lineCap = "butt";
+      ctx.fillStyle = "rgba(255,255,255,.1)"; ctx.font = "96px " + LETRA; ctx.textAlign = "center"; ctx.textBaseline = "middle";
       ctx.fillText(st.aiPts, W / 2, H * 0.28); ctx.fillText(st.pPts, W / 2, H * 0.72);
-      st.trail.forEach((p, i) => { ctx.fillStyle = "rgba(255,214,102," + (i / st.trail.length * 0.35) + ")"; ctx.beginPath(); ctx.arc(p[0], p[1], R * 0.8, 0, 7); ctx.fill(); });
+      red(6, W - 6, H / 2 + 5, 10);
+      st.trail.forEach((p, i) => { ctx.fillStyle = "rgba(255,255,255," + (i / st.trail.length * 0.2) + ")"; ctx.beginPath(); ctx.arc(p[0], p[1], R * (0.35 + 0.5 * i / st.trail.length), 0, 7); ctx.fill(); });
       paleta2D(st.aiX, PY_AI, st.paisRival.c, st.flashAI > 0, false);
       paleta2D(st.pX, PY_TU, st.paisTu.c, st.flashTu > 0, true);
-      ctx.fillStyle = "#fff2c2"; ctx.beginPath(); ctx.arc(st.ballX, st.ballY, R, 0, 7); ctx.fill();
-      ctx.fillStyle = "#ffb23e"; ctx.beginPath(); ctx.arc(st.ballX - R * .3, st.ballY - R * .3, R * .45, 0, 7); ctx.fill();
-      if (st.espera > 0) { ctx.fillStyle = "rgba(255,255,255,.85)"; ctx.font = "800 15px system-ui,sans-serif"; ctx.fillText("¡Servicio!", W / 2, H / 2 - 26); }
+      bola(st.ballX, st.ballY, R);
+      vigila([st.pX, PY_TU - PH / 2, 92], [st.aiX, PY_AI + PH / 2, 70], [W / 2, H * 0.72, 150], Math.hypot(st.vx, st.vy) > MAX * 0.9);
+      pintaEfectos();
+      if (st.espera > 0) { ctx.fillStyle = "#fff"; ctx.font = "20px " + LETRA; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("¡Servicio!", W / 2, H / 2 - 30); }
+      ctx.textBaseline = "alphabetic";
     }
 
     // ================= MODO ESTADIO (pseudo-3D, 1ª persona) =================
@@ -254,57 +297,60 @@
     function paletaFP(xN, zN, col, flash, esTu) {
       const p = proj(xN, 0, zN), w = (esTu ? 158 : 62) * p.s, h = (esTu ? 27 : 12) * p.s;
       const hh = (esTu ? 36 : 14) * p.s, hw = (esTu ? 21 : 9) * p.s, hy = esTu ? p.y + h / 2 : p.y - h / 2 - hh;
-      ctx.fillStyle = "#6f4420"; rr(p.x - hw / 2, hy, hw, hh, 4 * p.s); ctx.fill();
-      ctx.fillStyle = flash ? "#fff" : col[0]; rr(p.x - w / 2, p.y - h / 2, w, h, h / 2); ctx.fill();
-      ctx.lineWidth = Math.max(1, 2.5 * p.s); ctx.strokeStyle = col[1]; rr(p.x - w / 2, p.y - h / 2, w, h, h / 2); ctx.stroke();
-      ctx.fillStyle = "rgba(255,255,255,.16)"; rr(p.x - w / 2 + 4 * p.s, p.y - h / 2 + 2 * p.s, w - 8 * p.s, h * 0.4, h * 0.2); ctx.fill();
+      ctx.strokeStyle = "#101c27"; ctx.lineWidth = Math.max(1.2, 3 * p.s);
+      ctx.fillStyle = "#e3ad70"; rr(p.x - hw / 2, hy, hw, hh, 4 * p.s); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = flash ? "#fff" : col[0]; rr(p.x - w / 2, p.y - h / 2, w, h, h / 2); ctx.fill(); ctx.stroke();
+      ctx.lineWidth = Math.max(1, 2.2 * p.s); ctx.strokeStyle = col[1]; rr(p.x - w / 2 + 3.5 * p.s, p.y - h / 2 + 3.5 * p.s, w - 7 * p.s, h - 7 * p.s, (h - 7 * p.s) / 2); ctx.stroke();
+      ctx.fillStyle = "rgba(255,255,255,.26)"; rr(p.x - w / 2 + 10 * p.s, p.y - h / 2 + 4.5 * p.s, w * .4, 3.5 * p.s, 1.7 * p.s); ctx.fill();
     }
     function fondoEstadio() {
-      // Noche de estadio
-      const g = ctx.createLinearGradient(0, 0, 0, HOR + 20); g.addColorStop(0, "#070f18"); g.addColorStop(1, "#102135"); ctx.fillStyle = g; ctx.fillRect(0, 0, W, HOR + 20);
-      // Torres de luz con haz que se aviva al anotar
-      [0.13, 0.87].forEach(fx => {
-        const lx = W * fx;
-        const gg = ctx.createRadialGradient(lx, 6, 2, lx, 6, 120); gg.addColorStop(0, "rgba(255,250,210," + (0.11 + st.crowd * 0.16) + ")"); gg.addColorStop(1, "rgba(255,250,210,0)");
-        ctx.fillStyle = gg; ctx.beginPath(); ctx.moveTo(lx, 4); ctx.lineTo(lx - 52, HOR); ctx.lineTo(lx + 52, HOR); ctx.closePath(); ctx.fill();
-        ctx.fillStyle = "#0b1622"; ctx.fillRect(lx - 17, 0, 34, 11);
-        for (let k = 0; k < 4; k++) { ctx.fillStyle = "rgba(255,250,220,.95)"; ctx.beginPath(); ctx.arc(lx - 11 + k * 7, 5, 2.4, 0, 7); ctx.fill(); }
-      });
-      // Gradas: 4 niveles de público, brillo pulsa con la afición
-      const filas = ["#182838", "#1c2f43", "#213850", "#26415c"];
-      for (let f = 0; f < 4; f++) {
-        const y = HOR - 68 + f * 14, hgt = 13; ctx.fillStyle = filas[f]; ctx.fillRect(0, y, W, hgt);
-        for (let x = 5; x < W; x += 7) { const br = clamp(0.16 + 0.4 * Math.abs(Math.sin(x * 0.8 + f * 1.7)) + st.crowd * 0.5, 0, 1); const tint = 150 + (st.crowd * 95 | 0); ctx.fillStyle = "rgba(" + tint + ",162,182," + br + ")"; ctx.beginPath(); ctx.arc(x + (f % 2) * 3, y + hgt * 0.5, 2.1, 0, 7); ctx.fill(); }
-      }
-      // Valla LED con patrocinio
-      const ledY = HOR - 6; ctx.fillStyle = "#0a1420"; ctx.fillRect(0, ledY, W, 9);
-      ctx.fillStyle = "rgba(120,235,150," + (0.45 + st.crowd * 0.45) + ")"; ctx.font = "800 8px system-ui,sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-      for (let x = 40; x < W; x += 100) ctx.fillText("⚽ CASCARITA", x, ledY + 4);
-      // Jumbotrón con el marcador
-      const jw = 78, jx = W / 2 - jw / 2, jy = 15; ctx.fillStyle = "#050c14"; rr(jx, jy, jw, 28, 5); ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = "rgba(120,150,180,.5)"; rr(jx, jy, jw, 28, 5); ctx.stroke();
-      ctx.fillStyle = "#ffcf5a"; ctx.font = "900 16px system-ui,sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(st.aiPts + " - " + st.pPts, W / 2, jy + 14);
+      const A = ARENA[dif], g1 = IMG[A.img];
+      // Gradas de la arena; la afición se enciende al anotar
+      if (g1.complete && g1.naturalWidth) ctx.drawImage(g1, 0, 0, W, GRADA); else { ctx.fillStyle = "#14252e"; ctx.fillRect(0, 0, W, GRADA); }
+      if (st.crowd > 0.02) { ctx.save(); ctx.globalCompositeOperation = "lighter"; ctx.globalAlpha = st.crowd * 0.22; ctx.fillStyle = A.acento; ctx.fillRect(0, 0, W, GRADA); ctx.restore(); }
+      // El marcador va en la pizarra de la arena
+      const c = A.caja; ctx.fillStyle = "#101c27"; rr(c[0], c[1], c[2], c[3], 5); ctx.fill();
+      ctx.fillStyle = A.acento; ctx.font = "19px " + LETRA; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(st.aiPts + " - " + st.pPts, c[0] + c[2] / 2, c[1] + c[3] / 2 + 1);
       ctx.textBaseline = "alphabetic";
-      // Piso oscuro bajo el horizonte
-      ctx.fillStyle = "#0a1622"; ctx.fillRect(0, HOR + 16, W, H - (HOR + 16));
+      // Piso con rejilla en perspectiva y luz del color de la arena
+      const g = ctx.createLinearGradient(0, GRADA, 0, H); g.addColorStop(0, "#0e1a21"); g.addColorStop(1, "#1a2e3a"); ctx.fillStyle = g; ctx.fillRect(0, GRADA, W, H - GRADA);
+      const luz = ctx.createRadialGradient(W / 2, H * .72, 10, W / 2, H * .72, W * .8); luz.addColorStop(0, A.acento + "38"); luz.addColorStop(1, A.acento + "00"); ctx.fillStyle = luz; ctx.fillRect(0, GRADA, W, H - GRADA);
+      ctx.strokeStyle = "rgba(200,225,235,.09)"; ctx.lineWidth = 1; ctx.beginPath();
+      for (let k = -8; k <= 8; k++) { const a = proj(k * .5, 0, 1), b = proj(k * .5, 0, 0); ctx.moveTo(a.x, a.y); ctx.lineTo(a.x + (b.x - a.x) * 1.4, a.y + (b.y - a.y) * 1.4); }
+      [1, .8, .6, .4, .22, .08].forEach(z => { const y = proj(0, 0, z).y; ctx.moveTo(0, y); ctx.lineTo(W, y); });
+      ctx.stroke();
     }
     function render3D() {
       const dx = st.shake > 0 ? (Math.random() * 2 - 1) * 4 : 0, dy = st.shake > 0 ? (Math.random() * 2 - 1) * 4 : 0;
+      const M = MESA[ARENA[dif].mesa];
       ctx.clearRect(0, 0, W, H); ctx.save(); ctx.translate(dx, dy);
       fondoEstadio();
       const nl = proj(-1, 0, 0), nr = proj(1, 0, 0), fl = proj(-1, 0, 1), fr = proj(1, 0, 1);
-      ctx.fillStyle = "#124a6d"; ctx.beginPath(); ctx.moveTo(nl.x, nl.y); ctx.lineTo(nr.x, nr.y); ctx.lineTo(fr.x, fr.y); ctx.lineTo(fl.x, fl.y); ctx.closePath(); ctx.fill();
-      ctx.strokeStyle = "rgba(255,255,255,.6)"; ctx.lineWidth = 2; ctx.stroke();
-      const cn = proj(0, 0, 0), cf = proj(0, 0, 1); ctx.setLineDash([4, 9]); ctx.beginPath(); ctx.moveTo(cn.x, cn.y); ctx.lineTo(cf.x, cf.y); ctx.stroke(); ctx.setLineDash([]);
-      const nlz = proj(-1, 0, 0.5), nrz = proj(1, 0, 0.5), nlt = proj(-1, 0.13, 0.5), nrt = proj(1, 0.13, 0.5);
-      ctx.fillStyle = "rgba(255,255,255,.16)"; ctx.beginPath(); ctx.moveTo(nlz.x, nlz.y); ctx.lineTo(nrz.x, nrz.y); ctx.lineTo(nrt.x, nrt.y); ctx.lineTo(nlt.x, nlt.y); ctx.closePath(); ctx.fill();
-      ctx.strokeStyle = "rgba(255,255,255,.5)"; ctx.beginPath(); ctx.moveTo(nlt.x, nlt.y); ctx.lineTo(nrt.x, nrt.y); ctx.stroke();
+      const cuad = (a, b, c, d) => { ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.lineTo(c.x, c.y); ctx.lineTo(d.x, d.y); ctx.closePath(); };
+      // Mesa: canto oscuro, superficie con degradado, líneas del color del kit
+      ctx.fillStyle = "#101c27"; cuad({ x: nl.x - 4, y: nl.y + 6 }, { x: nr.x + 4, y: nr.y + 6 }, { x: fr.x + 3, y: fr.y - 3 }, { x: fl.x - 3, y: fl.y - 3 }); ctx.fill();
+      const gm = ctx.createLinearGradient(0, fl.y, 0, nl.y); gm.addColorStop(0, M.a); gm.addColorStop(1, M.b); ctx.fillStyle = gm; cuad(nl, nr, fr, fl); ctx.fill();
+      ctx.strokeStyle = M.l; ctx.lineWidth = 2.5; cuad(proj(-.97, 0, .012), proj(.97, 0, .012), proj(.97, 0, .985), proj(-.97, 0, .985)); ctx.stroke();
+      const cn = proj(0, 0, 0.012), cf = proj(0, 0, 0.985); ctx.globalAlpha = .6; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(cn.x, cn.y); ctx.lineTo(cf.x, cf.y); ctx.stroke(); ctx.globalAlpha = 1;
+      ctx.strokeStyle = "rgba(255,255,255,.2)"; ctx.lineWidth = 3; ctx.lineCap = "round"; const b1 = proj(-.8, 0, .93), b2 = proj(-.35, 0, .93); ctx.beginPath(); ctx.moveTo(b1.x, b1.y); ctx.lineTo(b2.x, b2.y); ctx.stroke(); ctx.lineCap = "butt";
       paletaFP(st.aX, Z_AI, st.paisRival.c, st.flashAI > 0, false);
-      const sh = proj(st.bx, 0, st.bz); ctx.fillStyle = "rgba(0,0,0,.3)"; ctx.beginPath(); ctx.ellipse(sh.x, sh.y, 8 * sh.s, 3.4 * sh.s, 0, 0, 7); ctx.fill();
-      st.trail3.forEach((p, i) => { const q = proj(p[0], alturaDe(p[1]), p[1]); ctx.fillStyle = "rgba(255,214,102," + (i / st.trail3.length * 0.28) + ")"; ctx.beginPath(); ctx.arc(q.x, q.y, R * q.s * 0.85, 0, 7); ctx.fill(); });
-      const b = proj(st.bx, alturaDe(st.bz), st.bz); ctx.fillStyle = "#fff2c2"; ctx.beginPath(); ctx.arc(b.x, b.y, R * b.s, 0, 7); ctx.fill(); ctx.fillStyle = "#ffb23e"; ctx.beginPath(); ctx.arc(b.x - R * b.s * .3, b.y - R * b.s * .3, R * b.s * .45, 0, 7); ctx.fill();
+      const nlz = proj(-1.03, 0, 0.5), nrz = proj(1.03, 0, 0.5), alto = (H * 0.34) * nlz.s * 0.13;
+      const atras = st.bz > 0.5;   // la bola de allá se ve detrás de la red
+      const sh = proj(st.bx, 0, st.bz), b = proj(st.bx, alturaDe(st.bz), st.bz);
+      const pintaBola = () => {
+        ctx.fillStyle = "rgba(0,0,0,.3)"; ctx.beginPath(); ctx.ellipse(sh.x, sh.y, 8 * sh.s, 3.4 * sh.s, 0, 0, 7); ctx.fill();
+        st.trail3.forEach((p, i) => { const q = proj(p[0], alturaDe(p[1]), p[1]); ctx.fillStyle = "rgba(255,255,255," + (i / st.trail3.length * 0.16) + ")"; ctx.beginPath(); ctx.arc(q.x, q.y, R * q.s * (0.35 + 0.5 * i / st.trail3.length), 0, 7); ctx.fill(); });
+        bola(b.x, b.y, R * b.s);
+      };
+      if (atras) pintaBola();
+      red(nlz.x, nrz.x, nlz.y, alto);
+      if (!atras) pintaBola();
       paletaFP(st.tX, Z_TU, st.paisTu.c, st.flashTu > 0, true);
       st.sparks.forEach(s => { ctx.fillStyle = "rgba(255,220,120," + clamp(s.life * 3.2, 0, 1) + ")"; ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, 7); ctx.fill(); });
-      if (st.espera > 0) { ctx.fillStyle = "rgba(255,255,255,.9)"; ctx.font = "800 15px system-ui,sans-serif"; ctx.textAlign = "center"; ctx.fillText("¡Servicio!", W / 2, HOR + 34); }
+      const pt = proj(st.tX, 0, Z_TU), pa = proj(st.aX, 0, Z_AI);
+      vigila([pt.x, pt.y - 10, 150], [pa.x, pa.y, 60], [W / 2, HOR + 120, 170], Math.abs(st.dvz) > VZMAX * 0.9);
+      pintaEfectos();
+      if (st.espera > 0) { ctx.fillStyle = "#fff"; ctx.font = "20px " + LETRA; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("¡Servicio!", W / 2, HOR + 40); ctx.textBaseline = "alphabetic"; }
       ctx.restore();
       if (st.flashScreen > 0) { ctx.fillStyle = "rgba(255,255,255," + st.flashScreen * 0.5 + ")"; ctx.fillRect(0, 0, W, H); st.flashScreen -= 0.03; }
     }
@@ -325,14 +371,14 @@
       if (modo === "estadio" && sonidoOn) { audioInit(); ambStart(); }
       $("btnSnd").style.display = (modo === "estadio") ? "" : "none";
       if (modo === "clasico") saque2D(Math.random() < 0.5 ? "tu" : "ai"); else saque3D(Math.random() < 0.5 ? "tu" : "ai");
-      $("ovInicio").classList.remove("on"); $("ovFin").classList.remove("on"); $("hint").style.opacity = "1";
+      quitarPantalla(); $("hint").style.opacity = "1"; requestAnimationFrame(Juego.encuadra);
       cancelAnimationFrame(st.raf); st.raf = requestAnimationFrame(loop);
     }
     function compartir() {
       const donde = modo === "estadio" ? " (modo Estadio 🏟️)" : "";
       const txt = "🏓 Con " + st.paisTu.n + " le " + (st.pPts > st.aiPts ? "gané" : "perdí") + " a " + st.paisRival.n + " " + st.pPts + "-" + st.aiPts + " en el Ping Pong de Cascarita" + donde + ". ¿Le ganas?";
       if (navigator.share) navigator.share({ text: txt }).catch(() => {});
-      else { try { navigator.clipboard.writeText(txt); $("btnShare").textContent = "¡Copiado! 📋"; } catch (e) {} }
+      else { try { navigator.clipboard.writeText(txt); $("btnShare").textContent = "Copiado"; } catch (e) {} }
     }
 
     // ---- Entrada + UI ----
@@ -345,23 +391,79 @@
       const set = (e, v) => { const k = e.key.toLowerCase(); if (k === "arrowleft" || k === "a") { keys.l = v; e.preventDefault(); } else if (k === "arrowright" || k === "d") { keys.r = v; e.preventDefault(); } else return; if (v) { ptrX = null; $("hint").style.opacity = "0"; } };
       window.addEventListener("keydown", e => set(e, true)); window.addEventListener("keyup", e => set(e, false));
     }
-    function initCanvas() { const c = $("mesa"); try { ctx = c.getContext("2d"); } catch (_) { ctx = null; } if (!ctx) return; DPR = Math.min(window.devicePixelRatio || 1, 2); c.width = W * DPR; c.height = H * DPR; ctx.scale(DPR, DPR); }
+    function initCanvas() { const c = $("mesa"); try { ctx = c.getContext("2d"); } catch (_) { ctx = null; } if (!ctx) return; DPR = Math.min(3, (window.devicePixelRatio || 1) * Math.max(1, Math.max(c.clientWidth, Math.min(innerWidth, (innerHeight - 74) * W / H)) / W)); c.width = W * DPR; c.height = H * DPR; ctx.scale(DPR, DPR); }
     function pintarPaises(cont, getSel, setSel) {
-      cont.innerHTML = PAISES.map((p, i) => '<button class="pais' + (i === getSel() ? " on" : "") + '" data-i="' + i + '" type="button"><img src="' + bandera(p.iso) + '" alt="" loading="lazy"><span>' + p.n + "</span></button>").join("");
-      cont.querySelectorAll(".pais").forEach(el => el.addEventListener("click", () => { setSel(+el.getAttribute("data-i")); cont.querySelectorAll(".pais").forEach(x => x.classList.toggle("on", x === el)); }));
+      cont.innerHTML = PAISES.map((p, i) => '<button class="pais' + (i === getSel() ? " on" : "") + '" data-i="' + i + '" type="button" aria-pressed="' + (i === getSel()) + '"><img src="' + bandera(p.iso) + '" alt="" loading="lazy">' + p.n + "</button>").join("");
+      cont.querySelectorAll(".pais").forEach(el => el.addEventListener("click", () => { setSel(+el.getAttribute("data-i")); cont.querySelectorAll(".pais").forEach(x => { x.classList.toggle("on", x === el); x.setAttribute("aria-pressed", x === el); }); }));
+      const sel = cont.querySelector(".pais.on"); if (sel) cont.scrollLeft = Math.max(0, sel.offsetLeft - cont.clientWidth / 2 + sel.offsetWidth / 2);
     }
     function selector(cont, attr, onPick) { cont.querySelectorAll(".opt").forEach(el => el.addEventListener("click", () => { onPick(el.getAttribute(attr)); cont.querySelectorAll(".opt").forEach(x => x.classList.toggle("on", x === el)); })); }
 
+    function quitarPantalla() { const p = document.querySelector(".pantalla"); if (p) p.remove(); }
+    function pantalla(id, html) {
+      quitarPantalla();
+      const p = document.createElement("div");
+      p.className = "pantalla"; p.id = id; p.innerHTML = html;
+      $("marco").appendChild(p);
+      return p;
+    }
+    const on = (v, w) => v === w ? " on" : "";
+    const NOM_MODO = { clasico: "Clásico", estadio: "Estadio" }, NOM_DIF = ["Fácil", "Normal", "Difícil"];
+    // El marcador muestra el partido elegido desde antes de jugar
+    function previa() { const t = PAISES[selTu], r = PAISES[selRival]; $("flagTu").src = bandera(t.iso); $("nomTu").textContent = t.n; $("flagAI").src = bandera(r.iso); $("nomAI").textContent = r.n; }
+    function pantallaInicio() {
+      const t = PAISES[selTu], r = PAISES[selRival];
+      previa(); if (ctx) render();
+      pantalla("pantallaInicio",
+        '<span class="sello libre">Contra la máquina</span>' +
+        "<h2>Primero a 7</h2>" +
+        "<p>Mueve tu paleta y devuelve la bola. Pega con la orilla para mandar ángulos: cada rally va más rápido.</p>" +
+        '<div class="duelo"><img src="' + bandera(t.iso) + '" alt="">' + t.n + '<span class="vs">vs</span>' + r.n + '<img src="' + bandera(r.iso) + '" alt=""></div>' +
+        '<div class="ajuste">' + NOM_MODO[modo] + " · " + NOM_DIF[dif] + "</div>" +
+        '<button class="b" id="btnStart" type="button">A jugar</button>' +
+        '<button class="otro" id="btnAjustes" type="button">Cambiar país, modo o dificultad</button>');
+      $("btnStart").addEventListener("click", iniciar);
+      $("btnAjustes").addEventListener("click", pantallaAjustes);
+    }
+    function pantallaAjustes() {
+      pantalla("pantallaAjustes",
+        '<div class="ops">' +
+          '<span class="et">Modo</span><div class="opts" id="modos">' +
+            '<button class="opt' + on(modo, "clasico") + '" data-m="clasico" type="button">Clásico<small>vista de arriba</small></button>' +
+            '<button class="opt' + on(modo, "estadio") + '" data-m="estadio" type="button">Estadio<small>en primera persona</small></button></div>' +
+          '<span class="et">Tú representas a</span><div class="paises" id="paisesTu"></div>' +
+          '<span class="et">Tu rival</span><div class="paises" id="paisesRival"></div>' +
+          '<span class="et">Dificultad</span><div class="opts" id="difs">' +
+            '<button class="opt' + on(dif, 0) + '" data-d="0" type="button">Fácil</button>' +
+            '<button class="opt' + on(dif, 1) + '" data-d="1" type="button">Normal</button>' +
+            '<button class="opt' + on(dif, 2) + '" data-d="2" type="button">Difícil</button></div>' +
+        "</div>" +
+        '<label class="snd-row"><input type="checkbox" id="chkSnd"' + (sonidoOn ? " checked" : "") + "> Sonido de estadio</label>" +
+        '<button class="b" id="btnListo" type="button">Listo</button>');
+      pintarPaises($("paisesTu"), () => selTu, i => { selTu = i; previa(); });
+      pintarPaises($("paisesRival"), () => selRival, i => { selRival = i; previa(); });
+      selector($("modos"), "data-m", m => { modo = m; if (ctx) render(); });
+      selector($("difs"), "data-d", d => { dif = +d; if (ctx) render(); });
+      $("chkSnd").addEventListener("change", e => { sonidoOn = e.target.checked; });
+      $("btnListo").addEventListener("click", pantallaInicio);
+    }
+    function pantallaFin(gano, margen) {
+      const sig = Juego.siguiente(), cara = gano ? (margen >= 5 ? "celebrar" : "trofeo") : (margen <= 2 ? "listo" : "agotado");
+      pantalla("pantallaFin",
+        '<img src="/assets/cascara/' + cara + '.webp" alt="" width="112" height="112">' +
+        '<span class="sello libre">' + st.paisTu.n + " vs " + st.paisRival.n + "</span>" +
+        "<h2>" + (gano ? "¡" + st.paisTu.n + " gana!" : "Perdiste") + "</h2>" +
+        '<div class="puntos">' + st.pPts + '<span class="g">-</span>' + st.aiPts + "</div>" +
+        "<p>" + (gano ? (margen >= 5 ? "¡Paliza!" : "Bien jugado.") : "La revancha te espera.") + "</p>" +
+        '<div class="acciones"><button class="b" id="btnOtra" type="button">Otra</button><button class="b s" id="btnShare" type="button">Compartir</button></div>' +
+        (sig ? '<a class="otro" href="' + sig.href + '">Sigue con ' + sig.nombre + "</a>" : ""));
+      $("btnOtra").addEventListener("click", () => { ambStop(); pantallaInicio(); });
+      $("btnShare").addEventListener("click", compartir);
+    }
+
     initCanvas(); initInput();
-    pintarPaises($("paisesTu"), () => selTu, i => selTu = i);
-    pintarPaises($("paisesRival"), () => selRival, i => selRival = i);
-    selector($("modos"), "data-m", m => modo = m);
-    selector($("difs"), "data-d", d => dif = +d);
-    $("chkSnd").addEventListener("change", e => { sonidoOn = e.target.checked; });
-    $("btnSnd").addEventListener("click", () => { sonidoOn = !sonidoOn; $("btnSnd").textContent = sonidoOn ? "🔊" : "🔇"; if (!sonidoOn) ambStop(); else if (modo === "estadio" && st.jugando) { audioInit(); ambStart(); } });
-    $("btnStart").addEventListener("click", iniciar);
-    $("btnOtra").addEventListener("click", () => { ambStop(); $("ovFin").classList.remove("on"); $("ovInicio").classList.add("on"); });
-    $("btnShare").addEventListener("click", compartir);
+    pantallaInicio();
+    $("btnSnd").addEventListener("click", () => { sonidoOn = !sonidoOn; $("btnSnd").innerHTML = sonidoOn ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>' : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 9.5l5 5M21.5 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>'; $("btnSnd").title = sonidoOn ? "Silenciar" : "Activar sonido"; $("btnSnd").setAttribute("aria-label", $("btnSnd").title); if (!sonidoOn) ambStop(); else if (modo === "estadio" && st.jugando) { audioInit(); ambStart(); } });
 
     window.__pingpong = {
       st, iniciar, META, W, H, PW, R, PY_TU, PY_AI, PAISES, Z_TU, Z_AI, PAD,

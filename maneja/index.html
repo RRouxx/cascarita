@@ -19,119 +19,147 @@
   <meta name="twitter:image" content="https://cascaritas.com.mx/assets/og.png">
   <link rel="stylesheet" href="../assets/hub.css">
   <link rel="stylesheet" href="/assets/marco.css">
+  <link rel="stylesheet" href="../assets/nuevo.css">
+  <link rel="stylesheet" href="../assets/juego.css">
+  <link rel="preload" href="/assets/fuentes/lilita-one.woff2" as="font" type="font/woff2" crossorigin>
   <style>
-    /* Encabezado compacto para que el video suba y ocupe mas pantalla */
-    .contenedor { padding-top:10px; }
-    .encabezado { margin:6px 0 8px; }
-    .encabezado h1 { font-size:1.45rem; }
-    .sub { text-align:center; color:var(--texto-tenue); margin:2px 0 10px; font-size:.9rem; }
-    .ciudades { display:flex; gap:8px; flex-wrap:wrap; justify-content:center; max-width:640px; margin:0 auto 10px; }
-    .ciudad { padding:8px 14px; border-radius:999px; border:1px solid var(--borde); background:var(--card); color:var(--texto); font-weight:700; font-size:.88rem; cursor:pointer; }
-    .ciudad.sel { background:var(--verde); border-color:var(--verde); color:#04150b; }
+    html, body { overflow-x: hidden; }
+    .maneja { max-width: 1180px; margin-inline: auto; }
+    .encabezado { margin-bottom: 12px; }
 
-    html, body { overflow-x:hidden; }
-    /* Escena a lo ancho de la pantalla (full-bleed) */
-    .escena { position:relative; width:100vw; margin-left:calc(50% - 50vw); margin-bottom:14px; }
-    .carretera { position:relative; height:clamp(340px, 76vh, 900px); overflow:hidden;
-      display:flex; align-items:center; justify-content:center;
-      background:radial-gradient(130% 90% at 50% 0%, #24303f 0%, #0b0f14 70%); }
-    .carretera iframe { width:100%; height:100%; border:0; }
-    /* Fondo borroso que llena la pantalla (misma toma, desenfocada) */
-    .v-blur { position:absolute; inset:0; width:100%; height:100%; object-fit:cover;
-      filter:blur(26px) brightness(.5); transform:scale(1.12); z-index:0; }
-    /* Marco del tamano real del video: se ve COMPLETO, sin recorte */
-    .v-marco { position:relative; z-index:2; max-width:100%; max-height:100%; overflow:hidden;
-      box-shadow:0 10px 45px rgba(0,0,0,.55); }
-    .v-real { display:block; width:100%; height:100%; object-fit:cover; background:#05070a; }
-    .credito { position:absolute; bottom:76px; right:16px; background:rgba(0,0,0,.55); color:#fff; font-size:.74rem; font-weight:700; padding:4px 10px; border-radius:999px; z-index:4; }
-    .linea { position:absolute; left:50%; top:-10%; bottom:-10%; width:10px; transform:translateX(-50%);
-      background:repeating-linear-gradient(#f5c518 0 26px, transparent 26px 54px);
-      animation:mover .55s linear infinite; opacity:.9; box-shadow:0 0 12px rgba(245,197,24,.4); }
-    .borde-via { position:absolute; bottom:0; height:78%; width:3px; background:rgba(255,255,255,.35); }
-    .borde-via.izq { left:26%; transform:skewX(20deg); transform-origin:bottom; }
-    .borde-via.der { right:26%; transform:skewX(-20deg); transform-origin:bottom; }
-    @keyframes mover { to { background-position-y:54px; } }
-    .rotulo { position:absolute; top:16px; left:0; right:0; text-align:center; color:#fff; font-weight:800; text-shadow:0 2px 10px #000; font-size:1.25rem; z-index:3; }
+    /* Ciudades y géneros: una fila que se desliza */
+    .ciudades { display: flex; gap: 8px; overflow-x: auto; padding: 2px 0 12px; scrollbar-width: none; }
+    .ciudades::-webkit-scrollbar { display: none; }
+    .ciudad { flex: none; display: inline-flex; align-items: center; gap: 6px; padding: 9px 16px; border: 0; border-radius: 999px; background: var(--card); color: var(--texto); font: 800 .95rem Nunito, system-ui, sans-serif; cursor: pointer; }
+    .ciudad:hover { background: var(--card-hover); }
+    .ciudad.sel { background: var(--amarillo); color: #2b1d00; }
+    .flor { width: 1.05em; height: 1.05em; flex: none; vertical-align: -.15em; }
 
-    /* Barra de radio flotante sobre el video */
-    .radio-bar { position:absolute; left:50%; bottom:16px; transform:translateX(-50%); z-index:5;
-      display:flex; align-items:center; gap:9px; width:max-content; max-width:min(560px, 94vw);
-      background:rgba(10,14,20,.55); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
-      border:1px solid rgba(255,255,255,.16); border-radius:999px; padding:8px 12px; box-shadow:0 8px 30px rgba(0,0,0,.4); }
-    .btn-play { width:46px; height:46px; border-radius:50%; border:none; background:var(--verde); color:#04150b; font-size:1.15rem; cursor:pointer; flex:none; }
-    .btn-play.sonando { background:var(--acento); color:#fff; }
-    .btn-nav { width:40px; height:40px; border-radius:50%; border:none; background:rgba(255,255,255,.14); color:#fff; font-size:1rem; cursor:pointer; flex:none; }
-    .btn-nav:hover { background:rgba(255,255,255,.28); }
-    .radio-bar select { flex:1; min-width:0; max-width:210px; padding:9px 12px; border-radius:999px; border:1px solid rgba(255,255,255,.2); background:rgba(0,0,0,.4); color:#fff; font-weight:700; }
-    .radio-bar input[type=range] { width:80px; flex:none; }
-    .radio-estado { text-align:center; color:var(--texto-tenue); font-size:.82rem; margin-top:2px; min-height:1.1em; }
-    @media (max-width:520px){
-      .radio-bar input[type=range] { display:none; }
-      .radio-bar { gap:7px; padding:7px 10px; }
-      .rotulo { font-size:1.05rem; }
+    /* La cabina (kit Drive & Listen): todo va sobre el lienzo del kit de 1280×720, que cubre la caja y se recorta parejo */
+    .cabina { position: relative; width: 100%; aspect-ratio: 16 / 9; max-height: 66svh; overflow: hidden; border-radius: 22px; background: #0b0f14; container-type: size;
+      box-shadow: 0 0 0 5px var(--noche), 0 12px 0 5px var(--hondo); margin-bottom: 18px; }
+    .cabina .in { position: absolute; top: 50%; left: 46%; width: max(100cqw, calc(100cqh * 16 / 9)); aspect-ratio: 16 / 9; transform: translate(-46%, -50%); container-type: inline-size; }
+    .cabina .in > * { position: absolute; }
+    .vista, .cab-img, .brillo { inset: 0; width: 100%; height: 100%; }
+    .vista { overflow: hidden; background: #0b0f14; }
+    .vista > * { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border: 0; }
+    .rayas, .luces { background: url(/maneja/img/rayas.png) 0 0 / 1600% 100% no-repeat; animation: cuadros .9s steps(16, jump-none) infinite; }
+    .luces { background-image: url(/maneja/img/luces.png); animation-duration: 1.8s; }
+    @keyframes cuadros { from { background-position: 0 0; } to { background-position: 100% 0; } }
+    .cab-img, .brillo, .aguja, .volante { pointer-events: none; user-select: none; }
+    .brillo { opacity: 0; transition: opacity .6s ease; }
+    body.sonando .brillo { opacity: 1; animation: brilla 2.8s ease-in-out infinite alternate; }
+    @keyframes brilla { from { opacity: .4; } to { opacity: 1; } }
+    .aguja { left: 14.06%; top: 72.08%; width: 7.03%; animation: aguja 2.4s ease-in-out infinite alternate; }
+    @keyframes aguja { from { transform: rotate(-7deg); } to { transform: rotate(5deg); } }
+    .volante { left: 6.64%; top: 74.31%; width: 28.91%; animation: volante 4.8s ease-in-out infinite alternate; }
+    @keyframes volante { from { transform: rotate(-4deg); } to { transform: rotate(4deg); } }
+    .espejo { left: 42.2%; top: 5.4%; width: 15.6%; height: 8.8%; display: flex; align-items: center; justify-content: center; color: #eaf6fa; font: 1.55cqw/1 var(--titulo); letter-spacing: .02em; text-shadow: 0 1px 0 rgba(0,0,0,.6); white-space: nowrap; overflow: hidden; }
+    .credito { left: 46%; top: 61%; transform: translateX(-50%); padding: .35cqw 1cqw; border-radius: 999px; background: rgba(0,0,0,.55); color: #fff; font: 700 max(11px, 1.05cqw) Nunito, system-ui, sans-serif; white-space: nowrap; }
+    @media (max-width: 600px) {
+      .cabina { width: auto; aspect-ratio: auto; height: clamp(330px, 58svh, 560px); max-height: none; margin-inline: calc(-1 * var(--lado)); border-radius: 0; box-shadow: none; }
+      .espejo { font-size: 1.9cqw; }
     }
 
+    /* La radio: pantalla con ecualizador y mandos */
+    .radio { position: absolute; z-index: 3; left: 50%; bottom: 3.5%; transform: translateX(-50%); width: min(780px, 92%); padding: 10px; border-radius: 20px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px;
+      background: rgba(6, 20, 14, .84); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); box-shadow: 0 10px 30px rgba(0,0,0,.45), 0 0 0 2px rgba(255,255,255,.08); }
+    @media (min-width: 821px) { .radio { display: flex; align-items: center; width: min(900px, 94%); } .radio .pantallita { flex: 1; min-width: 0; } .radio #estaciones { flex: none; width: 190px; } .radio .vol input { width: 70px; } }
+    .pantallita { display: flex; align-items: center; gap: 14px; min-height: 62px; padding: 8px 14px; border-radius: 14px; background: #08110f; border: 2px solid var(--card-hover); }
+    .eq { display: flex; align-items: flex-end; gap: 3px; height: 34px; flex: none; }
+    .eq i { width: 4px; height: 18%; border-radius: 2px; background: var(--verde); opacity: .45; }
+    body.sonando .eq i { opacity: 1; animation: eq .8s ease-in-out infinite alternate; }
+    .eq i:nth-child(3n) { animation-duration: .62s; } .eq i:nth-child(3n+1) { animation-duration: .95s; } .eq i:nth-child(4n) { animation-delay: -.3s; } .eq i:nth-child(5n) { animation-delay: -.5s; }
+    @keyframes eq { from { height: 15%; } to { height: 100%; } }
+    .pantallita .txt { min-width: 0; display: grid; gap: 2px; }
+    #estacion { font: 1.2rem/1.15 var(--titulo); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .radio-estado { font-size: .88rem; font-weight: 700; color: var(--texto-tenue); min-height: 1.2em; }
+    .mandos { display: flex; align-items: center; gap: 8px; }
+    .mandos button { flex: none; display: grid; place-items: center; border: 0; border-radius: 50%; cursor: pointer; }
+    .mandos button svg { width: 55%; height: 55%; fill: currentColor; }
+    .btn-play { width: 56px; height: 56px; background: var(--amarillo); color: #2b1d00; box-shadow: 0 4px 0 var(--sol2); }
+    .btn-play:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--sol2); }
+    .btn-nav { width: 44px; height: 44px; background: var(--card); color: var(--texto); }
+    .btn-nav:hover { background: var(--card-hover); }
+    #estaciones { flex: 1; min-width: 0; height: 46px; padding: 0 12px; border-radius: 12px; border: 2px solid var(--card-hover); background: var(--card); color: var(--texto); font: 700 .95rem Nunito, system-ui, sans-serif; }
+    .vol { display: flex; align-items: center; gap: 6px; color: var(--texto-tenue); }
+    .vol svg { width: 22px; height: 22px; fill: currentColor; }
+    .vol input { width: 90px; accent-color: var(--amarillo); }
+    @media (max-width: 520px) { .vol { display: none; } .radio { padding: 8px; gap: 8px; bottom: 8px; width: calc(100% - 16px); } .pantallita { min-height: 54px; } }
+
     /* Comentarios */
-    .coment { max-width:640px; margin:22px auto 0; }
-    .coment h2 { font-size:1.1rem; margin:0 0 10px; }
-    .c-form { display:flex; gap:8px; margin-bottom:12px; }
-    .c-form textarea { flex:1; padding:10px 12px; border-radius:10px; border:1px solid var(--borde); background:var(--card); color:var(--texto); resize:vertical; min-height:44px; font-family:inherit; }
-    .c-login { background:var(--card); border:1px solid var(--borde); border-radius:10px; padding:12px 14px; color:var(--texto-tenue); text-align:center; margin-bottom:12px; font-size:.9rem; }
-    .c-lista { display:flex; flex-direction:column; gap:10px; }
-    .c-item { display:flex; gap:10px; }
-    .c-item img, .c-ini { width:32px; height:32px; border-radius:50%; flex:none; }
-    .c-ini { background:var(--verde); color:#04150b; display:flex; align-items:center; justify-content:center; font-weight:800; }
-    .c-cuerpo { background:var(--card); border:1px solid var(--borde); border-radius:12px; padding:8px 12px; flex:1; }
-    .c-nom { font-weight:700; font-size:.85rem; }
-    .c-txt { font-size:.92rem; margin-top:2px; overflow-wrap:anywhere; }
-    .c-vacio { color:var(--texto-tenue); text-align:center; padding:14px; }
+    .coment { max-width: 760px; margin: 26px auto 0; }
+    .coment h2 { font-size: 1.5rem; margin: 0 0 12px; }
+    .c-form { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .c-form textarea { flex: 1 1 240px; padding: 11px 13px; border-radius: 14px; border: 2px solid var(--card-hover); background: var(--card); color: var(--texto); resize: vertical; min-height: 48px; font: 600 1rem Nunito, system-ui, sans-serif; }
+    .c-form .b { min-height: 48px; padding: 8px 22px; font-size: 18px; }
+    .c-login { background: var(--card); border-radius: 14px; padding: 14px 16px; color: var(--texto-tenue); text-align: center; margin-bottom: 14px; font-weight: 700; }
+    .c-login a { color: var(--amarillo); font-weight: 900; }
+    .c-lista { display: flex; flex-direction: column; gap: 10px; }
+    .c-item { display: flex; gap: 10px; }
+    .c-item img, .c-ini { width: 36px; height: 36px; border-radius: 50%; flex: none; }
+    .c-ini { background: var(--verde); color: #04150b; display: flex; align-items: center; justify-content: center; font-weight: 900; }
+    .c-cuerpo { background: var(--card); border-radius: 14px; padding: 9px 13px; flex: 1; }
+    .c-nom { font-weight: 900; font-size: .88rem; }
+    .c-txt { font-size: .95rem; margin-top: 2px; overflow-wrap: anywhere; }
+    .c-vacio { color: var(--texto-tenue); text-align: center; padding: 14px; font-weight: 700; }
+
+    @media (prefers-reduced-motion: reduce) { .rayas, .luces, .aguja, .volante, .eq i, body.sonando .eq i, body.sonando .brillo { animation: none !important; } }
   </style>
 </head>
 <body>
   <header class="barra">
     <a class="logo" href="/"><img src="/assets/cascara/listo.webp" alt="" width="46" height="46">Cascarita</a>
-    <span class="creced">Maneja y escucha</span>
   </header>
 
   <main class="contenedor">
-    <div class="encabezado"><h1>🚗 Maneja y escucha</h1></div>
-    <div class="sub">La radio en vivo de tu ciudad, con vibra de carretera · o pon el modo 🎧 Lo-Fi</div>
+    <div class="maneja">
+      <div class="encabezado"><h1>Maneja y escucha</h1><p id="linea">La radio en vivo de tu ciudad, con vibra de carretera. O pon Lo-Fi, Piano o Jazz.</p></div>
 
-    <div class="ciudades" id="ciudades"></div>
+      <div class="ciudades" id="ciudades"></div>
 
-    <div class="escena">
-      <div class="carretera" id="carretera">
-        <div class="linea"></div>
-        <div class="borde-via izq"></div>
-        <div class="borde-via der"></div>
-        <div class="rotulo" id="rotulo">Elige una ciudad</div>
+      <div class="cabina" id="carretera">
+        <div class="in">
+          <div class="vista" id="vista"></div>
+          <img class="cab-img" id="cabImg" src="/maneja/img/cabina-street.webp" alt="">
+          <img class="brillo" src="/maneja/img/brillo.webp" alt="">
+          <img class="aguja" src="/maneja/img/aguja.webp" alt="">
+          <img class="volante" id="volante" src="/maneja/img/volante-street.webp" alt="">
+          <div class="espejo" id="rotulo">Elige una ciudad</div>
+          <div class="credito" id="credito" hidden></div>
+        </div>
+        <div class="radio">
+          <div class="pantallita">
+            <div class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            <div class="txt"><b id="estacion">Radio</b><span class="radio-estado" id="radioEstado" aria-live="polite"></span></div>
+          </div>
+          <div class="mandos">
+            <button class="btn-nav" id="btnPrev" type="button" title="Estación anterior" aria-label="Estación anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 5H8v14H5.5zM19.5 5.5v13L9 12z"/></svg></button>
+            <button class="btn-play" id="btnPlay" type="button" title="Reproducir" aria-label="Reproducir"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg></button>
+            <button class="btn-nav" id="btnNext" type="button" title="Estación siguiente" aria-label="Estación siguiente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 5h2.5v14H16zM4.5 5.5v13L15 12z"/></svg></button>
+            <select id="estaciones" aria-label="Estación"><option>—</option></select>
+            <label class="vol" title="Volumen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 8.5a5 5 0 0 1 0 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><input type="range" id="vol" min="0" max="1" step="0.05" value="0.8" aria-label="Volumen"></label>
+          </div>
+        </div>
       </div>
-      <div class="radio-bar">
-        <button class="btn-nav" id="btnPrev" title="Estación anterior">⏮</button>
-        <button class="btn-play" id="btnPlay" title="Reproducir">▶</button>
-        <button class="btn-nav" id="btnNext" title="Estación siguiente">⏭</button>
-        <select id="estaciones"><option>—</option></select>
-        <input type="range" id="vol" min="0" max="1" step="0.05" value="0.8" title="Volumen">
+
+      <div class="anuncio">Espacio para anuncio</div>
+
+      <div class="coment">
+        <h2>Comentarios</h2>
+        <div id="cZona"></div>
+        <div class="c-lista" id="cLista"></div>
       </div>
-    </div>
-    <div class="radio-estado" id="radioEstado"></div>
-
-    <div class="anuncio">Espacio para anuncio</div>
-
-    <div class="coment">
-      <h2>💬 Comentarios</h2>
-      <div id="cZona"></div>
-      <div class="c-lista" id="cLista"></div>
     </div>
   </main>
 
   <footer class="pie">
-    <a href="../">← Volver a Cascarita</a> · radio de radio-browser.info
+    <a href="/">Volver a Cascarita</a> · radio de radio-browser.info
   </footer>
 
   <audio id="audio"></audio>
   <script src="../assets/hub.js"></script>
-  <script src="/assets/marco.js" data-sinabajo></script>
+  <script src="/assets/marco.js"></script>
   <script>
   (function () {
     const $ = id => document.getElementById(id);
@@ -150,6 +178,18 @@
       { key: "piano", nombre: "🎹 Piano", genero: true, vibe: "teclas suaves y asfalto", tags: ["piano", "instrumental", "classical"] },
       { key: "jazz", nombre: "🎷 Jazz", genero: true, vibe: "swing nocturno en la vía", tags: ["jazz", "smooth jazz", "swing"] }
     ];
+    // Paisaje y cabina del kit para cada ciudad o género
+    const ESCENA = { cdmx: ["city", "street"], gdl: ["city", "classic"], mty: ["mountain", "sport"], pue: ["stadium", "premium"], tij: ["desert", "touring"], mid: ["coastal", "street"], lofi: ["midnight", "neon"], piano: ["coastal", "premium"], jazz: ["midnight", "neon"] };
+    const FLOR = '<svg class="flor" viewBox="0 0 20 20" role="img" aria-label="flor"><g fill="#ff8fb7"><circle cx="10" cy="5" r="3.6"/><circle cx="14.8" cy="8.5" r="3.6"/><circle cx="13" cy="14.2" r="3.6"/><circle cx="7" cy="14.2" r="3.6"/><circle cx="5.2" cy="8.5" r="3.6"/></g><circle cx="10" cy="10" r="2.6" fill="#ffd23a"/></svg>';
+    const ICO = { play: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>', pausa: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z"/></svg>' };
+    // Los nombres traen emojis: en pantalla van sin ellos (el ramo de flores se vuelve un dibujo)
+    const limpia = s => String(s || "").replace(/\p{Extended_Pictographic}|\uFE0F|\u200D/gu, "").replace(/\s+/g, " ").trim();
+    const nombreEst = s => (/^\s*🎧/u.test(s) ? "Lo-Fi · " : "") + limpia(s);
+    const conFlor = s => escapar(nombreEst(s)) + (String(s).includes("💐") ? " " + FLOR : "");
+    function muestraEstacion() {
+      const sel = $("estaciones"), o = sel.options[sel.selectedIndex];
+      $("estacion").innerHTML = hayEstaciones() && o ? conFlor(o.dataset.label || o.textContent) : (ciudad ? escapar(limpia(ciudad.nombre)) : "Radio");
+    }
     const RB = ["https://de1.api.radio-browser.info", "https://nl1.api.radio-browser.info", "https://at1.api.radio-browser.info"];
     const audio = $("audio");
     let ciudad = null;
@@ -158,22 +198,7 @@
     // El video se ve COMPLETO (sin recorte) y llena toda la pantalla: el marco
     // real conserva la proporcion del video y los lados se rellenan con la copia
     // borrosa. Todo cabe sin scroll.
-    function ajustarAltura() {
-      const cont = $("carretera");
-      const topDoc = cont.getBoundingClientRect().top + window.scrollY;
-      const disponible = window.innerHeight - topDoc - 8;
-      const altoCont = Math.max(Math.round(disponible), 300);
-      cont.style.height = altoCont + "px";
-      const marco = $("vMarco");
-      if (marco && videoActual && videoActual.videoWidth) {
-        const ratio = videoActual.videoHeight / videoActual.videoWidth;
-        const availW = cont.clientWidth;
-        let w = availW, h = availW * ratio;
-        if (h > altoCont) { h = altoCont; w = altoCont / ratio; }
-        marco.style.width = Math.round(w) + "px";
-        marco.style.height = Math.round(h) + "px";
-      }
-    }
+    function ajustarAltura() { /* la cabina se acomoda con CSS (recorte parejo del lienzo del kit) */ }
     window.addEventListener("resize", () => { if (videoActual) ajustarAltura(); });
 
     async function rbFetch(path) {
@@ -205,7 +230,9 @@
       CIUDADES.forEach(c => {
         const b = document.createElement("button");
         b.className = "ciudad" + (ciudad && ciudad.key === c.key ? " sel" : "");
-        b.textContent = c.nombre;
+        b.type = "button";
+        b.setAttribute("aria-pressed", !!(ciudad && ciudad.key === c.key));
+        b.innerHTML = escapar(limpia(c.nombre)) + (c.nombre.includes("💐") ? FLOR : "");
         b.addEventListener("click", () => elegirCiudad(c));
         $("ciudades").appendChild(b);
       });
@@ -215,34 +242,26 @@
       ciudad = c;
       pintarCiudades();
       cargarComentarios(); // temprano: no depende de que cargue la radio
-      // Fondo: video de YouTube si hay, si no la carretera animada
-      const cont = $("carretera");
-      const rotulo = c.genero
-        ? `<div class="rotulo">Modo ${escapar(c.nombre)} · ${escapar(c.vibe)}</div>`
-        : `<div class="rotulo">Manejando por ${c.nombre}</div>`;
-      const credito = c.credito ? `<div class="credito">🎥 ${escapar(c.credito)}</div>` : "";
-      const road = '<div class="linea"></div><div class="borde-via izq"></div><div class="borde-via der"></div>';
+      // Cabina del kit: el estilo y el paisaje cambian con la ciudad; el video de la ciudad va en el parabrisas
+      const e = ESCENA[c.key] || ["city", "street"], vista = $("vista");
+      $("cabImg").src = "/maneja/img/cabina-" + e[1] + ".webp"; $("volante").src = "/maneja/img/volante-" + e[1] + ".webp";
+      $("rotulo").textContent = limpia(c.nombre).replace(/ · .*/, "");
+      $("credito").hidden = !c.credito; $("credito").textContent = c.credito ? "Video: " + limpia(c.credito) : "";
+      const camino = '<img class="camino" src="/maneja/img/camino-' + e[0] + '.webp" alt=""><div class="rayas"></div>' + (e[0] === "midnight" ? '<div class="luces"></div>' : "");
       if (c.video) {
-        // Reproductor propio (no depende de YouTube). El video se ve completo y
-        // una copia borrosa rellena los lados. Si no carga, cae a la carretera.
-        cont.innerHTML =
-          `<video class="v-blur" src="${c.video}" autoplay muted loop playsinline preload="auto" aria-hidden="true"></video>
-           <div class="v-marco" id="vMarco">
-             <video class="v-real" src="${c.video}" autoplay muted loop playsinline preload="auto"></video>
-             ${credito}${rotulo}
-           </div>`;
-        const v = cont.querySelector(".v-real");
+        // Reproductor propio (no depende de YouTube). Si no carga, cae al paisaje.
+        vista.innerHTML = '<video class="v-real" src="' + c.video + '" autoplay muted loop playsinline preload="auto"></video>';
+        const v = vista.querySelector("video");
         videoActual = v;
-        ajustarAltura();
-        v.addEventListener("loadedmetadata", ajustarAltura);
-        v.addEventListener("error", () => { videoActual = null; cont.style.height = ""; cont.innerHTML = road + rotulo; });
+        v.addEventListener("error", () => { videoActual = null; vista.innerHTML = camino; $("credito").hidden = true; });
       } else if (c.youtube) {
-        videoActual = null; cont.style.height = "";
-        cont.innerHTML = `<iframe src="https://www.youtube.com/embed/${c.youtube}?autoplay=1&mute=1&controls=0&loop=1&playlist=${c.youtube}&modestbranding=1&rel=0" allow="autoplay" allowfullscreen></iframe>${credito}${rotulo}`;
+        videoActual = null;
+        vista.innerHTML = '<iframe src="https://www.youtube.com/embed/' + c.youtube + '?autoplay=1&mute=1&controls=0&loop=1&playlist=' + c.youtube + '&modestbranding=1&rel=0" allow="autoplay" allowfullscreen></iframe>';
       } else {
-        videoActual = null; cont.style.height = "";
-        cont.innerHTML = road + rotulo;
+        videoActual = null;
+        vista.innerHTML = camino;
       }
+      muestraEstacion();
       // Radio
       $("radioEstado").textContent = "Buscando estaciones…";
       // Busca por una lista de etiquetas en orden, hasta que una dé resultados.
@@ -279,9 +298,10 @@
       else { const guardadas = leerCache(cacheKey); if (guardadas) { entradas = guardadas; respaldo = true; } }
       entradas = FIJAS.concat(entradas);   // 📌 estaciones fijas siempre arriba (nunca desaparecen)
       const sel = $("estaciones");
-      sel.innerHTML = entradas.map(e => `<option value="${e.url}">${e.label}</option>`).join("") || "<option>Sin estaciones</option>";
+      sel.innerHTML = entradas.map(e => `<option value="${escapar(e.url)}" data-label="${escapar(e.label)}">${escapar(nombreEst(e.label))}</option>`).join("") || "<option>Sin estaciones</option>";
       $("radioEstado").textContent = !entradas.length ? "No se encontraron estaciones ahora."
-        : respaldo ? "Radio comunitaria caída — te puse las últimas guardadas ▶" : "Dale ▶ para escuchar";
+        : respaldo ? "La radio comunitaria no responde: te puse las últimas que sí cargaron." : "Dale play para escuchar.";
+      muestraEstacion();
     }
 
     // ---- Radio ----
@@ -314,10 +334,14 @@
     $("btnPrev").addEventListener("click", () => cambiarEstacion(-1));
     $("btnNext").addEventListener("click", () => cambiarEstacion(1));
     $("estaciones").addEventListener("change", reproducirActual);
+    $("estaciones").addEventListener("change", muestraEstacion);
+    $("btnPrev").addEventListener("click", muestraEstacion);
+    $("btnNext").addEventListener("click", muestraEstacion);
     $("vol").addEventListener("input", e => { audio.volume = parseFloat(e.target.value); });
     audio.volume = 0.8;
-    audio.addEventListener("playing", () => { $("btnPlay").textContent = "⏸"; $("btnPlay").classList.add("sonando"); $("radioEstado").textContent = "🔊 En vivo"; });
-    audio.addEventListener("pause", () => { $("btnPlay").textContent = "▶"; $("btnPlay").classList.remove("sonando"); });
+    const botonPlay = suena => { const b = $("btnPlay"); b.innerHTML = suena ? ICO.pausa : ICO.play; b.classList.toggle("sonando", suena); b.title = suena ? "Pausar" : "Reproducir"; b.setAttribute("aria-label", b.title); document.body.classList.toggle("sonando", suena); };
+    audio.addEventListener("playing", () => { botonPlay(true); $("radioEstado").textContent = "En vivo"; muestraEstacion(); });
+    audio.addEventListener("pause", () => botonPlay(false));
 
     // ---- Comentarios ----
     const seccion = () => "maneja:" + (ciudad ? ciudad.key : "gen");
@@ -347,7 +371,7 @@
         $("cZona").innerHTML =
           `<div class="c-form"><textarea id="cTexto" maxlength="500" placeholder="Escribe un comentario…"></textarea>
            ${TS_KEY ? '<div id="cTurnstile" style="margin:6px 0"></div>' : ''}
-           <button class="boton boton-primario" id="cEnviar">Enviar</button></div>`;
+           <button class="b" id="cEnviar" type="button">Enviar</button></div>`;
         $("cEnviar").addEventListener("click", enviarComentario);
         renderTS();
       } else {
@@ -373,7 +397,7 @@
       if (!ciudad) { $("cLista").innerHTML = ""; return; }
       const r = await api("/api/comentarios/" + encodeURIComponent(seccion()));
       const cs = (r && r.comentarios) || [];
-      if (!cs.length) { $("cLista").innerHTML = `<div class="c-vacio">Sé el primero en comentar sobre ${ciudad.nombre}.</div>`; return; }
+      if (!cs.length) { $("cLista").innerHTML = `<div class="c-vacio">Sé el primero en comentar sobre ${escapar(limpia(ciudad.nombre))}.</div>`; return; }
       $("cLista").innerHTML = cs.map(c =>
         `<div class="c-item">` +
         (c.avatar ? `<img src="${c.avatar}" referrerpolicy="no-referrer" alt="">` : `<span class="c-ini">${(c.nombre || "?").charAt(0)}</span>`) +
