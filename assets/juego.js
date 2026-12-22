@@ -11,6 +11,7 @@ window.Juego = (function () {
     manager: "Mini-manager semanal", pingpong: "Ping Pong", bingo: "Bingo del partido", perfil: "¿Qué aficionado eres?", munchies: "Munchies Rush", vitrina: "La Vitrina",
     comparador: "Comparador", cancha: "Cancha", maneja: "Maneja y escucha"
   };
+  const MODO_JUEGO = "(max-width: 820px), (pointer: coarse) and (max-width: 1400px)";   // igual que en juego.css
   const aqui = location.pathname.split("/").filter(Boolean)[0] || "";
 
   // ---- Columna de al lado: tabla y siguientes juegos ----
@@ -56,6 +57,21 @@ window.Juego = (function () {
     const sobra = m.bottom + 12 - (bajo.height ? bajo.top : innerHeight);
     if (sobra > 0) scrollBy({ top: Math.max(0, Math.min(sobra, m.top - alto - 6)), behavior: "instant" });
   };
+
+  // Modo juego: sin pantalla de inicio o final encima del lienzo, la página se pone en body.jugando y, en celular y tableta,
+  // el CSS (juego.css) esconde título, tabla y menú de abajo para que el juego use la pantalla. Al entrar, sube al inicio.
+  const marco = document.getElementById("marco");
+  if (marco) {
+    const mira = () => {
+      const j = !marco.querySelector(".pantalla");
+      if (j === document.body.classList.contains("jugando")) return;
+      const cv = marco.querySelector("canvas");
+      if (j && cv && cv.width && cv.height) marco.style.setProperty("--forma-j", (cv.width / cv.height).toFixed(4));   // la forma real del lienzo
+      document.body.classList.toggle("jugando", j);
+      if (j && matchMedia(MODO_JUEGO).matches) scrollTo({ top: 0, behavior: "instant" });
+    };
+    new MutationObserver(mira).observe(marco, { childList: true }); mira();
+  }
 
   return { recargarTabla, siguiente, encuadra };
 })();

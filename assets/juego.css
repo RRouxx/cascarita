@@ -54,3 +54,19 @@ body:has(#marco):not(:has(.pantalla)) .promo-app { visibility: hidden; pointer-e
   .encabezado p { font-size: .96rem; line-height: 1.35; }
   .sigue .j p { display: none; }
 }
+
+/* Modo juego (celular y tableta): mientras se juega (body.jugando lo pone juego.js), el lienzo se queda con la pantalla.
+   Se esconden título, tabla, anuncio, pie y menú de abajo; queda la barra de arriba para salir. Al terminar, todo regresa. */
+@media (max-width: 820px), (pointer: coarse) and (max-width: 1400px) {
+  body.jugando .encabezado, body.jugando .lado, body.jugando .anuncio, body.jugando .pie, body.jugando .abajo { display: none; }
+  body.jugando:not(.sin-abajo) { padding-bottom: env(safe-area-inset-bottom); }
+  body.jugando .contenedor { padding-block: 10px; }
+  body.jugando .juego { grid-template-columns: minmax(0, 1fr); min-height: calc(100svh - 94px); align-content: center; }
+  body.jugando #marco { max-width: min(100%, calc((100svh - 98px) * var(--forma-j, .75))); }
+}
+/* En celular, de orilla a orilla */
+@media (max-width: 600px) {
+  body.jugando .contenedor { padding: 0; }
+  body.jugando .juego { min-height: calc(100svh - 74px); }
+  body.jugando #marco { max-width: min(100%, calc((100svh - 74px) * var(--forma-j, .75))); border-radius: 0; box-shadow: none; }
+}

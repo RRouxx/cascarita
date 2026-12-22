@@ -1,8 +1,8 @@
 // Arte de Munchies Rush (rediseño, Fase 5). Sale del kit VP049 → munchies/img/*.webp
 //   npm i --no-save sharp && node scripts/build-munchies.mjs
 //   pared-<tema>.webp   la pared de atrás (la parte de arriba del fondo del kit), 1080 de ancho
-//   estante-<tema>.webp el estante visto de frente · prod-<id>.webp los productos (128×128)
-//   cli-<tipo>-<estado>.webp los clientes (espera, enojo, gusto) · obj-<n>.webp caja, dulcero, refri, vitrina
+//   prod-<id>.webp      los productos (128×128)
+//   cli-<tipo>-<estado>.webp los clientes (espera, enojo, gusto) · obj-<n>.webp caja y dulcero
 //   fx-<n>.webp         16 cuadros de 120×120 en fila: sale, coin, pickup, combo
 // Los jerseys y el Buldak no vienen en el kit: se dibujan aquí con el mismo trazo (contorno #18232b de 7).
 import { createRequire } from "node:module"; import { readFileSync, mkdirSync, readdirSync, statSync } from "node:fs"; import path from "node:path";
@@ -12,12 +12,11 @@ const lee = p => readFileSync(path.resolve(K + p));   // rutas de más de 260 le
 mkdirSync(OUT, { recursive: true });
 const n2 = i => String(i).padStart(2, "0"), Q = { quality: 88, alphaQuality: 92 };
 
-// ---- Tiendas: la pared y el estante de cada una ----
+// ---- Tiendas: la pared de cada una ----
 const TEMAS = ["candy", "kiosk", "market", "stadium", "premium", "superstore"];
 for (const t of TEMAS) {
   const fondo = await sharp(lee("environments/" + t + ".svg"), { density: 260 }).resize(1200, 750).png().toBuffer();
   await sharp(fondo).extract({ left: 0, top: 40, width: 1200, height: 430 }).resize(1080).webp(Q).toFile(OUT + "pared-" + t + ".webp");
-  await sharp(lee("environments/" + t + "_shelf.svg"), { density: 200 }).resize(330, 275).webp(Q).toFile(OUT + "estante-" + t + ".webp");
 }
 
 // ---- Productos: los del kit y los que faltan, con su trazo ----
@@ -49,7 +48,7 @@ for (const [c, poses] of Object.entries(CLI)) {
 }
 
 // ---- Objetos del mostrador ----
-for (const [n, f] of Object.entries({ caja: "register", dulcero: "dispenser", refri: "cooler", vitrina: "display" }))
+for (const [n, f] of Object.entries({ caja: "register", dulcero: "dispenser" }))
   await sharp(lee("objects/" + f + ".svg"), { density: 120 }).resize(128, 128).webp(Q).toFile(OUT + "obj-" + n + ".webp");
 
 // ---- Efectos: 16 cuadros en fila ----

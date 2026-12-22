@@ -4,7 +4,7 @@
 window.Estadio = function (cv, extra, alCargar, o) {      // o: { alto, comun: [arte de Penales que se usa] }
   o = o || {};
   const W = 360, H = o.alto || 480, PISO = 213;                         // PISO: línea de gol, donde pisa el portero
-  const ctx = cv.getContext("2d"), dpr = Math.min(3, (window.devicePixelRatio || 1) * Math.max(1, cv.clientWidth / W));
+  const ctx = cv.getContext("2d"), dpr = Math.min(3, (window.devicePixelRatio || 1) * Math.max(1, Math.max(cv.clientWidth, Math.min(innerWidth, (innerHeight - 74) * W / H)) / W));
   cv.width = W * dpr; cv.height = H * dpr; ctx.scale(dpr, dpr); ctx.imageSmoothingQuality = "high";
   const QUIETO = !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
   const LETRA = '"Lilita One", "Arial Black", sans-serif', AMARILLO = "#ffd23a", CREMA = "#fffdf0", NOCHE = "#04150b", VERDE = "#2fdc7c", ROJO = "#e5322d";

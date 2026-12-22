@@ -100,7 +100,7 @@
 
     const cv = $("lienzo");
     const ctx = cv.getContext("2d");
-    const dpr = Math.min(3, (window.devicePixelRatio || 1) * Math.max(1, cv.clientWidth / W));
+    const dpr = Math.min(3, (window.devicePixelRatio || 1) * Math.max(1, Math.max(cv.clientWidth, Math.min(innerWidth, (innerHeight - 74) * W / H)) / W));
     cv.width = W * dpr; cv.height = H * dpr;
     ctx.scale(dpr, dpr); ctx.imageSmoothingQuality = "high";
 
