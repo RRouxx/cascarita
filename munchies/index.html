@@ -6,97 +6,194 @@
   <title>Munchies Rush — atiende el mostrador</title>
   <meta name="description" content="El juego de Munchies: mueve al tendero con el joystick, recorre la tienda, toma lo que te piden y llévalo al mostrador antes de que el cliente se enoje.">
   <meta name="theme-color" content="#ff5da2">
+  <link rel="preload" href="/assets/fuentes/lilita-one.woff2" as="font" type="font/woff2" crossorigin>
   <style>
+    @font-face { font-family: "Lilita One"; src: url(/assets/fuentes/lilita-one.woff2) format("woff2"); font-display: swap; }
+    @font-face { font-family: "Nunito"; font-weight: 500 900; src: url(/assets/fuentes/nunito.woff2) format("woff2"); font-display: swap; }
     :root{
-      --rosa:#ff5da2; --rosa2:#ff8dc0; --crema:#fff6ef; --panel:#ffffff; --tinta:#3a2233;
-      --tenue:#8a7280; --amar:#ffb23e; --verde:#2fbf71; --rojo:#ef4b6c; --linea:#f2dfe8;
-      --sombra:0 10px 26px -14px rgba(150,40,100,.45);
-      --sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+      --rosa:#ff5da2; --rosa2:#ff8dc0; --rosaO:#d63d84; --crema:#fff6ef; --panel:#ffffff; --tinta:#3a2233;
+      --linea:#18232b; --tenue:#8a6a7c; --amar:#ffc23a; --verde:#2fbf71; --rojo:#ef4b6c;
+      --tit:"Lilita One",system-ui,sans-serif; --sans:"Nunito",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
     }
     *{box-sizing:border-box;margin:0}
     html,body{overscroll-behavior:none}
-    body{font-family:var(--sans);color:var(--tinta);line-height:1.5;-webkit-font-smoothing:antialiased;
-      background:radial-gradient(120% 90% at 50% -10%,#ffe6f2,var(--crema) 60%);min-height:100vh}
-    .wrap{max-width:440px;margin:0 auto;padding:12px 12px 28px}
-    header{display:flex;align-items:center;justify-content:center;padding:6px 0 2px}
-    header .logo{font-size:1.35rem;font-weight:900;letter-spacing:-.02em;color:var(--rosa)}
-    header .logo small{display:block;font-size:.58rem;letter-spacing:.22em;text-transform:uppercase;color:var(--tenue);font-weight:800;text-align:center}
-    .hud{display:flex;justify-content:space-between;align-items:center;background:var(--panel);border:1px solid var(--linea);
-      border-radius:13px;padding:8px 13px;margin:8px 0;box-shadow:var(--sombra)}
-    .hud .k{font-size:.6rem;letter-spacing:.09em;text-transform:uppercase;color:var(--tenue);font-weight:800}
-    .hud .v{font-size:1.2rem;font-weight:900;font-variant-numeric:tabular-nums}
-    .hud .vidas{font-size:1.05rem;letter-spacing:1px}
-    /* pedido */
-    .pedido-bar{background:var(--panel);border:1px solid var(--linea);border-radius:14px;padding:10px 12px;box-shadow:var(--sombra);margin-bottom:8px}
-    .pedido-cab{display:flex;align-items:center;gap:6px;font-size:.72rem;color:var(--tenue);font-weight:800;margin-bottom:7px}
-    .orden{display:flex;gap:7px;justify-content:center;flex-wrap:wrap;min-height:34px}
-    .chip{display:flex;align-items:center;gap:4px;background:var(--crema);border:2px solid var(--linea);border-radius:11px;padding:4px 9px;font-weight:800;font-size:.82rem;transition:all .18s ease}
-    .chip .e{font-size:1.15rem}
-    .chip.ok{background:color-mix(in srgb,var(--verde) 16%,#fff);border-color:var(--verde);color:var(--verde)}
-    .pac{height:10px;background:var(--linea);border-radius:7px;overflow:hidden;margin-top:9px}
-    .pac>i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--verde),var(--amar));transition:width .08s linear}
-    .pac.baja>i{background:linear-gradient(90deg,var(--amar),var(--rojo))}
-    /* tienda */
-    .escena{position:relative;line-height:0}
-    canvas{width:100%;height:auto;display:block;border-radius:16px;box-shadow:var(--sombra);touch-action:none;background:#ffeede}
-    .toque-hint{position:absolute;left:0;right:0;bottom:12px;text-align:center;color:#fff;font-weight:800;font-size:.8rem;
-      text-shadow:0 1px 4px rgba(0,0,0,.4);pointer-events:none;transition:opacity .4s ease}
-    .marca{text-align:center;color:var(--tenue);font-size:.72rem;margin-top:14px}
-    /* overlays */
-    .ov{position:fixed;inset:0;background:rgba(58,34,51,.55);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+    body{font-family:var(--sans);color:var(--tinta);line-height:1.45;-webkit-font-smoothing:antialiased;min-height:100vh;min-height:100svh;
+      background:
+        repeating-linear-gradient(135deg,rgba(255,93,162,.07) 0 16px,transparent 16px 32px),
+        radial-gradient(120% 80% at 50% -10%,#ffd6ea,#ffeef6 55%,#fff6fa)}
+    .wrap{max-width:460px;margin:0 auto;padding:10px 12px 18px;display:flex;flex-direction:column;gap:8px}
+    .lado{display:flex;flex-direction:column;gap:8px;min-width:0}
+    .caja{background:var(--panel);border:2.5px solid var(--linea);border-radius:16px;box-shadow:0 3px 0 var(--linea)}
+
+    /* barra: marca + marcador */
+    .barra{display:flex;align-items:center;gap:8px;padding:6px 10px 6px 10px}
+    .logo{font-family:var(--tit);font-size:1.38rem;line-height:1;color:var(--rosa);letter-spacing:.01em;
+      -webkit-text-stroke:5px var(--linea);paint-order:stroke fill;white-space:nowrap}
+    .logo small{display:inline-block;margin-left:4px;font-size:.62rem;letter-spacing:.08em;color:var(--linea);background:var(--amar);
+      -webkit-text-stroke:0;border:2px solid var(--linea);border-radius:6px;padding:2px 5px 1px;transform:rotate(-6deg) translateY(-3px)}
+    .datos{margin-left:auto;display:flex;align-items:center;gap:12px}
+    .dato{text-align:center;line-height:1.05}
+    .dato .k{font-size:.56rem;letter-spacing:.1em;text-transform:uppercase;color:var(--tenue);font-weight:900}
+    .dato .v{font-family:var(--tit);font-size:1.22rem;color:var(--tinta);font-variant-numeric:tabular-nums}
+    .vidas{display:flex;gap:2px;height:22px;align-items:center}
+    .cor{width:19px;height:18px;fill:var(--rojo);stroke:var(--linea);stroke-width:2;stroke-linejoin:round}
+    .cor.off{fill:#eedde6;stroke:#c9b2bf}
+    .cor.cae{animation:cae .7s ease}
+    @keyframes cae{0%{transform:scale(1.5);fill:var(--rojo)}40%{transform:scale(.7) rotate(-14deg)}100%{transform:none}}
+
+    /* el pedido del cliente */
+    .pedido{display:grid;grid-template-columns:60px minmax(0,1fr);gap:10px;align-items:center;padding:7px 10px 8px 7px}
+    .cara{width:60px;height:60px;border-radius:13px;border:2px solid var(--linea);background-color:#ffe3ef;background-repeat:no-repeat;
+      background-position:50% 2px;background-size:auto 205%;transition:background-color .2s}
+    .cara.enojo{background-color:#ffd0d8}
+    .cara.gusto{background-color:#d6f5e3}
+    .cab{font-size:.72rem;font-weight:900;color:var(--tenue);letter-spacing:.02em}
+    .orden{display:flex;gap:5px;flex-wrap:wrap;min-height:31px;margin-top:2px}
+    .chip{display:flex;align-items:center;gap:3px;background:#fff4f9;border:2px solid #efcadd;border-radius:10px;padding:1px 8px 1px 2px;
+      font-weight:900;font-size:.78rem;line-height:1.1;white-space:nowrap;transition:background .18s,border-color .18s,color .18s}
+    .chip img{width:26px;height:26px;display:block}
+    .chip .ok{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
+    .orden.compacta{gap:6px}
+    .orden.compacta .chip{padding:1px 6px 1px 2px}
+    .orden.compacta .chip img{width:30px;height:30px}
+    .orden.compacta .chip span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+    .chip.ok{background:#e4f7ec;border-color:var(--verde);color:#168a4b;animation:pop .3s ease}
+    @keyframes pop{50%{transform:scale(1.12)}}
+    .pac{height:9px;background:#f6e4ee;border:1.5px solid var(--linea);border-radius:6px;overflow:hidden;margin-top:6px}
+    .pac>i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--verde),#8fdc5a);transition:width .08s linear}
+    .pac.baja>i{background:linear-gradient(90deg,var(--rojo),#ff9a3d)}
+    .pac.baja{animation:late .5s ease-in-out infinite alternate}
+    @keyframes late{to{border-color:var(--rojo)}}
+
+    /* la tienda */
+    .escena{position:relative;width:min(100%,calc((100svh - 180px) * .5625));min-width:min(100%,220px);margin:0 auto}
+    .lienzo-caja{border:2.5px solid var(--linea);border-radius:18px;overflow:hidden;box-shadow:0 4px 0 var(--linea);background:#fff3f8;line-height:0}
+    canvas{width:100%;height:auto;aspect-ratio:360/640;display:block;touch-action:none;-webkit-user-select:none;user-select:none}
+    .toque-hint{position:absolute;left:50%;top:44%;transform:translateX(-50%);width:max-content;max-width:86%;text-align:center;line-height:1.3;background:rgba(24,35,43,.78);color:#fff;
+      font-weight:800;font-size:.76rem;padding:5px 12px;border-radius:999px;pointer-events:none;transition:opacity .4s ease}
+    .pie{text-align:center;color:var(--tenue);font-size:.74rem;font-weight:700;margin-top:4px}
+    .pie b{color:var(--rosaO)}
+    .pie a{color:var(--rosaO);font-weight:900;text-decoration:none;border-bottom:2px solid #f6bcd8}
+    .ayuda{display:none}
+    /* celulares angostos y chaparritos: todo más compacto para que la tienda quepa entera */
+    @media (max-width:360px){
+      .barra{gap:6px;padding:5px 8px}
+      .logo{font-size:1.12rem;-webkit-text-stroke-width:4px}
+      .datos{gap:8px}
+      .dato .v{font-size:1.05rem}
+      .cor{width:15px;height:14px}
+    }
+    @media (max-width:340px){.logo small{display:none}}
+    @media (max-height:660px) and (max-width:759px){
+      .wrap{padding-top:6px;gap:6px}
+      .lado{gap:6px}
+      .barra{padding-top:3px;padding-bottom:3px}
+      .pedido{grid-template-columns:46px minmax(0,1fr);padding:5px 8px 6px 5px}
+      .cara{width:46px;height:46px;border-radius:11px}
+      .chip img,.orden.compacta .chip img{width:24px;height:24px}
+      .orden{min-height:27px}
+      .escena{width:min(100%,calc((100svh - 140px) * .5625))}
+    }
+    .nw{white-space:nowrap}
+
+    /* compu: el pedido a un lado y la tienda tan alta como la pantalla */
+    @media (min-width:760px) and (min-aspect-ratio:1/1){
+      .wrap{max-width:none;display:grid;grid-template-columns:minmax(280px,350px) auto;grid-template-rows:auto 1fr;justify-content:center;align-items:start;gap:14px 20px;padding:16px 20px}
+      .escena{grid-column:2;grid-row:1/3}
+      .lado{position:sticky;top:16px}
+      .escena{width:min(560px,calc((100svh - 40px) * .5625))}
+      .ayuda{display:block;padding:12px 14px;font-size:.84rem;font-weight:700;color:var(--tinta)}
+      .ayuda h3{font-family:var(--tit);font-weight:400;font-size:1.02rem;color:var(--rosaO);margin-bottom:4px}
+      .ayuda kbd{display:inline-block;min-width:22px;text-align:center;font:900 .74rem var(--sans);border:2px solid var(--linea);border-radius:6px;
+        padding:0 5px;background:#fff6fa;box-shadow:0 2px 0 var(--linea);margin:0 1px}
+      .pie{grid-column:1;grid-row:2;text-align:left;margin:0 4px}
+    }
+
+    /* ventanas */
+    .ov{position:fixed;inset:0;background:rgba(43,18,35,.6);display:none;align-items:center;justify-content:center;padding:20px;z-index:50;
+      -webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
     .ov.on{display:flex}
-    .modal{background:var(--panel);border-radius:20px;padding:24px;max-width:400px;width:100%;text-align:center;box-shadow:0 24px 60px -20px rgba(120,20,80,.5)}
-    .modal h2{font-size:1.5rem;margin-bottom:6px}
-    .modal p{color:var(--tenue);margin-bottom:16px;font-size:.92rem}
-    .modal .como{text-align:left;background:var(--crema);border-radius:12px;padding:12px 14px;margin-bottom:14px;font-size:.85rem;color:var(--tinta)}
-    .modal .como b{color:var(--rosa)}
-    .btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;background:linear-gradient(135deg,var(--rosa),var(--rosa2));color:#fff;font-weight:800;
-      border:none;border-radius:12px;padding:13px 22px;font-size:1rem;cursor:pointer;font-family:inherit;box-shadow:0 8px 18px -8px var(--rosa);width:100%;margin-top:8px}
-    .btn.sec{background:none;color:var(--rosa);border:2px solid var(--rosa);box-shadow:none}
+    .modal{position:relative;background:var(--panel);border:3px solid var(--linea);border-radius:22px;padding:18px 20px 20px;max-width:390px;width:100%;
+      text-align:center;box-shadow:0 6px 0 var(--linea);animation:sube .35s cubic-bezier(.2,1.3,.5,1)}
+    @keyframes sube{from{transform:translateY(24px) scale(.94);opacity:0}}
+    .modal .masc{display:block;height:112px;width:auto;margin:-64px auto 4px;filter:drop-shadow(0 4px 0 rgba(24,35,43,.18))}
+    .modal h2{font-family:var(--tit);font-weight:400;font-size:1.75rem;line-height:1.05;color:var(--rosa);-webkit-text-stroke:6px var(--linea);paint-order:stroke fill;margin-bottom:8px}
+    .modal p{color:var(--tenue);margin-bottom:12px;font-size:.94rem;font-weight:700}
+    .modal p b{color:var(--tinta)}
+    .pasos{list-style:none;padding:0;text-align:left;background:#fff4f9;border:2px solid #f3d3e3;border-radius:14px;padding:10px 12px;margin-bottom:10px;font-size:.88rem;font-weight:700}
+    .pasos li{display:grid;grid-template-columns:26px 1fr;gap:8px;align-items:start;padding:4px 0}
+    .pasos li::before{counter-increment:paso;content:counter(paso);font-family:var(--tit);display:grid;place-items:center;width:24px;height:24px;
+      border-radius:50%;background:var(--rosa);color:#fff;border:2px solid var(--linea);font-size:.85rem}
+    .pasos{counter-reset:paso}
+    .pasos b{color:var(--rosaO)}
+    .lead{font-size:.9rem;color:var(--tinta);font-weight:700;margin-bottom:8px}
+    .btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:10px;padding:12px 18px;border-radius:14px;cursor:pointer;
+      font-family:var(--tit);font-size:1.2rem;letter-spacing:.02em;color:#fff;background:var(--rosa);border:2.5px solid var(--linea);box-shadow:0 4px 0 var(--linea);
+      text-shadow:0 2px 0 rgba(24,35,43,.35);transition:transform .08s,box-shadow .08s}
+    .btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--linea)}
+    .btn svg{width:18px;height:18px;fill:currentColor}
+    .btn.sec{background:#fff;color:var(--rosaO);text-shadow:none}
+    .btn:focus-visible{outline:3px solid var(--amar);outline-offset:2px}
+    @media (prefers-reduced-motion:reduce){.chip.ok,.cor.cae,.modal,.pac.baja{animation:none}}
   </style>
 </head>
 <body>
   <div class="wrap">
-    <header><div class="logo">🍬 Munchies<small>Rush · atiende el mostrador</small></div></header>
+    <div class="lado">
+      <header class="barra caja">
+        <h1 class="logo">Munchies<small>RUSH</small></h1>
+        <div class="datos">
+          <div class="dato"><div class="k">Puntos</div><div class="v" id="score">0</div></div>
+          <div class="dato"><div class="k">Cliente</div><div class="v" id="ronda">0</div></div>
+          <div class="dato"><div class="k">Vidas</div><div class="vidas" id="vidas" role="img" aria-label="3 vidas"></div></div>
+        </div>
+      </header>
 
-    <div class="hud">
-      <div><div class="k">Puntos</div><div class="v" id="score">0</div></div>
-      <div><div class="k">Cliente</div><div class="v" id="ronda">0</div></div>
-      <div><div class="k">Vidas</div><div class="v vidas" id="vidas">❤️❤️❤️</div></div>
-    </div>
+      <div class="pedido caja">
+        <div class="cara" id="cara" aria-hidden="true"></div>
+        <div>
+          <div class="cab" id="cab">El cliente pide…</div>
+          <div class="orden" id="orden"></div>
+          <div class="pac" id="pacWrap" aria-hidden="true"><i id="pac"></i></div>
+        </div>
+      </div>
 
-    <div class="pedido-bar">
-      <div class="pedido-cab" id="cab">🧾 El cliente pide…</div>
-      <div class="orden" id="orden"></div>
-      <div class="pac" id="pacWrap"><i id="pac"></i></div>
+      <div class="ayuda caja">
+        <h3>Cómo se juega</h3>
+        Muévete con <span class="nw"><kbd>&uarr;</kbd><kbd>&darr;</kbd><kbd>&larr;</kbd><kbd>&rarr;</kbd></span> o <span class="nw"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span>, o arrastra en la tienda.
+        Pégate a la repisa que brilla para tomar el producto y llévalo al mostrador antes de que se acabe la paciencia.
+        Cada 7 clientes la tienda cambia.
+      </div>
     </div>
 
     <div class="escena">
-      <canvas id="lienzo" width="360" height="640"></canvas>
-      <div class="toque-hint" id="hint">🕹️ Arrastra para mover · o usa las flechas</div>
+      <div class="lienzo-caja"><canvas id="lienzo" width="360" height="640" aria-label="La tienda de Munchies"></canvas></div>
+      <div class="toque-hint" id="hint">Arrastra para moverte · o usa las flechas</div>
     </div>
 
-    <div class="marca">🍬 Dulces importados + 👕 jerseys · <b>Munchies</b></div>
+    <p class="pie">Dulces importados y jerseys · <b>Munchies</b> · <a href="/">Más juegos en Cascarita</a></p>
   </div>
 
   <!-- Inicio -->
   <div class="ov on" id="ovInicio"><div class="modal">
-    <h2>🍬 Munchies Rush</h2>
-    <div class="como">
-      <p style="margin-bottom:8px">Eres el tendero. Un cliente llega al mostrador con su antojo:</p>
-      1️⃣ <b>Muévete</b> con el joystick (arrastra en la tienda) o las flechas.<br>
-      2️⃣ <b>Ve por el producto</b>: acércate a la repisa que <b>brilla</b> para tomarlo.<br>
-      3️⃣ <b>Entrégalo</b>: regresa al mostrador de arriba antes de que se enoje.
-    </div>
-    <button class="btn" id="btnStart">▶ ¡A atender!</button>
+    <img class="masc" src="/assets/cascara/senalar.webp" alt="" width="253" height="270">
+    <h2>Munchies Rush</h2>
+    <p class="lead">Eres el tendero. Llega un cliente al mostrador con su antojo:</p>
+    <ol class="pasos">
+      <li><span><b>Muévete</b> arrastrando en la tienda (como joystick) o con las flechas.</span></li>
+      <li><span><b>Ve por el producto</b>: pégate a la repisa que <b>brilla</b> para tomarlo.</span></li>
+      <li><span><b>Entrégalo</b> en el mostrador de arriba antes de que se enoje.</span></li>
+    </ol>
+    <button class="btn" id="btnStart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z"/></svg>¡A atender!</button>
   </div></div>
 
   <!-- Fin -->
   <div class="ov" id="ovFin"><div class="modal">
-    <h2 id="finTit">Cerró el changarro 😮‍💨</h2>
+    <img class="masc" id="finImg" src="/assets/cascara/agotado.webp" alt="" width="220" height="226">
+    <h2 id="finTit">Cerró el changarro</h2>
     <p id="finTxt"></p>
-    <button class="btn" id="btnOtra">🔄 Otra vez</button>
-    <button class="btn sec" id="btnShare">📤 Presumir mi puntaje</button>
+    <button class="btn" id="btnOtra"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4a8 8 0 1 0 7.7 10h-2.2A6 6 0 1 1 12 6c1.6 0 3.1.7 4.2 1.8L13 11h7V4l-2.4 2.4A8 8 0 0 0 12 4z"/></svg>Otra vez</button>
+    <button class="btn sec" id="btnShare">Presumir mi puntaje</button>
   </div></div>
 
   <script>
@@ -105,7 +202,7 @@
     const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 
     // Catálogo (dulces importados + jerseys). Cambia por tus productos reales cuando quieras.
-    // Catálogo real de Munchies ([emoji, nombre, precio $]).
+    // Catálogo real de Munchies ([emoji, nombre, precio $]). El emoji solo queda en este dato: el dibujo sale de IMGP.
     const PRODUCTOS = [
       ["🍜","Buldak",45],["⚾","J. Béisbol",850],["⚽","J. Fútbol",650],["🏈","J. NFL",950],
       ["🍫","Pocky",35],["🍪","Cantabile",30],["🐻","Gomitas",20],["🧃","Arizona",28],
@@ -154,13 +251,17 @@
 
     function pintarOrden() {
       $("orden").innerHTML = st.orden.map((si, k) => {
-        const p = PRODUCTOS[st.shelves[si].prod];
-        return '<div class="chip' + (st.grabbed[k] ? " ok" : "") + '"><span class="e">' + p[0] + '</span>' + p[1] + (st.grabbed[k] ? " ✓" : "") + '</div>';
+        const pi = st.shelves[si].prod, ok = st.grabbed[k];
+        return '<div class="chip' + (ok ? " ok" : "") + '"><img src="/munchies/img/prod-' + IMGP[pi] + '.webp" alt="" width="26" height="26"><span>' + PRODUCTOS[pi][1] + '</span>' + (ok ? CHECK : "") + '</div>';
       }).join("");
+      $("orden").classList.toggle("compacta", st.orden.length >= 3);
     }
     function pintarHud() {
       $("score").textContent = st.score; $("ronda").textContent = st.ronda;
-      $("vidas").textContent = "❤️".repeat(st.vidas) + "🖤".repeat(3 - st.vidas);
+      let h = "";
+      for (let i = 0; i < 3; i++) h += '<svg class="cor' + (i < st.vidas ? "" : " off") + (i === st.vidas && st.vidas < vis.vidasHud ? " cae" : "") + '" ' + HEART;
+      $("vidas").innerHTML = h; $("vidas").setAttribute("aria-label", st.vidas + (st.vidas === 1 ? " vida" : " vidas"));
+      vis.vidasHud = st.vidas;
     }
 
     function nuevoCliente() {
@@ -171,7 +272,7 @@
       st.grabbed = st.orden.map(() => false);
       st.maxPac = maxPacDe(st.ronda, n); st.pac = st.maxPac;
       st.cara = CARA_NEUTRA;
-      $("cab").textContent = n === 1 ? "🧾 El cliente pide…" : "🧾 El cliente pide (" + n + "):";
+      $("cab").textContent = n === 1 ? "El cliente pide…" : "El cliente pide (" + n + "):";
       pintarOrden(); pintarHud(); actualizarPac();
     }
     function actualizarPac() {
@@ -250,108 +351,238 @@
     }
 
     // ---- Render ----
-    function rr(x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
-    // Frasco de vidrio con dulces (decorado del mostrador). cx = centro, baseY = dónde se apoya.
-    function frascoDulces(cx, baseY, col) {
-      const w = 22, h = 28, x = cx - w / 2, y = baseY - h;
-      ctx.fillStyle = "#d8bfa8"; rr(x + 2, y - 5, w - 4, 6, 2); ctx.fill();                          // tapa
-      ctx.fillStyle = "rgba(255,255,255,.7)"; rr(x, y, w, h, 6); ctx.fill();                         // vidrio
-      ctx.save(); rr(x + 2, y + 5, w - 4, h - 7, 5); ctx.clip();                                     // dulces adentro
-      for (let r = 0, yy = y + h - 5; r < 3; r++, yy -= 6)
-        for (let i = 0; i < 3; i++) { ctx.fillStyle = (i + r) % 2 ? "#fff" : col; ctx.beginPath(); ctx.arc(x + 5 + i * 6, yy, 3, 0, 7); ctx.fill(); }
-      ctx.restore();
-      ctx.strokeStyle = "rgba(150,120,140,.45)"; ctx.lineWidth = 1.2; rr(x, y, w, h, 6); ctx.stroke();
-      ctx.fillStyle = "rgba(255,255,255,.55)"; rr(x + 3, y + 4, 3, h - 10, 2); ctx.fill();            // brillo
-    }
-    function dibujarRepisa(s, brilla, pulse) {
-      const p = PRODUCTOS[s.prod], col = s.color || "#ffd166";
-      ctx.fillStyle = "rgba(120,40,90,.10)"; rr(s.x + 1.5, s.y + 4, s.w, s.h, 11); ctx.fill();       // sombra
-      if (brilla) {
-        ctx.save(); ctx.shadowColor = "#ffb23e"; ctx.shadowBlur = 15 + pulse * 10;
-        ctx.strokeStyle = "#ff9500"; ctx.lineWidth = 3.5;
-        rr(s.x - 2, s.y - 2, s.w + 4, s.h + 4, 12); ctx.stroke(); ctx.restore();
+    // Solo dibujo: lee el estado (st) y nunca lo cambia. Los efectos salen de mirar qué cambió entre cuadros.
+    const TINTA = "#18232b", FT = '"Lilita One",system-ui,sans-serif', FN = '"Nunito",system-ui,sans-serif';
+    // La tienda cambia cada 7 clientes (mismo tamaño y repisas; solo la decoración).
+    const TEMAS = [
+      { id: "candy", nom: "Dulcería", p1: "#fff3f8", p2: "#ffe4f0", cuerpo: "#c2448f", tapa: "#ffa3cf", mostr: "#b33a80", mtapa: "#ffc9e3", acento: "#ff5da2" },
+      { id: "kiosk", nom: "Kiosco", p1: "#fff6ea", p2: "#ffe7cd", cuerpo: "#c45f2a", tapa: "#ffb47e", mostr: "#b0521e", mtapa: "#ffd3ad", acento: "#ff8a3d" },
+      { id: "market", nom: "Mercado", p1: "#effaf2", p2: "#dcf3e3", cuerpo: "#1f8a55", tapa: "#78d7a3", mostr: "#18744a", mtapa: "#bdedd2", acento: "#2fbf71" },
+      { id: "stadium", nom: "Estadio", p1: "#eef6fd", p2: "#d9ebf9", cuerpo: "#2a6db0", tapa: "#84c5f2", mostr: "#215c97", mtapa: "#c3e3fa", acento: "#3aa0ec" },
+      { id: "premium", nom: "Boutique", p1: "#faf4e6", p2: "#f0e4c6", cuerpo: "#6d5a28", tapa: "#e8ca72", mostr: "#584820", mtapa: "#f4e3ab", acento: "#d9a92c" },
+      { id: "superstore", nom: "Súper", p1: "#f4f1fe", p2: "#e4ddfc", cuerpo: "#6a4fc0", tapa: "#bba8f6", mostr: "#5a42a6", mtapa: "#dad0fb", acento: "#8b6cf0" },
+    ];
+    const temaDe = r => Math.min(TEMAS.length - 1, Math.floor(Math.max(0, r - 1) / 7));
+    // Dibujo de cada producto, en el orden de PRODUCTOS.
+    const IMGP = ["buldak", "jersey-beisbol", "jersey-futbol", "jersey-nfl", "choco", "cookies", "gummies", "soda", "lollipop", "candy"];
+    const CLIENTES = ["casual", "gamer", "player", "coach", "vip", "fan"];
+    const FX = { sale: 420, coin: 750, pickup: 380, combo: 650 };
+    const CHECK = '<svg class="ok" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3L13 4.5"/></svg>';
+    const HEART = 'viewBox="0 0 24 22" aria-hidden="true"><path d="M12 20.5C5.5 15 1.5 11.6 1.5 7.2A5.2 5.2 0 0 1 12 4.6a5.2 5.2 0 0 1 10.5 2.6c0 4.4-4 7.8-10.5 13.3z"/></svg>';
+    const quieto = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const imgs = {};
+    function img(n) {
+      if (!imgs[n]) {
+        const i = new Image(); i.decoding = "async";
+        i.src = n.charAt(0) === "/" ? n : "/munchies/img/" + n + ".webp";
+        i.onload = () => { if (!st.jugando) pintaQuieto(); };
+        imgs[n] = i;
       }
-      ctx.fillStyle = "#b98a55"; rr(s.x, s.y + s.h - 7, s.w, 7, 3); ctx.fill();                       // base de madera
-      ctx.fillStyle = "#fff"; rr(s.x, s.y, s.w, s.h - 5, 10); ctx.fill();                             // vitrina
-      ctx.fillStyle = col; rr(s.x, s.y, s.w, 12, 10); ctx.fill();                                     // toldo de color
-      ctx.fillStyle = "rgba(255,255,255,.4)"; ctx.fillRect(s.x + 7, s.y + 3.5, s.w - 14, 2);          // brillo del toldo
-      ctx.strokeStyle = brilla ? "#ff9500" : "#ecdcc6"; ctx.lineWidth = brilla ? 2.5 : 1.5; rr(s.x, s.y, s.w, s.h - 5, 10); ctx.stroke();
-      const midY = s.y + 12 + (s.h - 17) / 2 + 1;                                                     // centro de la zona de producto
-      ctx.textAlign = "left"; ctx.textBaseline = "middle";
-      ctx.font = "19px " + fontE; ctx.fillText(p[0], s.x + 7, midY);
-      ctx.font = "800 10px system-ui,sans-serif"; ctx.fillStyle = "#6f5a4c"; ctx.fillText(p[1], s.x + 32, midY);
-      // rótulo de precio en el toldo
-      ctx.textAlign = "right"; ctx.font = "800 9px system-ui,sans-serif"; ctx.fillStyle = "rgba(58,34,51,.72)";
-      ctx.fillText("$" + p[2], s.x + s.w - 6, s.y + 6);
+      return imgs[n];
+    }
+    const lista = i => i.complete && i.naturalWidth > 0;
+    const vis = { score: 0, vidas: 3, ronda: -1, gr: [], tema: 0, fx: [], textos: [], festeja: -9e9, cansado: -9e9, gusto: -9e9, enojo: -9e9,
+      gustoR: -1, enojoR: -1, entra: -9e9, avisoTema: -9e9, dir: 1, px: W / 2, py: H - 54, paso: 0, carKey: "", vidasHud: 3 };
+
+    function rr(x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
+    function dibuja(n, cx, baseY, alto, voltea) {
+      const i = img(n); if (!lista(i)) return;
+      const an = alto * i.naturalWidth / i.naturalHeight;
+      if (voltea) { ctx.save(); ctx.translate(cx, 0); ctx.scale(-1, 1); ctx.drawImage(i, -an / 2, baseY - alto, an, alto); ctx.restore(); }
+      else ctx.drawImage(i, cx - an / 2, baseY - alto, an, alto);
+    }
+    function texto(s, x, y, tam, color, borde, alin) {
+      ctx.font = tam + "px " + FT; ctx.textAlign = alin || "center"; ctx.textBaseline = "middle"; ctx.lineJoin = "round";
+      if (borde) { ctx.lineWidth = borde; ctx.strokeStyle = TINTA; ctx.strokeText(s, x, y); }
+      ctx.fillStyle = color; ctx.fillText(s, x, y);
+    }
+    function lanzaFx(n, x, y, tam, t) { if (!quieto) vis.fx.push({ n, x, y, tam, t0: t }); }
+
+    // Mira qué cambió desde el cuadro anterior: de ahí salen los efectos, las caras y el cambio de tienda.
+    function vigila(t) {
+      if (st.score < vis.score || st.vidas > vis.vidas || st.ronda < vis.ronda) { vis.fx = []; vis.textos = []; vis.cansado = vis.festeja = -9e9; }
+      if (st.ronda !== vis.ronda) {
+        const te = temaDe(st.ronda);
+        if (te !== vis.tema && st.ronda > vis.ronda && vis.ronda > 0) vis.avisoTema = t;
+        vis.tema = te; vis.ronda = st.ronda; vis.entra = t; vis.gr = st.grabbed.slice();
+      }
+      st.grabbed.forEach((g, k) => {
+        if (g && !vis.gr[k]) { const s = st.shelves[st.orden[k]]; if (s) lanzaFx("pickup", s.x + s.w / 2, s.y - 2, 78, t); }
+      });
+      vis.gr = st.grabbed.slice();
+      if (st.score > vis.score) {
+        const gano = st.score - vis.score;
+        lanzaFx("sale", W / 2, 58, 96, t); lanzaFx("coin", st.player.x, st.player.y - 30, 70, t);
+        if (st.combo >= 2) lanzaFx("combo", W / 2, 150, 120, t);
+        vis.textos.push({ s: "+" + gano, x: st.player.x, y: st.player.y - 56, t0: t, combo: st.combo });
+        vis.festeja = t; vis.gusto = t; vis.gustoR = st.ronda;
+      }
+      if (st.vidas < vis.vidas) { vis.cansado = t; vis.enojo = t; vis.enojoR = st.ronda; }
+      vis.score = st.score; vis.vidas = st.vidas;
+      const dx = st.player.x - vis.px, dy = st.player.y - vis.py, d = Math.hypot(dx, dy);
+      if (Math.abs(dx) > 0.2) vis.dir = dx < 0 ? -1 : 1;
+      vis.paso = d > 0.15 ? vis.paso + d : 0; vis.px = st.player.x; vis.py = st.player.y;
+    }
+    function caraCliente(t) {
+      if (vis.enojoR === st.ronda && t - vis.enojo < 900) return "enojo";
+      if (vis.gustoR === st.ronda && t - vis.gusto < 900) return "gusto";
+      if (st.jugando && st.maxPac && st.pac / st.maxPac < 0.35) return "enojo";
+      if (!st.jugando && st.vidas <= 0) return "enojo";
+      return "espera";
+    }
+
+    function piso(T) {
+      ctx.fillStyle = T.p1; ctx.fillRect(0, 0, W, H);
+      const TL = 40; ctx.fillStyle = T.p2;
+      for (let yy = COUNTER.h, f = 0; yy < H; yy += TL, f++)
+        for (let xx = 0, c = 0; xx < W; xx += TL, c++) if ((c + f) % 2) ctx.fillRect(xx, yy, TL, TL);
+      // tapete del pasillo y el de la entrada
+      ctx.fillStyle = "rgba(255,255,255,.55)"; rr(132, 122, 96, 490, 14); ctx.fill();
+      ctx.setLineDash([6, 6]); ctx.strokeStyle = T.acento; ctx.globalAlpha = 0.35; ctx.lineWidth = 2; rr(138, 128, 84, 478, 10); ctx.stroke();
+      ctx.setLineDash([]); ctx.globalAlpha = 1;
+      ctx.fillStyle = T.cuerpo; ctx.globalAlpha = 0.85; rr(146, 620, 68, 14, 5); ctx.fill(); ctx.globalAlpha = 1;
+      // sombra del mostrador
+      const g = ctx.createLinearGradient(0, COUNTER.h, 0, COUNTER.h + 20); g.addColorStop(0, "rgba(24,35,43,.22)"); g.addColorStop(1, "rgba(24,35,43,0)");
+      ctx.fillStyle = g; ctx.fillRect(0, COUNTER.h, W, 20);
+    }
+
+    function mostrador(T, t, pulse) {
+      const listo = st.grabbed.length && st.grabbed.every(Boolean);
+      const pared = img("pared-" + T.id);
+      if (lista(pared)) ctx.drawImage(pared, 0, 0, 1080, 294, 0, 0, W, COUNTER.h); else { ctx.fillStyle = T.acento; ctx.fillRect(0, 0, W, COUNTER.h); }
+      // cliente detrás del mostrador (entra deslizándose)
+      if (st.ronda > 0) {
+        const tipo = CLIENTES[(st.ronda * 5 + 2) % CLIENTES.length], cara = caraCliente(t);
+        const e = quieto ? 1 : Math.min(1, (t - vis.entra) / 380), off = (1 - (1 - e) * (1 - e)) * 1;
+        const tiembla = cara === "enojo" && st.jugando && !quieto ? Math.sin(t / 40) * 1.2 : 0;
+        ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, 57); ctx.clip(); ctx.globalAlpha = off;
+        dibuja("cli-" + tipo + "-" + cara, W / 2 + (1 - off) * 70 + tiembla, 118 + (1 - off) * 8, 112);
+        ctx.restore();
+        const key = tipo + "-" + cara;
+        if (key !== vis.carKey) {
+          vis.carKey = key; const el = $("cara");
+          el.style.backgroundImage = "url(/munchies/img/cli-" + key + ".webp)"; el.className = "cara " + cara;
+        }
+      }
+      // cubierta y frente del mostrador
+      ctx.fillStyle = T.mtapa; ctx.fillRect(0, 56, W, 13);
+      ctx.fillStyle = T.mostr; ctx.fillRect(0, 69, W, COUNTER.h - 69);
+      ctx.fillStyle = "rgba(255,255,255,.12)"; for (let x = 0; x < W; x += 60) ctx.fillRect(x + 4, 74, 52, COUNTER.h - 79);
+      ctx.fillStyle = TINTA; ctx.fillRect(0, 55, W, 2); ctx.fillRect(0, 68, W, 2); ctx.fillRect(0, COUNTER.h - 2, W, 2);
+      dibuja("obj-caja", 44, 64, 42); dibuja("obj-dulcero", W - 42, 64, 42);
+      if (listo) {
+        ctx.save(); ctx.shadowColor = "#2fbf71"; ctx.shadowBlur = 10 + pulse * 12;
+        ctx.fillStyle = "#2fbf71"; rr(W / 2 - 66, 74, 132, 19, 10); ctx.fill(); ctx.restore();
+        ctx.lineWidth = 2; ctx.strokeStyle = TINTA; rr(W / 2 - 66, 74, 132, 19, 10); ctx.stroke();
+        texto("¡ENTREGA AQUÍ!", W / 2, 84.5, 12, "#fff", 0);
+        ctx.save(); ctx.strokeStyle = "#2fbf71"; ctx.globalAlpha = 0.5 + pulse * 0.5; ctx.lineWidth = 4; ctx.strokeRect(2, 57, W - 4, COUNTER.h - 59); ctx.restore();
+      } else texto("MUNCHIES", W / 2, 84.5, 15, "#fff", 4);
+    }
+
+    function dibujarRepisa(s, brilla, pulse, T, t) {
+      const p = PRODUCTOS[s.prod], cx = s.x + s.w / 2, base = s.y + s.h;
+      ctx.fillStyle = "rgba(24,35,43,.16)"; rr(s.x + 2, base - 5, s.w, 10, 5); ctx.fill();                     // sombra
+      if (brilla) {
+        ctx.save(); ctx.shadowColor = "#ffb000"; ctx.shadowBlur = 12 + pulse * 14;
+        ctx.strokeStyle = "#ffc23a"; ctx.lineWidth = 4; rr(s.x - 4, s.y - 26, s.w + 8, s.h + 30, 12); ctx.stroke(); ctx.restore();
+      }
+      ctx.lineWidth = 2.2; ctx.strokeStyle = TINTA;
+      ctx.fillStyle = T.cuerpo; rr(s.x, s.y + 10, s.w, s.h - 10, 7); ctx.fill(); ctx.stroke();                 // frente
+      ctx.fillStyle = T.tapa; rr(s.x, s.y - 4, s.w, 17, 7); ctx.fill(); ctx.stroke();                         // cubierta
+      ctx.fillStyle = "rgba(255,255,255,.35)"; ctx.fillRect(s.x + 8, s.y - 1, s.w - 16, 2.5);
+      // tres piezas del producto: dos atrás, una al frente
+      const n = "prod-" + IMGP[s.prod];
+      dibuja(n, cx - 28, s.y + 8, 25); dibuja(n, cx + 28, s.y + 8, 25); dibuja(n, cx, s.y + 15, 35);
+      // letrero: nombre y precio
+      ctx.font = "900 10.5px " + FN; ctx.textAlign = "left"; ctx.textBaseline = "middle"; ctx.fillStyle = "#fff";
+      ctx.fillText(p[1], s.x + 7, s.y + 27.5);
+      const pr = "$" + p[2]; ctx.font = "13px " + FT; const pw = ctx.measureText(pr).width + 10;
+      ctx.fillStyle = "#ffd84a"; rr(s.x + s.w - pw - 5, s.y + 20, pw, 15, 5); ctx.fill(); ctx.lineWidth = 1.6; ctx.stroke();
+      ctx.fillStyle = TINTA; ctx.textAlign = "center"; ctx.fillText(pr, s.x + s.w - 5 - pw / 2, s.y + 28);
+      if (brilla) {                                                                                            // flecha que rebota
+        const b = quieto ? 0 : Math.sin(t / 150) * 4, y = s.y - 38 + b;
+        ctx.fillStyle = "#ffc23a"; ctx.strokeStyle = TINTA; ctx.lineWidth = 2.2; ctx.lineJoin = "round";
+        ctx.beginPath(); ctx.moveTo(cx - 9, y - 7); ctx.lineTo(cx + 9, y - 7); ctx.lineTo(cx, y + 5); ctx.closePath(); ctx.fill(); ctx.stroke();
+      }
+    }
+
+    function tendero(t) {
+      const x = st.player.x, pie = st.player.y + 16;
+      ctx.fillStyle = "rgba(24,35,43,.24)"; ctx.beginPath(); ctx.ellipse(x, pie - 2, 15, 5, 0, 0, 7); ctx.fill();
+      let pose = "listo";
+      if (t - vis.cansado < 900 || (!st.jugando && st.vidas <= 0)) pose = "agotado";
+      else if (t - vis.festeja < 650) pose = "celebrar";
+      const anda = vis.paso > 0 && pose === "listo" && !quieto, bote = anda ? Math.abs(Math.sin(vis.paso / 9)) * 3.5 : 0;
+      ctx.save();
+      if (anda) { ctx.translate(x, pie); ctx.rotate(Math.sin(vis.paso / 9) * 0.06); ctx.translate(-x, -pie); }
+      dibuja("/assets/cascara/" + pose + ".webp", x, pie - bote, pose === "listo" ? 54 : 50, vis.dir < 0);
+      ctx.restore();
+      // lo que carga, sobre la cabeza
+      const cargo = st.orden.filter((_, k) => st.grabbed[k]).map(si => IMGP[st.shelves[si].prod]);
+      if (cargo.length) {
+        const tam = 22, paso = 18, x0 = x - (cargo.length - 1) * paso / 2, y0 = pie - 58 - bote;
+        ctx.fillStyle = "rgba(255,255,255,.92)"; ctx.strokeStyle = TINTA; ctx.lineWidth = 2;
+        rr(x0 - tam / 2 - 3, y0 - tam - 2, (cargo.length - 1) * paso + tam + 6, tam + 5, 8); ctx.fill(); ctx.stroke();
+        cargo.forEach((n, i) => dibuja("prod-" + n, x0 + i * paso, y0 + 1, tam));
+      }
+    }
+
+    function efectos(t) {
+      vis.fx = vis.fx.filter(f => {
+        const k = Math.floor((t - f.t0) / FX[f.n] * 16); if (k >= 16) return false;
+        const i = img("fx-" + f.n); if (lista(i)) ctx.drawImage(i, k * 120, 0, 120, 120, f.x - f.tam / 2, f.y - f.tam / 2, f.tam, f.tam);
+        return true;
+      });
+      vis.textos = vis.textos.filter(o => {
+        const e = (t - o.t0) / 950; if (e >= 1) return false;
+        ctx.globalAlpha = e < 0.7 ? 1 : (1 - e) / 0.3;
+        texto(o.s, o.x, o.y - e * 34, 22, "#ffd23a", 5);
+        if (o.combo >= 2) texto("COMBO x" + o.combo, o.x, o.y - e * 34 + 20, 12, "#fff", 4);
+        ctx.globalAlpha = 1; return true;
+      });
+    }
+
+    function avisoTienda(T, t) {
+      const e = (t - vis.avisoTema) / 1500; if (e < 0 || e >= 1) return;
+      const a = e < 0.12 ? e / 0.12 : e > 0.8 ? (1 - e) / 0.2 : 1, y = 300 - (1 - a) * 14;
+      ctx.globalAlpha = a;
+      ctx.fillStyle = "#fff"; ctx.strokeStyle = TINTA; ctx.lineWidth = 3; rr(W / 2 - 104, y - 34, 208, 68, 16); ctx.fill(); ctx.stroke();
+      texto("TIENDA NUEVA", W / 2, y - 14, 12, T.cuerpo, 0);
+      texto(T.nom, W / 2, y + 10, 26, T.acento, 5);
+      ctx.globalAlpha = 1;
     }
 
     function render(t) {
-      const pulse = 0.5 + 0.5 * Math.sin(t / 260);
-      // piso de mosaico pastel (dulcería)
-      ctx.fillStyle = "#fff2e8"; ctx.fillRect(0, 0, W, H);
-      const TL = 36;
-      for (let yy = COUNTER.h, ry = 0; yy < H; yy += TL, ry++)
-        for (let xx = 0, cxk = 0; xx < W; xx += TL, cxk++)
-          if ((cxk + ry) % 2) { ctx.fillStyle = "#ffe6ef"; ctx.fillRect(xx, yy, TL, H - yy < TL ? H - yy : TL); }
-      // ===== FRENTE DE TIENDA (mostrador) =====
-      const listo = st.grabbed.length && st.grabbed.every(Boolean);
-      ctx.fillStyle = "#ffd9e8"; ctx.fillRect(0, 0, W, COUNTER.h);
-      // ventanal con vista a la calle
-      const wx = 8, wy = 28, ww = W - 16, wh = 34;
-      const sky = ctx.createLinearGradient(0, wy, 0, wy + wh); sky.addColorStop(0, "#bfe7ff"); sky.addColorStop(1, "#eaf7ff");
-      ctx.fillStyle = sky; ctx.fillRect(wx, wy, ww, wh);
-      ctx.fillStyle = "#ffe9a8"; ctx.beginPath(); ctx.arc(wx + 24, wy + 10, 7, 0, 7); ctx.fill();                         // sol
-      ctx.fillStyle = "rgba(255,255,255,.92)"; [[-8,0],[0,-2],[8,0]].forEach(d => { ctx.beginPath(); ctx.arc(wx + ww - 54 + d[0], wy + 9 + d[1], 6, 0, 7); ctx.fill(); }); // nube
-      ctx.fillStyle = "#b7c3da";                                                                                          // edificios
-      const bh = [14, 20, 11, 17, 13, 22, 16, 18];
-      for (let i = 0; i < bh.length; i++) ctx.fillRect(wx + 6 + i * 42, wy + wh - bh[i], 32, bh[i]);
-      ctx.strokeStyle = "#fff"; ctx.lineWidth = 3; ctx.strokeRect(wx, wy, ww, wh);                                        // marco
-      ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(wx + ww / 2, wy); ctx.lineTo(wx + ww / 2, wy + wh); ctx.stroke();
-      // superficie del mostrador (debajo del ventanal)
-      ctx.fillStyle = "#ffc2dd"; ctx.fillRect(0, wy + wh, W, COUNTER.h - (wy + wh));
-      ctx.fillStyle = "#ff5da2"; ctx.fillRect(0, COUNTER.h - 7, W, 7);                                                    // lip
-      // toldo de rayas con festón (encima de todo)
-      const sw2 = 26;
-      for (let i = 0, x = 0; x < W; i++, x += sw2) {
-        ctx.fillStyle = i % 2 ? "#ff5da2" : "#fff4fa";
-        ctx.fillRect(x, 0, sw2, 15);
-        ctx.beginPath(); ctx.arc(x + sw2 / 2, 15, sw2 / 2, 0, Math.PI); ctx.fill();
+      vigila(t);
+      const T = TEMAS[vis.tema], pulse = quieto ? 0.6 : 0.5 + 0.5 * Math.sin(t / 260);
+      piso(T);
+      mostrador(T, t, pulse);
+      // repisas y tendero, de atrás hacia adelante
+      const cosas = st.shelves.map((s, i) => ({ y: s.y + s.h, i }));
+      cosas.push({ y: st.player.y + PR + 0.5, i: -1 });
+      cosas.sort((a, b) => a.y - b.y);
+      for (const c of cosas) {
+        if (c.i < 0) { tendero(t); continue; }
+        const k = st.orden.indexOf(c.i);
+        dibujarRepisa(st.shelves[c.i], st.jugando && k >= 0 && !st.grabbed[k], pulse, T, t);
       }
-      // frascos de dulces sobre el mostrador
-      frascoDulces(38, COUNTER.h - 8, "#ff8fb0");
-      frascoDulces(W - 38, COUNTER.h - 8, "#8ad4ff");
-      if (listo) { ctx.save(); ctx.shadowColor = "#2fbf71"; ctx.shadowBlur = 12 + pulse * 10; ctx.strokeStyle = "#2fbf71"; ctx.lineWidth = 4; ctx.strokeRect(2, 2, W - 4, COUNTER.h - 4); ctx.restore(); }
-      // cliente + letrero
-      ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.font = "32px " + fontE;
-      const bob = st.caraFlash > 0 ? Math.sin(t / 60) * 2 : 0;
-      ctx.fillText(st.cara, W / 2, wy + wh - 1 + bob);
-      ctx.font = "800 11px system-ui,sans-serif"; ctx.fillStyle = listo ? "#1d7a47" : "#c23b7a";
-      ctx.fillText(listo ? "📦 ¡ENTREGA AQUÍ!" : "🍬 MUNCHIES", W / 2, COUNTER.h - 11);
-      // papel picado / banderines colgando bajo el mostrador
-      const flags = 12, fw = W / flags;
-      for (let i = 0; i < flags; i++) {
-        ctx.fillStyle = CANDY[i % CANDY.length];
-        ctx.beginPath(); ctx.moveTo(i * fw, COUNTER.h); ctx.lineTo((i + 1) * fw, COUNTER.h); ctx.lineTo(i * fw + fw / 2, COUNTER.h + 13); ctx.closePath(); ctx.fill();
-      }
-      // repisas
-      for (let i = 0; i < st.shelves.length; i++) {
-        const k = st.orden.indexOf(i);
-        dibujarRepisa(st.shelves[i], k >= 0 && !st.grabbed[k], pulse);
-      }
-      // jugador + lo que carga
-      ctx.fillStyle = "rgba(110,30,80,.22)"; ctx.beginPath(); ctx.ellipse(st.player.x, st.player.y + 15, 14, 5, 0, 0, 7); ctx.fill();   // sombra
-      // ficha blanca con aro rosa → el chef resalta sobre el piso
-      ctx.beginPath(); ctx.arc(st.player.x, st.player.y, 17, 0, 7); ctx.fillStyle = "#fff"; ctx.fill();
-      ctx.lineWidth = 3; ctx.strokeStyle = "#ff5da2"; ctx.stroke();
-      ctx.font = "27px " + fontE; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-      ctx.fillText("🧑‍🍳", st.player.x, st.player.y + 1);
-      const cargo = st.orden.filter((_, k) => st.grabbed[k]).map(si => PRODUCTOS[st.shelves[si].prod][0]);
-      if (cargo.length) { ctx.font = "15px " + fontE; ctx.fillText(cargo.join(""), st.player.x, st.player.y - 22); }
+      efectos(t);
+      avisoTienda(T, t);
+      const golpe = (t - vis.enojo) / 600;
+      if (golpe >= 0 && golpe < 1) { ctx.save(); ctx.globalAlpha = (1 - golpe) * 0.55; ctx.strokeStyle = "#ef4b6c"; ctx.lineWidth = 16; ctx.strokeRect(0, 0, W, H); ctx.restore(); }
       // joystick
       if (joy.on) {
-        ctx.beginPath(); ctx.arc(joy.bx, joy.by, joy.R, 0, 7); ctx.fillStyle = "rgba(58,34,51,.18)"; ctx.fill();
-        ctx.beginPath(); ctx.arc(joy.kx, joy.ky, 22, 0, 7); ctx.fillStyle = "rgba(255,93,162,.85)"; ctx.fill();
+        ctx.lineWidth = 2.5; ctx.strokeStyle = TINTA;
+        ctx.beginPath(); ctx.arc(joy.bx, joy.by, joy.R, 0, 7); ctx.fillStyle = "rgba(255,255,255,.4)"; ctx.fill(); ctx.globalAlpha = 0.5; ctx.stroke(); ctx.globalAlpha = 1;
+        ctx.beginPath(); ctx.arc(joy.kx, joy.ky, 22, 0, 7); ctx.fillStyle = T.acento; ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.arc(joy.kx - 6, joy.ky - 7, 6, 0, 7); ctx.fillStyle = "rgba(255,255,255,.45)"; ctx.fill();
       }
+    }
+    // Un cuadro quieto (antes de empezar y cuando cargan las imágenes): la tienda de muestra.
+    function pintaQuieto() {
+      if (!ctx || st.jugando) return;
+      if (!st.shelves.length) armarTienda();
+      render(performance.now());
     }
 
     function loop(t) {
@@ -372,13 +603,14 @@
     function finDelJuego() {
       st.jugando = false; cancelAnimationFrame(st.raf);
       $("finTxt").innerHTML = "Atendiste <b>" + (st.ronda - 1) + "</b> clientes · <b>" + st.score + "</b> puntos.<br>" +
-        (st.ronda > 15 ? "¡Crack del mostrador! 🏆" : st.ronda > 8 ? "¡Nada mal! Otra y la rompes." : "El antojo no espera 😅 ¡otra vez!");
+        (st.ronda > 15 ? "¡Crack del mostrador!" : st.ronda > 8 ? "¡Nada mal! Otra y la rompes." : "El antojo no espera. ¡Otra vez!");
+      $("finImg").src = "/assets/cascara/" + (st.ronda > 15 ? "trofeo" : st.ronda > 8 ? "celebrar" : "agotado") + ".webp";
       $("ovFin").classList.add("on");
     }
     function compartir() {
       const txt = "🍬 Atendí " + (st.ronda - 1) + " clientes y saqué " + st.score + " pts en Munchies Rush. ¿Le ganas al mostrador?";
       if (navigator.share) navigator.share({ text: txt }).catch(() => {});
-      else { try { navigator.clipboard.writeText(txt); } catch (e) {} $("btnShare").textContent = "¡Copiado! 📋"; }
+      else { try { navigator.clipboard.writeText(txt); } catch (e) {} $("btnShare").textContent = "¡Copiado!"; }
     }
 
     // ---- Entrada ----
@@ -420,11 +652,17 @@
       const c = $("lienzo");
       try { ctx = c.getContext("2d"); } catch (_) { ctx = null; }
       if (!ctx) return;
-      DPR = Math.min(window.devicePixelRatio || 1, 2);
-      c.width = W * DPR; c.height = H * DPR; ctx.scale(DPR, DPR);
+      const ajusta = () => {
+        DPR = Math.min(3, (window.devicePixelRatio || 1) * Math.max(1, c.clientWidth / W));
+        c.width = Math.round(W * DPR); c.height = Math.round(H * DPR);
+        ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.imageSmoothingQuality = "high";
+        pintaQuieto();
+      };
+      ajusta(); addEventListener("resize", ajusta);
     }
 
-    initCanvas(); initInput();
+    pintarHud(); initCanvas(); initInput();
+    if (document.fonts) document.fonts.ready.then(pintaQuieto);
     $("btnStart").addEventListener("click", iniciar);
     $("btnOtra").addEventListener("click", iniciar);
     $("btnShare").addEventListener("click", compartir);
