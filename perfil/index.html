@@ -10,47 +10,50 @@
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../assets/hub.css">
   <link rel="stylesheet" href="/assets/marco.css">
+  <link rel="stylesheet" href="../assets/nuevo.css">
+  <link rel="stylesheet" href="../assets/juego.css">
+  <link rel="stylesheet" href="../assets/diario.css">
+  <link rel="preload" href="/assets/fuentes/lilita-one.woff2" as="font" type="font/woff2" crossorigin>
   <style>
-    .sub { text-align:center; color:var(--texto-tenue); margin:-10px auto 18px; font-size:.92rem; max-width:520px; }
-    .caja { max-width:560px; margin:0 auto; }
-    .pantalla { animation:subir .35s ease; }
-    @keyframes subir { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:none; } }
-    /* intro */
-    .intro-emoji { font-size:3.4rem; text-align:center; display:block; margin-bottom:6px; }
-    .intro-perfiles { display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin:16px 0 4px; }
-    .intro-perfiles span { font-size:1.5rem; }
+    .vista { display: grid; gap: 14px; animation: subir .35s ease; }
+    @keyframes subir { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+    .oculto { display: none !important; }
+
+    /* intro y resultado */
+    .res-card { display: grid; justify-items: center; gap: 8px; text-align: center; padding: 4px 0; }
+    .res-card img.cara { width: 120px; height: 120px; object-fit: contain; }
+    .res-card h2 { font-size: clamp(28px, 7vw, 36px); }
+    .intro-perfiles { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; max-width: 440px; }
+    .intro-perfiles span { display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border-radius: 999px; background: var(--card); font-size: .8rem; font-weight: 800; }
+    .intro-perfiles i { width: 10px; height: 10px; border-radius: 50%; background: var(--c); }
+
     /* progreso */
-    .prog-top { display:flex; align-items:center; gap:10px; margin-bottom:14px; }
-    .prog-top .paso-n { font-size:.78rem; color:var(--texto-tenue); font-weight:800; white-space:nowrap; }
-    .prog-barra { flex:1; height:8px; background:var(--card); border:1px solid var(--borde); border-radius:6px; overflow:hidden; }
-    .prog-barra > i { display:block; height:100%; width:0; background:linear-gradient(90deg,var(--verde),var(--amarillo)); transition:width .3s ease; }
+    .prog-top { display: flex; align-items: center; gap: 12px; }
+    .prog-top .paso-n { font: 1.1rem var(--titulo); color: var(--amarillo); white-space: nowrap; }
+    .prog-barra { flex: 1; height: 10px; border-radius: 999px; background: var(--noche); overflow: hidden; }
+    .prog-barra > i { display: block; height: 100%; width: 0; border-radius: 999px; background: var(--amarillo); transition: width .3s ease; }
+
     /* pregunta */
-    .pregunta { font-size:1.28rem; font-weight:850; line-height:1.25; text-align:center; margin:6px 0 18px; text-wrap:balance; }
-    .ops { display:flex; flex-direction:column; gap:10px; }
-    .op { text-align:left; background:var(--card); border:1px solid var(--borde); border-radius:13px; padding:14px 16px;
-      font-size:.98rem; font-weight:600; color:var(--texto); cursor:pointer; transition:transform .08s ease, border-color .15s ease, background .15s ease;
-      -webkit-tap-highlight-color:transparent; }
-    .op:hover { border-color:var(--verde); }
-    .op:active { transform:scale(.98); }
-    .op.sel { border-color:var(--verde); background:color-mix(in srgb,var(--verde) 14%,var(--card)); }
+    .pregunta { margin: 4px 0 2px; text-align: center; font: clamp(23px, 5.4vw, 30px)/1.12 var(--titulo); text-wrap: balance; }
+    .ops { display: grid; gap: 10px; }
+    .op { display: block; width: 100%; min-height: 56px; padding: 13px 16px; border: 0; border-radius: 16px; background: var(--card); color: var(--texto); font: 800 1rem/1.3 Nunito, system-ui, sans-serif; text-align: left; cursor: pointer;
+      transition: transform .08s ease, background .15s ease; -webkit-tap-highlight-color: transparent; }
+    .op:hover { background: var(--card-hover); }
+    .op:active { transform: scale(.98); }
+    .op.sel { background: var(--amarillo); color: var(--tinta); }
+
     /* resultado */
-    .res-card { background:var(--card); border:1px solid var(--borde); border-radius:20px; padding:24px 20px; text-align:center;
-      box-shadow:0 16px 34px -22px rgba(0,0,0,.6); border-top:5px solid var(--pcolor,var(--verde)); }
-    .res-emoji { width:104px; height:104px; margin:0 auto 6px; border-radius:50%; display:flex; align-items:center; justify-content:center;
-      font-size:3.4rem; background:color-mix(in srgb,var(--pcolor,var(--verde)) 18%,transparent); border:3px solid var(--pcolor,var(--verde)); }
-    .res-eyebrow { font-size:.7rem; letter-spacing:.16em; text-transform:uppercase; color:var(--texto-tenue); font-weight:800; }
-    .res-nom { font-size:1.9rem; font-weight:900; letter-spacing:-.01em; margin:2px 0 2px; }
-    .res-afin { font-weight:900; color:var(--pcolor,var(--verde)); font-size:1.05rem; margin-bottom:10px; }
-    .res-desc { color:var(--texto-tenue); font-size:.96rem; line-height:1.5; max-width:44ch; margin:0 auto 14px; }
-    .res-tambien { font-size:.82rem; color:var(--texto-tenue); }
-    .res-tambien b { color:var(--texto); }
-    .acciones { display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-top:18px; }
-    .b-grande { display:inline-flex; align-items:center; justify-content:center; gap:7px; border:0; border-radius:13px; padding:14px 18px;
-      font-weight:800; font-size:1rem; cursor:pointer; font-family:inherit; -webkit-tap-highlight-color:transparent; }
-    .b-grande:active { transform:scale(.98); }
-    .b-primaria { background:var(--verde); color:#04140b; }
-    .b-sec { background:var(--card); color:var(--texto); border:1px solid var(--borde); }
-    .oculto { display:none !important; }
+    .res-emoji { display: flex; align-items: center; justify-content: center; width: 136px; height: 136px; border-radius: 50%;
+      background: color-mix(in srgb, var(--pcolor, var(--verde)) 22%, var(--noche)); box-shadow: 0 0 0 4px var(--pcolor, var(--verde)); }
+    .res-emoji img { width: 112px; height: 112px; object-fit: contain; }
+    .res-eyebrow { margin-top: 6px; color: var(--texto-tenue); font-size: .74rem; font-weight: 900; letter-spacing: .14em; text-transform: uppercase; }
+    .res-nom { font: clamp(32px, 8vw, 42px)/1 var(--titulo); }
+    .res-afin { color: var(--pcolor, var(--verde)); font: 1.3rem var(--titulo); }
+    .res-desc { max-width: 42ch; color: var(--texto-tenue); font-size: 1rem; font-weight: 700; line-height: 1.45; }
+    .res-desc b { color: var(--texto); }
+    .res-tambien { color: var(--texto-tenue); font-size: .88rem; font-weight: 700; }
+    .res-tambien b { color: var(--texto); }
+    .acciones { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
   </style>
 </head>
 <body>
@@ -59,54 +62,59 @@
   </header>
 
   <main class="contenedor">
-    <div class="encabezado"><h1>🧬 Tu Perfil Futbolero</h1></div>
-    <p class="sub">8 preguntas para descubrir qué clase de aficionado eres de verdad.</p>
+    <div class="encabezado"><h1>¿Qué aficionado eres?</h1><p>8 preguntas para descubrir qué clase de aficionado eres de verdad.</p></div>
 
-    <div class="caja">
-      <!-- INTRO -->
-      <div id="pIntro" class="pantalla">
-        <div class="res-card" style="--pcolor:var(--amarillo)">
-          <span class="intro-emoji">⚽🧠🔥</span>
-          <div class="res-nom" style="font-size:1.5rem">¿Qué aficionado eres?</div>
-          <p class="res-desc">Todos vemos el mismo partido, pero nadie lo vive igual. Responde sin pensarlo mucho y descubre tu <b>tipo de aficionado</b> — luego rétate con tus amigos.</p>
-          <div class="intro-perfiles" id="introPerfiles"></div>
-          <div class="acciones"><button class="b-grande b-primaria" id="btnEmpezar">▶ Empezar</button></div>
+    <div class="juego">
+      <div class="tablero-j caja">
+        <!-- INTRO -->
+        <div id="pIntro" class="vista">
+          <div class="res-card">
+            <img class="cara" src="/assets/cascara/pensar.webp" alt="" width="120" height="120">
+            <h2>Tu perfil futbolero</h2>
+            <p class="res-desc">Todos vemos el mismo partido, pero nadie lo vive igual. Responde sin pensarlo mucho y descubre tu <b>tipo de aficionado</b>. Luego reta a tus amigos.</p>
+            <div class="intro-perfiles" id="introPerfiles"></div>
+            <div class="acciones" style="margin-top:8px"><button class="b" id="btnEmpezar" type="button">Empezar</button></div>
+          </div>
+        </div>
+
+        <!-- QUIZ -->
+        <div id="pQuiz" class="vista oculto">
+          <div class="prog-top">
+            <span class="paso-n" id="pasoN">1 / 8</span>
+            <div class="prog-barra"><i id="progFill"></i></div>
+          </div>
+          <div class="pregunta" id="preguntaTxt"></div>
+          <div class="ops" id="ops"></div>
+        </div>
+
+        <!-- RESULTADO -->
+        <div id="pRes" class="vista oculto">
+          <div class="res-card" id="resCard">
+            <div class="res-emoji" id="resEmoji"></div>
+            <div class="res-eyebrow">Tu perfil es</div>
+            <div class="res-nom" id="resNom"></div>
+            <div class="res-afin" id="resAfin"></div>
+            <p class="res-desc" id="resDesc"></p>
+            <div class="res-tambien" id="resTambien"></div>
+          </div>
+          <div class="acciones">
+            <button class="b" id="btnCompartir" type="button">Compartir mi perfil</button>
+            <button class="b s" id="btnReta" type="button">Reta a un amigo</button>
+          </div>
+          <div class="acciones"><button class="b s" id="btnOtra" type="button">Volver a hacerlo</button></div>
         </div>
       </div>
-
-      <!-- QUIZ -->
-      <div id="pQuiz" class="pantalla oculto">
-        <div class="prog-top">
-          <span class="paso-n" id="pasoN">1 / 8</span>
-          <div class="prog-barra"><i id="progFill"></i></div>
-        </div>
-        <div class="pregunta" id="preguntaTxt"></div>
-        <div class="ops" id="ops"></div>
-      </div>
-
-      <!-- RESULTADO -->
-      <div id="pRes" class="pantalla oculto">
-        <div class="res-card" id="resCard">
-          <div class="res-emoji" id="resEmoji"></div>
-          <div class="res-eyebrow">Tu perfil es</div>
-          <div class="res-nom" id="resNom"></div>
-          <div class="res-afin" id="resAfin"></div>
-          <p class="res-desc" id="resDesc"></p>
-          <div class="res-tambien" id="resTambien"></div>
-        </div>
-        <div class="acciones">
-          <button class="b-grande b-primaria" id="btnCompartir">📤 Compartir mi perfil</button>
-          <button class="b-grande b-sec" id="btnReta">🔗 Reta a un amigo</button>
-          <button class="b-grande b-sec" id="btnOtra">🔁 Volver a hacerlo</button>
-        </div>
-      </div>
+      <aside class="lado" aria-label="Más juegos"></aside>
     </div>
+
+    <div class="anuncio">Espacio para anuncio</div>
   </main>
 
-  <footer class="pie"></footer>
+  <footer class="pie"><a href="/">Volver a Cascarita</a></footer>
 
   <script src="../assets/hub.js"></script>
   <script src="/assets/marco.js"></script>
+  <script src="../assets/juego.js" data-sigue="trivia,wordle,quiniela,bingo"></script>
   <script>
   (function () {
     const $ = id => document.getElementById(id);
@@ -124,7 +132,7 @@
 
     // Diseño balanceado: cada perfil aparece en exactamente 4 preguntas.
     const PREGUNTAS = [
-      { q: "Tu equipo va perdiendo 3-0 al minuto 80. ¿Qué haces?", ops: [
+      { q: "Tu equipo va perdiendo 3\u2060-\u20600 al minuto 80. ¿Qué haces?", ops: [
         ["Sigo cantando hasta el final — jamás me rindo", "ultra"],
         ["Analizo qué falló en el planteamiento", "analista"],
         ["Sufro en silencio, con el estómago hecho nudo", "sufridor"],
@@ -167,9 +175,10 @@
     ];
 
     const st = { paso: 0, puntos: {}, res: null };
+    const CARA = { ultra: "celebrar", analista: "pensar", sufridor: "agotado", fiestero: "trofeo", sillon: "senalar", amargado: "agotado", casual: "dormir", fichajes: "listo" };
 
     function pintarIntro() {
-      $("introPerfiles").innerHTML = Object.values(PERFILES).map(p => '<span title="' + p.nom + '">' + p.em + "</span>").join("");
+      $("introPerfiles").innerHTML = Object.values(PERFILES).map(p => '<span><i style="--c:' + p.color + '"></i>' + p.nom + "</span>").join("");
     }
 
     function empezar() {
@@ -211,12 +220,12 @@
       const P = PERFILES[r.best];
       $("pQuiz").classList.add("oculto"); $("pRes").classList.remove("oculto");
       $("resCard").style.setProperty("--pcolor", P.color);
-      $("resEmoji").textContent = P.em;
+      $("resEmoji").innerHTML = '<img src="/assets/cascara/' + CARA[r.best] + '.webp" alt="" width="112" height="112">';
       $("resNom").textContent = P.nom;
       $("resAfin").textContent = r.afinidad + "% de afinidad";
       $("resDesc").textContent = P.desc;
-      const sec = r.ranking.filter(x => x[0] !== r.best && x[1] > 0).slice(0, 2).map(x => PERFILES[x[0]].em + " " + PERFILES[x[0]].nom);
-      $("resTambien").innerHTML = sec.length ? "También algo de <b>" + sec.join("</b> y <b>") + "</b>" : "Un perfil de manual 😎";
+      const sec = r.ranking.filter(x => x[0] !== r.best && x[1] > 0).slice(0, 2).map(x => PERFILES[x[0]].nom);
+      $("resTambien").innerHTML = sec.length ? "También algo de <b>" + sec.join("</b> y <b>") + "</b>" : "Un perfil de manual";
       try { Cascarita.guardarResultado("perfil", { puntaje: r.afinidad, gano: true }); } catch (e) {}
       if (/[?&]peek/.test(location.search)) window.__sol = "Perfil: depende de tus respuestas (sin respuesta fija).";
     }
@@ -265,14 +274,14 @@
         }
       } catch (e) {}
       if (navigator.share) { navigator.share({ text: texto }).catch(() => {}); }
-      else { try { navigator.clipboard.writeText(texto); $("btnCompartir").textContent = "¡Copiado! 📋"; } catch (e) {} }
+      else { try { navigator.clipboard.writeText(texto); $("btnCompartir").textContent = "¡Copiado!"; } catch (e) {} }
     }
 
     function reta() {
       const url = location.origin + location.pathname;
       const texto = "¿Qué aficionado de fútbol eres? Yo salí «" + PERFILES[st.res.best].nom + "». Haz el test 👉 " + url;
       if (navigator.share) { navigator.share({ text: texto }).catch(() => {}); }
-      else { try { navigator.clipboard.writeText(texto); $("btnReta").textContent = "¡Link copiado! 📋"; } catch (e) {} }
+      else { try { navigator.clipboard.writeText(texto); $("btnReta").textContent = "¡Link copiado!"; } catch (e) {} }
     }
 
     pintarIntro();
