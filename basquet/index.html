@@ -20,68 +20,56 @@
   <meta name="twitter:image" content="https://cascaritas.com.mx/assets/og.png?v=5">
   <link rel="stylesheet" href="../assets/hub.css">
   <link rel="stylesheet" href="/assets/marco.css">
+  <link rel="stylesheet" href="../assets/nuevo.css">
+  <link rel="stylesheet" href="../assets/juego.css">
+  <link rel="preload" href="/assets/fuentes/lilita-one.woff2" as="font" type="font/woff2" crossorigin>
   <style>
-    .sub { text-align:center; color:var(--texto-tenue); margin:-14px 0 12px; font-size:.9rem; }
-    .info { scroll-margin-top:70px; display:flex; justify-content:space-between; gap:10px; max-width:400px; margin:0 auto 8px; font-size:.84rem; color:var(--texto-tenue); }
-    .info b { color:var(--texto); }
-    #marco { position:relative; max-width:400px; margin:0 auto; border-radius:var(--radio); overflow:hidden; border:1px solid var(--borde);
-      box-shadow:var(--sombra); user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; }
-    #lienzo { -webkit-tap-highlight-color:transparent; display:block; width:100%; height:auto; background:#2a1440; touch-action:none; cursor:pointer; outline:none; }
-    #lienzo.teclado:focus { outline:3px solid #ffc83a; outline-offset:-3px; }
-    .pantalla { position:absolute; inset:0; z-index:5; display:flex; flex-direction:column; align-items:center; justify-content:safe center; gap:9px;
-      text-align:center; background:rgba(22,9,38,.93); color:#fff; padding:14px 16px; overflow-y:auto; }
-    .pantalla h2 { margin:0; font-size:1.4rem; letter-spacing:-.02em; }
-    .pantalla p { margin:0; color:#e0d6ec; font-size:.88rem; line-height:1.45; max-width:320px; }
-    .pantalla .grande { font-size:3rem; font-weight:800; line-height:1; }
-    .pantalla .grande span { font-size:1.2rem; color:#c3b4d6; font-weight:700; }
-    .pantalla .emojis { font-size:1.02rem; letter-spacing:1px; line-height:1.35; max-width:300px; overflow-wrap:anywhere; }
-    .pantalla .etiq { font-size:.8rem; color:#cfc3de; }
-    .pantalla .acciones { display:flex; gap:9px; flex-wrap:wrap; justify-content:center; margin-top:4px; }
-    .portada { width:calc(100% + 32px); max-width:none; margin:-14px -16px 0; height:auto; aspect-ratio:18/8; object-fit:cover; object-position:50% 20%; flex:none; }
-    .pasos { text-align:left; font-size:.84rem; color:#f1eaf8; line-height:1.4; max-width:320px; margin:0; padding:0 0 0 1.2em; }
-    .pasos li { margin:3px 0; } .pasos b { color:#ffc83a; }
-    .oficial-tag, .libre-tag { font-weight:800; font-size:.74rem; padding:3px 10px; border-radius:99px; }
-    .oficial-tag { background:var(--verde); color:#04150b; } .libre-tag { background:rgba(255,255,255,.18); color:#fff; }
-    .balones, .canchas { display:flex; justify-content:center; gap:6px; }
-    .balones button { width:40px; height:40px; padding:2px; border:2px solid transparent; border-radius:50%; background:none; cursor:pointer; position:relative; }
-    .balones button img { width:100%; height:100%; display:block; }
-    .balones button[aria-pressed=true] { border-color:#ffc83a; }
-    .balones button.cerrado img { filter:grayscale(1) brightness(.4); }
-    .balones button.cerrado::after { content:"🔒"; position:absolute; inset:0; display:grid; place-items:center; font-size:.78rem; }
-    .canchas button { width:62px; height:46px; border:2px solid transparent; border-radius:9px; background-size:cover; background-position:50% 30%; cursor:pointer; }
-    .canchas button[aria-pressed=true] { border-color:#ffc83a; }
-    #txtBalon { font-size:.78rem; color:#cfc3de; min-height:1.2em; }
-    .oculto { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
-    @media (min-width:821px) { #marco, .info { max-width:clamp(300px, calc((100svh - 200px) * .703), 560px); } }
+    #marco { --forma: .703; }
+    #lienzo { background: #2a1440; cursor: pointer; }
+    #lienzo.teclado:focus { outline: 3px solid var(--amarillo); outline-offset: -4px; }
+    .balones, .canchas { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; }
+    .balones button { width: 42px; height: 42px; padding: 2px; border: 3px solid transparent; border-radius: 50%; background: none; cursor: pointer; position: relative; }
+    .balones button img { width: 100%; height: 100%; display: block; }
+    .balones button[aria-pressed=true] { border-color: var(--amarillo); }
+    .balones button.cerrado img { filter: grayscale(1) brightness(.4); }
+    .balones .candado { position: absolute; inset: 0; margin: auto; width: 18px; height: 18px; fill: var(--texto); }
+    .canchas button { width: 64px; height: 46px; border: 3px solid transparent; border-radius: 10px; background-size: cover; background-position: 50% 30%; cursor: pointer; }
+    .canchas button[aria-pressed=true] { border-color: var(--amarillo); }
+    #txtBalon { font-size: .86rem; color: var(--texto-tenue); font-weight: 700; min-height: 1.2em; }
+    .marcas { display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; max-width: 300px; }
+    .marcas i, .leyenda i { display: inline-block; width: 15px; height: 15px; border-radius: 50%; border: 2px solid rgba(4,21,11,.6); vertical-align: -2px; }
+    .leyenda { font-size: .82rem; font-weight: 700; color: var(--texto-tenue); line-height: 1.7; max-width: 320px; }
+    .leyenda span { white-space: nowrap; margin: 0 5px; }
+    @media (max-height: 700px) { .bates button, .balones button { width: 36px; height: 36px; } .bates, .balones { gap: 6px; } }
   </style>
-</head>
+</head></head>
 <body>
 
   <header class="barra">
     <a class="logo" href="/"><img src="/assets/cascara/listo.webp" alt="" width="46" height="46">Cascarita</a>
-    <span class="creced">Básquet</span>
   </header>
 
   <main class="contenedor">
-    <div class="encabezado"><h1>🏀 Básquet del día</h1></div>
-    <div class="sub">45 segundos, los mismos tiros para todos hoy.</div>
+    <div class="encabezado"><h1>Básquet del día</h1><p id="linea">45 segundos, los mismos tiros para todos hoy.</p></div>
 
-    <div class="info" id="info"><span id="infoCond"></span><span>Tu mejor <b id="infoMejor">0</b></span></div>
-
-    <div id="marco">
-      <canvas id="lienzo" width="360" height="512" tabindex="0" role="img" aria-label="Cancha de básquet. Con teclado: mantén la barra espaciadora para cargar y suéltala para tirar."></canvas>
+    <div class="juego">
+      <div>
+        <div id="marco">
+          <canvas id="lienzo" width="360" height="512" tabindex="0" role="img" aria-label="Cancha de básquet. Con teclado: mantén la barra espaciadora para cargar y suéltala para tirar."></canvas>
+        </div>
+        <div id="voz" class="oculto" aria-live="polite"></div>
+      </div>
+      <aside class="lado" aria-label="Tabla y más juegos"></aside>
     </div>
-    <div id="voz" class="oculto" aria-live="polite"></div>
 
     <div class="anuncio">Espacio para anuncio</div>
   </main>
 
-  <footer class="pie">
-    <a href="../">← Volver a Cascarita</a> · 🏀 los tiros son los mismos para todos hoy
-  </footer>
+  <footer class="pie"><a href="/">Volver a Cascarita</a> · <a href="/aprende/como-jugar/">Cómo jugar</a></footer>
 
   <script src="../assets/hub.js"></script>
-  <script src="/assets/marco.js" data-sinabajo></script>
+  <script src="/assets/marco.js"></script>
+  <script src="../assets/juego.js" data-tabla="basquet" data-sigue="beisbol,boliche,penales,trivia"></script>
   <script src="motor.js"></script>
   <script>
   (function () {
@@ -147,13 +135,13 @@
 
     /* ================== Dibujo ================== */
 
-    const W = 360, H = 512, cv = $("lienzo"), ctx = cv.getContext("2d"), dpr = Math.min(3, (window.devicePixelRatio || 1) * Math.max(1, cv.clientWidth / W));
+    const W = 360, H = 512, cv = $("lienzo"), ctx = cv.getContext("2d"), dpr = Math.min(3, (window.devicePixelRatio || 1) * Math.max(1, Math.max(cv.clientWidth, Math.min(innerWidth, (innerHeight - 74) * W / H)) / W));
     cv.width = W * dpr; cv.height = H * dpr; ctx.scale(dpr, dpr); ctx.imageSmoothingQuality = "high";
     const quieto = !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
-    const FUENTE = "system-ui, sans-serif";
+    const FUENTE = "Nunito, system-ui, sans-serif", LETRA = '"Lilita One", "Arial Black", sans-serif';
     function caja(x, y, w, h, r) { ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x, y, w, h, r); else ctx.rect(x, y, w, h); }
     function letra(t, x, y, tam, col, al, peso) {
-      ctx.font = (peso || 800) + " " + tam + "px " + FUENTE; ctx.textAlign = al || "center"; ctx.textBaseline = "alphabetic"; ctx.lineJoin = "round";
+      ctx.font = peso ? peso + " " + tam + "px " + FUENTE : tam + "px " + LETRA; ctx.textAlign = al || "center"; ctx.textBaseline = "alphabetic"; ctx.lineJoin = "round";
       ctx.strokeStyle = "rgba(20,6,34,.9)"; ctx.lineWidth = tam > 22 ? 7 : 4; ctx.strokeText(t, x, y); ctx.fillStyle = col; ctx.fillText(t, x, y);
     }
     const enLlamas = () => juego.p.racha >= 3;
@@ -206,10 +194,10 @@
       const p = juego.p, q = Math.max(0, B.DUR - p.t), prisa = q <= 5 && juego.fase === "juego";
       ctx.fillStyle = "rgba(16,6,28,.9)"; ctx.strokeStyle = enLlamas() ? "#ff8a1f" : "#8a4be0"; ctx.lineWidth = 2.5; caja(10, 10, 176, 56, 10); ctx.fill(); ctx.stroke();
       ctx.textBaseline = "alphabetic"; ctx.textAlign = "center"; ctx.fillStyle = "#cbb8e6"; ctx.font = "600 11.5px " + FUENTE; ctx.fillText("Tiempo", 54, 26); ctx.fillText("Puntos", 140, 26);
-      ctx.font = "800 28px " + FUENTE; ctx.fillStyle = prisa ? "#ff6a5a" : "#ffd23a"; ctx.fillText(q < 10 && juego.fase === "juego" ? q.toFixed(1) : String(Math.ceil(q)), 54, 55);
+      ctx.font = "29px " + LETRA; ctx.fillStyle = prisa ? "#ff6a5a" : "#ffd23a"; ctx.fillText(q < 10 && juego.fase === "juego" ? q.toFixed(1) : String(Math.ceil(q)), 54, 55);
       ctx.fillStyle = "#fff"; ctx.fillText(String(p.pts), 140, 55);
       ctx.fillStyle = "#5b3a86"; ctx.fillRect(97, 20, 1.5, 36);
-      if (enLlamas()) letra("🔥 En llamas, ×2", 98, 85, 13, "#ffb45a");
+      if (enLlamas()) letra("En llamas, ×2", 98, 85, 14, "#ffb45a");
       else if (p.racha === 2) letra("2 seguidas: una más", 98, 85, 13, "#fff");
       if (juego.cond.viento && juego.fase === "juego") {
         const v = tiro().viento, n = Math.abs(v) > .78 ? 3 : Math.abs(v) > .56 ? 2 : 1;
@@ -274,7 +262,7 @@
       carga("cancha-" + juego.cond.id);
       Object.assign(juego, { fase: "juego", x: tiro().x, balon: null, avisos: [], chispas: [], estela: [], red: 9, sacude: 0, apretado: false, ensena: true, reloj: 0, desde: 0 });
       cambia("listo"); quitarPantalla(); pintarInfo(); cv.focus({ preventScroll: true });
-      $("info").scrollIntoView({ block: "start", behavior: quieto ? "auto" : "smooth" });
+      Juego.encuadra();
       if (!raf) { ultimo = performance.now(); raf = requestAnimationFrame(ciclo); }
     }
     const ahora = e => (e && e.timeStamp) || performance.now();
@@ -376,19 +364,22 @@
 
     const cuenta = (t, ...l) => [...t].filter(c => l.includes(c)).length;
     const marcaDe = t => [...t].map(c => c === "L" ? "🟢" : c === "C" ? "🟠" : "⚫").join("");
+    const MARCA_TONO = { L: ["#22d06b", "limpia"], C: ["#ff8a1f", "canasta"], F: ["#7d8f86", "falla"] };
+    const marcasHtml = t => `<div class="marcas" aria-hidden="true">${[...t].map(c => `<i style="background:${(MARCA_TONO[c] || MARCA_TONO.F)[0]}"></i>`).join("")}</div>`
+      + `<div class="leyenda">${["L", "C", "F"].map(k => `<span><i style="background:${MARCA_TONO[k][0]}"></i> ${MARCA_TONO[k][1]}</span>`).join("")}</div>`;
     function cerrarOficial() {
       const p = juego.p, puntaje = B.puntaje(p.pts);
       hoy = { hecho: true, pts: p.pts, puntaje, tiros: p.tiros }; Cascarita.guardar(claveHoy, hoy);
       st.dias++; st.mejor = Math.max(st.mejor, p.pts);
       st.racha = st.ultimoDia === nDia - 1 ? st.racha + 1 : 1; st.maxRacha = Math.max(st.maxRacha, st.racha); st.ultimoDia = nDia;
       guardarStats();
-      Cascarita.guardarResultado("basquet", { fecha: Cascarita.fechaHoy(), dia: nDia, puntaje, gano: p.pts >= META_GANAR });
+      Cascarita.guardarResultado("basquet", { fecha: Cascarita.fechaHoy(), dia: nDia, puntaje, gano: p.pts >= META_GANAR }).then(Juego.recargarTabla);
     }
     function terminar() { juego.fase = "fin"; juego.balon = null; juego.avisos = []; juego.chispas = []; pintarInfo(); dibuja(); pantallaFin(); }
 
     /* ================== Pantallas ================== */
 
-    function pintarInfo() { $("infoCond").innerHTML = `${juego.cond.ic} <b>${juego.cond.nom}</b>`; $("infoMejor").textContent = st.mejor; }
+    function pintarInfo() { $("linea").innerHTML = `45 segundos, los mismos tiros para todos hoy.${st.mejor ? " Tu mejor: <b>" + st.mejor + "</b>." : ""}`; }
     function quitarPantalla() { const p = document.querySelector(".pantalla"); if (p) p.remove(); }
     function pantalla(html) { quitarPantalla(); const p = document.createElement("div"); p.className = "pantalla"; p.innerHTML = html; $("marco").appendChild(p); }
     const al = (id, f) => { const b = $(id); if (b) b.addEventListener("click", f); };
@@ -396,7 +387,7 @@
     function selectorBalones() {
       return `<div class="balones" role="group" aria-label="Tu balón">${BALONES.map(([id, n, k]) => {
         const c = st.canastas < k;
-        return `<button type="button" data-b="${id}" class="${c ? "cerrado" : ""}" aria-pressed="${st.balon === id}" aria-label="${n}${c ? ", se abre con " + k + " canastas" : ""}"><img src="img/balon-${id}.webp" alt=""></button>`;
+        return `<button type="button" data-b="${id}" class="${c ? "cerrado" : ""}" aria-pressed="${st.balon === id}" aria-label="${n}${c ? ", se abre con " + k + " canastas" : ""}"><img src="img/balon-${id}.webp" alt="">${c ? '<svg class="candado" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10V7a5 5 0 0 1 10 0v3h1.5c.8 0 1.5.7 1.5 1.5v9c0 .8-.7 1.5-1.5 1.5h-13C4.7 22 4 21.3 4 20.5v-9C4 10.7 4.7 10 5.5 10zm2.5 0h5V7a2.5 2.5 0 0 0-5 0z"/></svg>' : ""}</button>`;
       }).join("")}</div><div id="txtBalon"></div>`;
     }
     function activarBalones() {
@@ -422,16 +413,16 @@
     function pantallaInicio() {
       const ofi = !hoy.hecho, sigue = !!(ofi && hoy.curso), c = COND_HOY;
       pantalla(`
-        <img class="portada" src="img/portada.webp" alt="El Bote, el balón de básquet de Cascarita" width="720" height="400">
-        <span class="${ofi ? "oficial-tag" : "libre-tag"}">${ofi ? "Partida oficial #" + nDia : "Tu oficial de hoy: " + hoy.pts + " puntos"}</span>
-        <p id="txtCancha">${ofi ? `<b style="color:#ffc83a">${c.ic} Hoy: ${c.nom}.</b> ` : c.nom + ". "}${c.desc}</p>
+        <span class="sello${ofi ? "" : " libre"}">${ofi ? "Partida oficial #" + nDia : "Partida libre"}</span>
+        <h2>${ofi ? (sigue ? "Tu partida sigue" : "45 segundos") : "Ya tiraste hoy"}</h2>
+        <p id="txtCancha">${ofi ? `<b>Hoy: ${c.nom}.</b> ${c.desc}` : `Hiciste ${hoy.pts} puntos en la oficial. Elige cancha y practica.`}</p>
         ${ofi ? "" : selectorCanchas()}
-        <div class="acciones">${ofi ? `<button class="boton boton-primario" id="btnJugar">${sigue ? "Seguir mi partida" : "Jugar"}</button>` : '<button class="boton boton-primario" id="btnLibre">Partida libre</button>'}</div>
         <ol class="pasos">
-          <li><b>Mantén</b> el dedo para cargar y <b>suelta en lo verde</b>: entra limpia y suma 1 extra.</li>
-          <li>Con <b>3 seguidas</b> entras en llamas y con el <b>balón dorado</b> también vale doble.</li>
-          <li>Si el balón va en el aire cuando se acaba el tiempo, cuenta: <b>sobre la chicharra</b> vale más.</li>
+          <li><b>1</b>Mantén para cargar y suelta en lo verde</li>
+          <li><b>2</b>3 seguidas: en llamas, vale doble</li>
+          <li><b>3</b>En el aire al final cuenta, y vale más</li>
         </ol>
+        <div class="acciones">${ofi ? `<button class="b" id="btnJugar" type="button">${sigue ? "Seguir mi partida" : "A tirar"}</button>` : '<button class="b" id="btnLibre" type="button">Partida libre</button>'}</div>
         ${selectorBalones()}`);
       activarBalones(); activarCanchas();
       al("btnJugar", () => empezar(true, sigue)); al("btnLibre", () => empezar(false));
@@ -440,26 +431,28 @@
     function pantallaFin() {
       const p = juego.p, puntaje = B.puntaje(p.pts), n = p.tiros.length, dentro = cuenta(p.tiros, "L", "C"), limpias = cuenta(p.tiros, "L");
       const frase = p.pts >= 140 ? "¡Leyenda de la duela!" : p.pts >= 110 ? "¡Mano caliente!" : p.pts >= 85 ? "¡Qué partidazo!" : p.pts >= META_GANAR ? "¡Buena partida!" : p.pts >= 40 ? "Ya le vas agarrando" : "Hoy el aro se hizo chiquito";
+      const sig = juego.oficial && Juego.siguiente();
       pantalla(`
-        <span class="${juego.oficial ? "oficial-tag" : "libre-tag"}">${juego.oficial ? "Partida oficial #" + nDia : "Partida libre"}</span>
+        <img src="/assets/cascara/${p.pts >= 110 ? "trofeo" : p.pts >= META_GANAR ? "celebrar" : p.pts >= 40 ? "listo" : "agotado"}.webp" alt="" width="112" height="112">
+        <span class="sello${juego.oficial ? "" : " libre"}">${juego.oficial ? "Partida oficial #" + nDia : "Partida libre"}</span>
         <h2>${frase}</h2>
-        <div class="grande">${p.pts} <span>puntos</span></div>
-        <div class="emojis">${marcaDe(p.tiros)}</div>
-        <div class="etiq">🟢 limpia · 🟠 canasta · ⚫ falla</div>
+        <div class="puntos">${p.pts}</div>
+        ${marcasHtml(p.tiros)}
         <p>${dentro} de ${n} adentro, ${limpias} limpia${limpias === 1 ? "" : "s"}. Mejor racha: ${p.mejorRacha}.${p.chicharra ? " <b>¡Y una sobre la chicharra!</b>" : ""}</p>
-        ${juego.oficial ? `<p><b>${puntaje}</b> puntos para el ranking</p>` : ""}
-        <div class="acciones">${juego.oficial ? '<button class="boton boton-primario" id="btnCompartir">Compartir</button><button class="boton" id="btnRanking">Ver ranking</button>' : ""}
-          <button class="boton${juego.oficial ? "" : " boton-primario"}" id="btnLibre">${juego.oficial ? "Partida libre" : "Otra vez"}</button></div>
-        <p id="txtCancha">Elige cancha para la libre:</p>${selectorCanchas()}
+        ${juego.oficial ? `<p class="tenue"><b>${puntaje}</b> puntos para la tabla</p>` : ""}
+        <div class="acciones">${juego.oficial ? '<button class="b" id="btnCompartir" type="button">Compartir</button>' : ""}
+          <button class="b${juego.oficial ? " s" : ""}" id="btnLibre" type="button">${juego.oficial ? "Partida libre" : "Otra vez"}</button></div>
+        ${sig ? `<a class="otro" href="${sig.href}">Sigue con ${sig.nombre}</a>` : ""}
+        <p class="tenue" id="txtCancha">Elige cancha para la libre:</p>${selectorCanchas()}
         ${selectorBalones()}`);
+      document.querySelector(".pantalla").scrollTop = 0;
       activarBalones(); activarCanchas();
-      al("btnRanking", () => Cascarita.abrirRanking("basquet"));
       al("btnCompartir", () => {
         const t = `Cascarita 🏀 Básquet #${nDia} ${COND_HOY.ic}  ${p.pts} puntos${p.chicharra ? " ⏰" : ""}\n${marcaDe(p.tiros)}\nHoy: ${COND_HOY.nom}. ¿Me ganas en 45 segundos?`;
         Cascarita.compartir(t, location.origin + location.pathname, { titulo: "🏀 Básquet del día #" + nDia, emoji: COND_HOY.ic, grande: p.pts + " puntos",
           lineas: [dentro + " de " + n + " adentro · " + limpias + " limpias", "Mejor racha: " + p.mejorRacha + (p.chicharra ? " · sobre la chicharra" : ""), COND_HOY.ic + " " + COND_HOY.nom], reto: "¿Me ganas en 45 segundos?" });
       });
-      al("btnLibre", () => empezar(false));
+      al("btnLibre", () => { Juego.encuadra(); empezar(false); });
     }
 
     /* ================== Arranque ================== */

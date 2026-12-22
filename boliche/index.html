@@ -20,77 +20,74 @@
   <meta name="twitter:image" content="https://cascaritas.com.mx/assets/og.png?v=2">
   <link rel="stylesheet" href="../assets/hub.css">
   <link rel="stylesheet" href="/assets/marco.css">
+  <link rel="stylesheet" href="../assets/nuevo.css">
+  <link rel="stylesheet" href="../assets/juego.css">
+  <link rel="preload" href="/assets/fuentes/lilita-one.woff2" as="font" type="font/woff2" crossorigin>
   <style>
-    .sub { text-align:center; color:var(--texto-tenue); margin:-14px 0 12px; font-size:.9rem; }
-    /* Hoja de puntos: un cuadro por turno, como en el boliche */
-    #hoja { scroll-margin-top:68px; display:flex; max-width:400px; margin:0 auto 8px; border:1px solid var(--borde); border-radius:12px; overflow:hidden; background:var(--card); }
-    .cdr { flex:1 1 0; min-width:0; border-left:1px solid var(--borde); text-align:center; padding:4px 0 5px; }
-    .cdr:first-child { border-left:0; }
-    .cdr small { display:block; font-size:.62rem; color:var(--texto-tenue); line-height:1.2; }
-    .cdr .t { display:flex; justify-content:center; gap:5px; height:1.35em; font-weight:700; font-size:.92rem; line-height:1.35; }
-    .cdr .t .x { color:#ff5c9d; } .cdr .t .s { color:var(--verde); }
-    .cdr .a { font-weight:800; font-size:1.12rem; line-height:1.2; min-height:1.2em; }
-    .cdr.va { background:rgba(160,107,255,.18); }
-    #hoja.larga .cdr .t { font-size:.72rem; gap:2px; } #hoja.larga .cdr .a { font-size:.86rem; }
-    .info { display:flex; justify-content:space-between; gap:10px; max-width:400px; margin:0 auto 8px; font-size:.82rem; color:var(--texto-tenue); }
-    .info b { color:var(--texto); }
-    #marco { position:relative; max-width:400px; margin:0 auto; border-radius:var(--radio); overflow:hidden; border:1px solid var(--borde);
-      box-shadow:var(--sombra); user-select:none; -webkit-user-select:none; }
-    #lienzo { -webkit-tap-highlight-color:transparent; display:block; width:100%; height:auto; background:#150d28; touch-action:none; cursor:grab; }
-    #lienzo { outline:none; } #lienzo.teclado:focus { outline:3px solid #b58bff; outline-offset:-3px; }
-    .pantalla { position:absolute; inset:0; z-index:5; display:flex; flex-direction:column; align-items:center; justify-content:safe center; gap:9px;
-      text-align:center; background:rgba(12,8,24,.93); color:#fff; padding:14px 16px; overflow-y:auto; }
-    .pantalla h2 { margin:0; font-size:1.4rem; letter-spacing:-.02em; }
-    .pantalla p { margin:0; color:#d8d2e6; font-size:.88rem; line-height:1.45; max-width:320px; }
-    .pantalla .grande { font-size:3rem; font-weight:800; line-height:1; }
-    .pantalla .grande span { font-size:1.2rem; color:#b9b0cd; font-weight:700; }
-    .pantalla .emojis { font-size:1.5rem; letter-spacing:2px; }
-    .pantalla .etiq { font-size:.8rem; color:#c9c1da; }
-    .pantalla .acciones { display:flex; gap:9px; flex-wrap:wrap; justify-content:center; margin-top:4px; }
-    .portada { width:calc(100% + 32px); max-width:none; margin:-14px -16px 0; height:auto; aspect-ratio:18/8; object-fit:cover; object-position:50% 35%; flex:none; }
-    .pasos { text-align:left; font-size:.84rem; color:#eee9f7; line-height:1.4; max-width:320px; margin:0; padding:0 0 0 1.2em; }
-    .pasos li { margin:3px 0; } .pasos b { color:#ffd76a; }
-    .oficial-tag, .libre-tag { font-weight:800; font-size:.74rem; padding:3px 10px; border-radius:99px; }
-    .oficial-tag { background:var(--verde); color:#04150b; } .libre-tag { background:rgba(255,255,255,.18); color:#fff; }
-    .bolas { display:flex; justify-content:center; gap:4px; }
-    .bolas button { width:37px; height:37px; padding:2px; border:2px solid transparent; border-radius:50%; background:none; cursor:pointer; position:relative; }
-    .bolas button img { width:100%; height:100%; display:block; }
-    .bolas button[aria-pressed=true] { border-color:#ffd76a; }
-    .bolas button.cerrada img { filter:grayscale(1) brightness(.45); }
-    .bolas button.cerrada::after { content:"🔒"; position:absolute; inset:0; display:grid; place-items:center; font-size:.72rem; }
-    #txtBola { font-size:.78rem; color:#c9c1da; min-height:1.2em; }
-    .oculto { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
-    @media (min-width:821px) { #marco, .info, #hoja { max-width:clamp(300px, calc((100svh - 264px) * .703), 560px); } }
+    /* La hoja de puntos va pegada arriba del lienzo y del mismo ancho: los dos viven en .pila, que es la que se mide */
+    .pila { width: 100%; max-width: clamp(264px, calc((100svh - 290px) * .703), 600px); margin-inline: auto; }
+    .pila #marco { max-width: none; }
+    @media (min-width: 821px) { .pila { max-width: clamp(264px, calc((100svh - 250px) * .703), 600px); } }
+    @media (max-width: 820px), (pointer: coarse) and (max-width: 1400px) {
+      body.jugando .pila { max-width: min(100%, calc((100svh - 160px) * .703)); }
+      body.jugando .pila #marco { max-width: none; }
+    }
+    @media (max-width: 600px) {
+      body.jugando .pila { max-width: min(100%, calc((100svh - 134px) * .703)); }
+      body.jugando #hoja { border-radius: 0; margin-bottom: 0; }
+    }
+    #hoja { display: flex; margin: 0 0 10px; border-radius: 14px; overflow: hidden; background: var(--noche); }
+    .cdr { flex: 1 1 0; min-width: 0; border-left: 2px solid var(--hondo); text-align: center; padding: 4px 0 5px; }
+    .cdr:first-child { border-left: 0; }
+    .cdr small { display: block; font-size: .66rem; font-weight: 800; color: var(--texto-tenue); line-height: 1.2; }
+    .cdr .t { display: flex; justify-content: center; gap: 5px; height: 1.35em; font: .98rem/1.35 var(--titulo); }
+    .cdr .t .x { color: #ff7ab0; } .cdr .t .s { color: var(--verde); }
+    .cdr .a { font: 1.18rem/1.2 var(--titulo); min-height: 1.2em; color: var(--texto); }
+    .cdr.va { background: var(--card-hover); }
+    .cdr.oro { flex: .9 1 0; background: rgba(255,210,58,.12); } .cdr.oro .a { color: var(--amarillo); }
+    #hoja.larga .cdr .t { font-size: .74rem; gap: 2px; } #hoja.larga .cdr .a { font-size: .9rem; }
+    #lienzo { background: #150d28; cursor: grab; }
+    #lienzo.teclado:focus { outline: 3px solid var(--amarillo); outline-offset: -4px; }
+    .bolas { display: flex; justify-content: center; gap: 6px; flex-wrap: wrap; }
+    .bolas button { width: 40px; height: 40px; padding: 2px; border: 3px solid transparent; border-radius: 50%; background: none; cursor: pointer; position: relative; }
+    .bolas button img { width: 100%; height: 100%; display: block; }
+    .bolas button[aria-pressed=true] { border-color: var(--amarillo); }
+    .bolas button.cerrada img { filter: grayscale(1) brightness(.45); }
+    .bolas .candado { position: absolute; inset: 0; margin: auto; width: 17px; height: 17px; fill: var(--texto); }
+    #txtBola { font-size: .86rem; color: var(--texto-tenue); font-weight: 700; min-height: 1.2em; }
+    @media (max-height: 700px) { .bolas button { width: 34px; height: 34px; } .bolas { gap: 4px; } }
   </style>
-</head>
+</head></head>
 <body>
 
   <header class="barra">
     <a class="logo" href="/"><img src="/assets/cascara/listo.webp" alt="" width="46" height="46">Cascarita</a>
-    <span class="creced">Boliche</span>
   </header>
 
   <main class="contenedor">
-    <div class="encabezado"><h1>🎳 Boliche del día</h1></div>
-    <div class="sub">5 cuadros, la misma pista para todos hoy.</div>
+    <div class="encabezado"><h1>Boliche del día</h1><p id="linea">5 cuadros, la misma pista para todos hoy.</p></div>
 
-    <div id="hoja" aria-label="Hoja de puntos"></div>
-    <div class="info"><span id="infoCond"></span><span id="infoOro"></span></div>
-
-    <div id="marco">
-      <canvas id="lienzo" width="360" height="512" tabindex="0" role="img" aria-label="Pista de boliche. Con teclado: flechas para moverte y espacio para apuntar y tirar."></canvas>
+    <div class="juego">
+      <div>
+        <div class="pila">
+          <div id="hoja" aria-label="Hoja de puntos"></div>
+          <div id="marco">
+            <canvas id="lienzo" width="360" height="512" tabindex="0" role="img" aria-label="Pista de boliche. Con teclado: flechas para moverte y espacio para apuntar y tirar."></canvas>
+          </div>
+        </div>
+        <div id="voz" class="oculto" aria-live="polite"></div>
+      </div>
+      <aside class="lado" aria-label="Tabla y más juegos"></aside>
     </div>
-    <div id="voz" class="oculto" aria-live="polite"></div>
 
     <div class="anuncio">Espacio para anuncio</div>
   </main>
 
-  <footer class="pie">
-    <a href="../">← Volver a Cascarita</a> · 🎳 la pista es la misma para todos hoy
-  </footer>
+  <footer class="pie"><a href="/">Volver a Cascarita</a> · <a href="/aprende/como-jugar/">Cómo jugar</a></footer>
 
   <script src="../assets/hub.js"></script>
-  <script src="/assets/marco.js" data-sinabajo></script>
+  <script src="/assets/marco.js"></script>
+  <script src="../assets/juego.js" data-tabla="boliche" data-sigue="beisbol,basquet,penales,trivia"></script>
   <script src="motor.js"></script>
   <script>
   (function () {
@@ -140,7 +137,7 @@
     const py = y => HZ + ALTO * esc(y);
 
     const cv = $("lienzo"), ctx = cv.getContext("2d");
-    const dpr = Math.min(3, (window.devicePixelRatio || 1) * Math.max(1, cv.clientWidth / W));
+    const dpr = Math.min(3, (window.devicePixelRatio || 1) * Math.max(1, Math.max(cv.clientWidth, Math.min(innerWidth, (innerHeight - 134) * W / H)) / W));
     cv.width = W * dpr; cv.height = H * dpr; ctx.scale(dpr, dpr); ctx.imageSmoothingQuality = "high";
     const quieto = !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
 
@@ -316,7 +313,7 @@
       if (juego.aviso) dibujaAviso();
     }
     function letra(txt, x, y, tam, col) {
-      ctx.font = "700 " + tam + "px system-ui, sans-serif"; ctx.textAlign = "center"; ctx.lineJoin = "round";
+      ctx.font = tam + 1 + "px \"Lilita One\", \"Arial Black\", sans-serif"; ctx.textAlign = "center"; ctx.lineJoin = "round";
       ctx.strokeStyle = "rgba(14,7,26,.85)"; ctx.lineWidth = 4; ctx.strokeText(txt, x, y, 340); ctx.fillStyle = col; ctx.fillText(txt, x, y, 340);
     }
     function ayudaApuntar() {
@@ -339,7 +336,7 @@
       ctx.save(); ctx.translate(W / 2, 262); ctx.scale(z, z); ctx.globalAlpha = Math.min(1, k * 1.5);
       if (lista(img[a.fx])) ctx.drawImage(img[a.fx], -88, -128, 176, 176);
       ctx.textAlign = "center"; ctx.lineJoin = "round"; ctx.strokeStyle = "rgba(14,7,26,.92)"; ctx.fillStyle = a.col;
-      ctx.font = "800 34px system-ui, sans-serif"; ctx.lineWidth = 8; ctx.strokeText(a.txt, 0, 78, 330); ctx.fillText(a.txt, 0, 78, 330);
+      ctx.font = "36px \"Lilita One\", \"Arial Black\", sans-serif"; ctx.lineWidth = 8; ctx.strokeText(a.txt, 0, 78, 330); ctx.fillText(a.txt, 0, 78, 330);
       if (a.sub) letra(a.sub, 0, 104, 16, "#ffe08a");
       ctx.restore();
     }
@@ -353,9 +350,9 @@
         f.push(`<div class="cdr${i === va && !g.fin && juego.g ? " va" : ""}"><small>${i + 1}</small><div class="t">` +
           s.map(x => `<span class="${x === "X" ? "x" : x === "/" ? "s" : ""}">${x}</span>`).join("") + `</div><div class="a">${c && c.acumulado !== null ? c.acumulado : ""}</div></div>`);
       }
+      f.push(`<div class="cdr oro" aria-label="Pinos dorados"><small>Oro</small><div class="t"></div><div class="a">${juego.dorados}/${g.n}</div></div>`);
       $("hoja").innerHTML = f.join(""); $("hoja").className = g.n > 5 ? "larga" : "";
-      $("infoCond").innerHTML = `${COND.ic} <b>${COND.nom}</b>`;
-      $("infoOro").innerHTML = `Pinos dorados <b>${juego.dorados}/${g.n}</b>`;
+      $("linea").innerHTML = `5 cuadros, la misma pista para todos hoy.${st.mejor ? " Tu mejor: <b>" + st.mejor + "</b>." : ""}`;
     }
 
     /* ================== Tiros ================== */
@@ -372,7 +369,7 @@
       juego.conOro = !juego.g.cuadros[juego.g.cuadros.length - 1].length;
       juego.huella = null; juego.x = 0; juego.ensenar = true;
       quitarPantalla(); preparar(true); cv.focus({ preventScroll: true });
-      $("hoja").scrollIntoView({ block: "start", behavior: quieto ? "auto" : "smooth" });
+      Juego.encuadra();
       if (!raf) { ultimo = performance.now(); raf = requestAnimationFrame(ciclo); }
     }
     function preparar(nuevos) {
@@ -537,7 +534,7 @@
       st.dias++; st.mejor = Math.max(st.mejor, tot);
       st.racha = st.ultimoDia === nDia - 1 ? st.racha + 1 : 1; st.maxRacha = Math.max(st.maxRacha, st.racha); st.ultimoDia = nDia;
       guardarStats();
-      Cascarita.guardarResultado("boliche", { fecha: Cascarita.fechaHoy(), dia: nDia, puntaje, gano: tot >= META_GANAR });
+      Cascarita.guardarResultado("boliche", { fecha: Cascarita.fechaHoy(), dia: nDia, puntaje, gano: tot >= META_GANAR }).then(Juego.recargarTabla);
     }
     function terminar() { juego.fase = "fin"; juego.tiro = null; juego.aviso = null; juego.pinos = []; dibuja(); pantallaFin(); }
 
@@ -549,7 +546,7 @@
     function selectorBolas() {
       return `<div class="bolas" role="group" aria-label="Tu bola">${BOLAS.map(([id, n, k]) => {
         const c = st.chuzas < k;
-        return `<button type="button" data-b="${id}" class="${c ? "cerrada" : ""}" aria-pressed="${st.bola === id}" aria-label="${n}${c ? ", se abre con " + k + " chuzas" : ""}"><img src="img/bola-${id}.webp" alt=""></button>`;
+        return `<button type="button" data-b="${id}" class="${c ? "cerrada" : ""}" aria-pressed="${st.bola === id}" aria-label="${n}${c ? ", se abre con " + k + " chuzas" : ""}"><img src="img/bola-${id}.webp" alt="">${c ? '<svg class="candado" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10V7a5 5 0 0 1 10 0v3h1.5c.8 0 1.5.7 1.5 1.5v9c0 .8-.7 1.5-1.5 1.5h-13C4.7 22 4 21.3 4 20.5v-9C4 10.7 4.7 10 5.5 10zm2.5 0h5V7a2.5 2.5 0 0 0-5 0z"/></svg>' : ""}</button>`;
       }).join("")}</div><div id="txtBola"></div>`;
     }
     function activarBolas() {
@@ -570,16 +567,16 @@
     function pantallaInicio() {
       const ofi = !hoy.hecho, sigue = !!(ofi && hoy.curso);
       pantalla(`
-        <img class="portada" src="img/portada.webp" alt="El Strike, la bola de boliche de Cascarita" width="720" height="400">
-        <span class="${ofi ? "oficial-tag" : "libre-tag"}">${ofi ? "Partida oficial #" + nDia : "Tu oficial de hoy: " + hoy.total + " de " + B.maximo(CUADROS)}</span>
-        <p><b style="color:#ffd76a">${COND.ic} Hoy: ${COND.nom}.</b> ${COND.desc}${COND.brisa ? " Sopla hacia la " + (LADO > 0 ? "derecha." : "izquierda.") : ""}</p>
-        <div class="acciones">${ofi ? `<button class="boton boton-primario" id="btnJugar">${sigue ? "Seguir mi partida" : "Jugar"}</button>`
-          : '<button class="boton boton-primario" id="btnLibre">Partida libre</button><button class="boton" id="btnLarga">Partida de 10 cuadros</button>'}</div>
+        <span class="sello${ofi ? "" : " libre"}">${ofi ? "Partida oficial #" + nDia : "Partida libre"}</span>
+        <h2>${ofi ? (sigue ? "Tu partida sigue" : "5 cuadros") : "Ya tiraste hoy"}</h2>
+        <p>${ofi ? `<b>Hoy: ${COND.nom}.</b> ${COND.desc}${COND.brisa ? " Sopla hacia la " + (LADO > 0 ? "derecha." : "izquierda.") : ""}` : `Hiciste ${hoy.total} de ${B.maximo(CUADROS)} en la oficial. Practica las veces que quieras.`}</p>
         <ol class="pasos">
-          <li><b>Muévete</b> de lado con el dedo y <b>desliza hacia arriba</b> para tirar.</li>
-          <li>Si haces el trazo <b>curvo</b>, la bola lleva efecto.</li>
-          <li>Tira el <b>pino dorado</b> en el primer tiro de cada cuadro: suma extra.</li>
+          <li><b>1</b>Muévete de lado y desliza hacia arriba</li>
+          <li><b>2</b>Con el trazo curvo la bola lleva efecto</li>
+          <li><b>3</b>El pino dorado en el primer tiro suma extra</li>
         </ol>
+        <div class="acciones">${ofi ? `<button class="b" id="btnJugar" type="button">${sigue ? "Seguir mi partida" : "A la pista"}</button>`
+          : '<button class="b" id="btnLibre" type="button">Partida libre</button><button class="b s" id="btnLarga" type="button">10 cuadros</button>'}</div>
         ${selectorBolas()}`);
       activarBolas();
       al("btnJugar", () => empezar(CUADROS, sigue)); al("btnLibre", () => empezar(CUADROS)); al("btnLarga", () => empezar(10));
@@ -589,24 +586,25 @@
       const g = juego.g, tot = B.total(g), max = B.maximo(g.n), puntaje = B.puntaje(tot, g.n, juego.dorados), marca = marcaDe(g), p = tot / max;
       const frase = p === 1 ? "¡Partida perfecta!" : p >= .8 ? "¡Noche de leyenda!" : p >= .65 ? "¡Qué manera de tirar!" : p * 150 >= META_GANAR ? "¡Buena partida!"
         : p >= .33 ? "Te faltó cerrar los spares" : "Hoy los pinos no quisieron caer";
+      const sig = juego.oficial && Juego.siguiente(), chuzas = g.cuadros.filter(f => f[0] === 10).length, spares = g.cuadros.filter(f => f[0] !== 10 && f[0] + f[1] === 10).length;
       pantalla(`
-        <span class="${juego.oficial ? "oficial-tag" : "libre-tag"}">${juego.oficial ? "Partida oficial #" + nDia : "Partida libre"}</span>
+        <img src="/assets/cascara/${p >= .65 ? "trofeo" : p * 150 >= META_GANAR ? "celebrar" : p >= .33 ? "listo" : "agotado"}.webp" alt="" width="112" height="112">
+        <span class="sello${juego.oficial ? "" : " libre"}">${juego.oficial ? "Partida oficial #" + nDia : "Partida libre"}</span>
         <h2>${frase}</h2>
-        <div class="grande">${tot} <span>de ${max}</span></div>
-        <div class="emojis">${marca}</div>
-        <div class="etiq">🎳 chuza · 🟨 spare · ⬜ abierto</div>
-        <p>${juego.dorados} de ${g.n} pinos dorados · <b>${puntaje}</b> puntos${juego.oficial ? " para el ranking" : ""}</p>
-        ${selectorBolas()}
-        <div class="acciones">${juego.oficial ? '<button class="boton boton-primario" id="btnCompartir">Compartir</button><button class="boton" id="btnRanking">Ver ranking</button>' : ""}
-          <button class="boton${juego.oficial ? "" : " boton-primario"}" id="btnLibre">Partida libre</button><button class="boton" id="btnLarga">10 cuadros</button></div>`);
+        <div class="puntos">${tot}<span class="tenue" style="font-size:.4em"> de ${max}</span></div>
+        <p>${chuzas} chuza${chuzas === 1 ? "" : "s"}, ${spares} spare${spares === 1 ? "" : "s"} y ${juego.dorados} de ${g.n} pinos dorados.${juego.oficial ? ` <b>${puntaje}</b> puntos para la tabla.` : ""}</p>
+        <div class="acciones">${juego.oficial ? '<button class="b" id="btnCompartir" type="button">Compartir</button>' : ""}
+          <button class="b${juego.oficial ? " s" : ""}" id="btnLibre" type="button">Partida libre</button><button class="b s" id="btnLarga" type="button">10 cuadros</button></div>
+        ${sig ? `<a class="otro" href="${sig.href}">Sigue con ${sig.nombre}</a>` : ""}
+        ${selectorBolas()}`);
+      document.querySelector(".pantalla").scrollTop = 0;
       activarBolas();
-      al("btnRanking", () => Cascarita.abrirRanking("boliche"));
       al("btnCompartir", () => {
         const t = `Cascarita 🎳 Boliche #${nDia} ${COND.ic}  ${tot}/${max}\n${marca} · ${puntaje} pts\nHoy: ${COND.nom}. ¿Cuántas chuzas tiras?`;
         Cascarita.compartir(t, location.origin + location.pathname, { titulo: "🎳 Boliche del día #" + nDia, emoji: COND.ic, grande: tot + "/" + max,
           lineas: [marca, puntaje + " pts · " + juego.dorados + " pinos dorados", COND.ic + " " + COND.nom], reto: "¿Cuántas chuzas tiras?" });
       });
-      al("btnLibre", () => empezar(CUADROS)); al("btnLarga", () => empezar(10));
+      al("btnLibre", () => { Juego.encuadra(); empezar(CUADROS); }); al("btnLarga", () => { Juego.encuadra(); empezar(10); });
     }
 
     /* ================== Arranque ================== */
