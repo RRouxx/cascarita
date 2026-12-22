@@ -19,86 +19,97 @@
   <meta name="twitter:image" content="https://cascaritas.com.mx/assets/og.png">
   <link rel="stylesheet" href="../assets/hub.css">
   <link rel="stylesheet" href="/assets/marco.css">
+  <link rel="stylesheet" href="../assets/nuevo.css">
+  <link rel="stylesheet" href="../assets/juego.css">
+  <link rel="stylesheet" href="../assets/diario.css">
+  <link rel="preload" href="/assets/fuentes/lilita-one.woff2" as="font" type="font/woff2" crossorigin>
   <style>
-    .sub { text-align:center; color:var(--texto-tenue); margin:-14px 0 18px; font-size:.9rem; }
-    .aviso-login { text-align:center; background:var(--card); border:1px solid var(--borde); border-radius:14px; padding:26px 18px; max-width:460px; margin:0 auto; }
-    .aviso-login p { color:var(--texto-tenue); }
+    .q-cols { display: grid; gap: 26px; align-items: start; }
+    @media (min-width: 900px) { .q-cols { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); } .q-cols .q-grupos { order: 2; } }
+    .panel-t { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+    .panel-t h2 { font-size: 1.6rem; }
+    .panel-t span { color: var(--texto-tenue); font-weight: 800; font-size: .88rem; }
 
-    .seccion { max-width:560px; margin:0 auto 20px; }
-    .seccion h2 { font-size:1.1rem; margin:0 0 10px; }
+    .aviso-login { display: grid; justify-items: center; gap: 12px; text-align: center; max-width: 520px; width: 100%; justify-self: center; margin: 0 auto; }
+    .aviso-login img { width: 120px; height: 120px; }
+    .aviso-login h2 { font-size: 1.7rem; }
+    .aviso-login p { color: var(--texto-tenue); font-weight: 700; max-width: 40ch; }
 
-    .grupos { display:flex; flex-direction:column; gap:8px; }
-    .grupo { display:flex; align-items:center; gap:10px; padding:12px 14px; background:var(--card); border:1px solid var(--borde); border-radius:11px; cursor:pointer; }
-    .grupo:hover { border-color:var(--verde); }
-    .grupo.sel { border-color:var(--verde); background:var(--card-hover); }
-    .grupo .g-nom { font-weight:800; flex:1; }
-    .grupo .g-cod { font-family:monospace; font-weight:700; color:var(--verde); letter-spacing:1px; }
-    .grupo .g-mem { color:var(--texto-tenue); font-size:.8rem; }
-    .acc-grupos { display:flex; gap:8px; margin-top:10px; flex-wrap:wrap; }
+    .grupos { display: grid; gap: 8px; }
+    .grupo { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 14px; background: var(--card); cursor: pointer; }
+    .grupo:hover { background: var(--card-hover); }
+    .grupo.sel { box-shadow: inset 0 0 0 3px var(--amarillo); }
+    .grupo .g-nom { flex: 1; min-width: 0; font-weight: 900; overflow-wrap: anywhere; }
+    .grupo .g-cod { font: 1.05rem var(--titulo); letter-spacing: 2px; color: var(--amarillo); }
+    .grupo .g-mem { color: var(--texto-tenue); font-size: .8rem; font-weight: 800; white-space: nowrap; }
+    .acc-grupos { display: flex; flex-wrap: wrap; gap: 10px; }
+    .acc-grupos .b { flex: 1 1 160px; font-size: 18px; }
 
-    .tabla-grupo { margin-top:10px; background:var(--bg-elev); border:1px solid var(--borde); border-radius:11px; overflow:hidden; }
-    .tg-top { padding:10px 14px; border-bottom:1px solid var(--borde); display:flex; align-items:center; gap:8px; }
-    .tg-top .cod { margin-left:auto; font-family:monospace; color:var(--verde); font-weight:700; }
-    .tg-fila { display:flex; align-items:center; gap:10px; padding:9px 14px; border-bottom:1px solid var(--borde); }
-    .tg-fila:last-child { border-bottom:none; }
-    .tg-pos { width:20px; text-align:center; font-weight:800; color:var(--texto-tenue); }
-    .tg-fila img, .tg-ini { width:26px; height:26px; border-radius:50%; }
-    .tg-ini { background:var(--verde); color:#04150b; display:flex; align-items:center; justify-content:center; font-weight:800; }
-    .tg-nom { flex:1; font-weight:700; }
-    .tg-pts { font-weight:800; color:var(--verde); }
-    .tg-jug { color:var(--texto-tenue); font-size:.78rem; }
+    .tabla-grupo { border-radius: 16px; background: var(--noche); overflow: hidden; }
+    .tg-top { display: flex; align-items: center; gap: 10px; padding: 12px 14px; }
+    .tg-top b { font: 1.2rem var(--titulo); font-weight: 400; min-width: 0; overflow-wrap: anywhere; }
+    .tg-top .cod { margin-left: auto; font: 1rem var(--titulo); letter-spacing: 2px; color: var(--amarillo); }
+    .tg-top .b { min-height: 40px; padding: 6px 14px; font-size: 16px; }
+    .tg-fila { display: flex; align-items: center; gap: 10px; padding: 9px 14px; border-top: 1px solid rgba(255,255,255,.06); }
+    .tg-pos { width: 22px; text-align: center; font: 1.1rem var(--titulo); color: var(--texto-tenue); }
+    .tg-fila:nth-child(2) .tg-pos { color: var(--amarillo); }
+    .tg-fila img, .tg-ini { width: 30px; height: 30px; border-radius: 50%; flex: none; }
+    .tg-ini { background: var(--verde); color: #04150b; display: flex; align-items: center; justify-content: center; font-weight: 900; }
+    .tg-nom { flex: 1; min-width: 0; font-weight: 800; overflow-wrap: anywhere; }
+    .tg-pts { font: 1.1rem var(--titulo); color: var(--amarillo); white-space: nowrap; }
+    .tg-jug { color: var(--texto-tenue); font-size: .78rem; font-weight: 700; white-space: nowrap; }
+    .tg-acc { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+    .tg-acc .b { min-height: 42px; padding: 6px 16px; font-size: 16px; }
+    .tg-acc .peligro { background: transparent; color: var(--rojo); box-shadow: inset 0 0 0 2px var(--rojo); }
 
-    .partido { background:var(--card); border:1px solid var(--borde); border-radius:11px; padding:12px 14px; margin-bottom:8px; }
-    .p-cab { display:flex; align-items:center; font-size:.75rem; color:var(--texto-tenue); margin-bottom:8px; }
-    .p-cab .p-res { margin-left:auto; font-weight:700; }
-    .p-cab .p-res.ok { color:var(--verde); } .p-cab .p-res.mal { color:var(--acento); }
-    .p-opts { display:grid; grid-template-columns:1fr 1fr 1fr; gap:6px; }
-    .p-opt { padding:10px 6px; border-radius:9px; border:1px solid var(--borde); background:var(--bg-elev); color:var(--texto); font-weight:800; font-size:.9rem; cursor:pointer; text-align:center; line-height:1.1; }
-    .p-opt small { display:block; font-size:.62rem; color:var(--texto-tenue); font-weight:700; margin-top:2px; }
-    .p-opt:hover:not(:disabled) { border-color:var(--verde); }
-    .p-opt.sel { background:var(--verde); border-color:var(--verde); color:#04150b; }
-    .p-opt.sel small { color:#04150b; }
-    .p-opt:disabled { opacity:.5; cursor:default; }
-    .p-opt.gano { outline:2px solid var(--verde); }
-    .p-marcador { text-align:center; font-weight:800; margin-top:6px; color:var(--texto-tenue); font-size:.85rem; }
-    .cargando, .vacio { text-align:center; color:var(--texto-tenue); padding:18px; }
+    .partidos { display: grid; gap: 10px; }
+    .partido { padding: 12px 12px 14px; border-radius: 16px; background: var(--card); }
+    .p-cab { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; font-size: .8rem; font-weight: 800; color: var(--texto-tenue); }
+    .p-cab .p-res { margin-left: auto; padding: 3px 10px; border-radius: 999px; background: var(--noche); white-space: nowrap; }
+    .p-cab .p-res.ok { color: var(--verde); } .p-cab .p-res.mal { color: var(--rojo); }
+    .p-opts { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+    .p-opt { min-height: 58px; padding: 8px 4px; border: 0; border-radius: 14px; background: var(--noche); color: var(--texto); font: 1.15rem/1.05 var(--titulo); text-align: center; cursor: pointer; }
+    .p-opt small { display: block; margin-top: 3px; font: 800 .66rem Nunito, system-ui, sans-serif; color: var(--texto-tenue); text-transform: uppercase; letter-spacing: .05em; }
+    .p-opt:hover:not(:disabled) { background: var(--card-hover); }
+    .p-opt.sel { background: var(--amarillo); color: var(--tinta); }
+    .p-opt.sel small { color: var(--tinta); }
+    .p-opt:disabled { opacity: .55; cursor: default; }
+    .p-opt.gano { box-shadow: inset 0 0 0 3px var(--verde); opacity: 1; }
+    .p-marcador { text-align: center; margin-top: 8px; font: 1.05rem var(--titulo); color: var(--texto-tenue); }
+    .cargando, .vacio { text-align: center; color: var(--texto-tenue); font-weight: 700; padding: 18px; }
 
-    /* Modal de grupos + compartir */
-    .modal-ov { position:fixed; inset:0; background:rgba(0,0,0,.55); z-index:100; display:flex; align-items:center; justify-content:center; padding:16px; }
-    .modal-caja { background:var(--bg-elev); border:1px solid var(--borde); border-radius:16px; width:100%; max-width:420px; box-shadow:var(--sombra); overflow:hidden; }
-    .modal-top { display:flex; align-items:center; justify-content:space-between; padding:14px 18px; border-bottom:1px solid var(--borde); }
-    .modal-top b { font-size:1.05rem; }
-    .modal-x { background:none; border:none; color:var(--texto-tenue); font-size:1.2rem; cursor:pointer; }
-    .modal-body { padding:18px; }
-    .modal-body input { width:100%; padding:12px 14px; font-size:1rem; border-radius:10px; border:1px solid var(--borde); background:var(--card); color:var(--texto); margin-bottom:12px; }
-    .modal-body input:focus { outline:2px solid var(--verde); border-color:var(--verde); }
-    .codigo-grande { font-family:monospace; font-size:2rem; font-weight:800; letter-spacing:5px; color:var(--verde); text-align:center; background:var(--card); border:1px dashed var(--borde); border-radius:12px; padding:14px; margin-bottom:6px; }
-    .codigo-sub { text-align:center; color:var(--texto-tenue); font-size:.82rem; margin-bottom:14px; }
-    .compartir-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px; }
-    .btn-share { display:flex; align-items:center; justify-content:center; gap:6px; padding:11px; border-radius:10px; border:1px solid var(--borde); background:var(--card); color:var(--texto); font-weight:700; font-size:.9rem; cursor:pointer; text-decoration:none; }
-    .btn-share:hover { filter:brightness(1.1); }
-    .btn-share.wa { background:#25D366; color:#04150b; border-color:#25D366; }
-    .btn-share.fb { background:#1877F2; color:#fff; border-color:#1877F2; }
-    .btn-share.tg { background:#229ED9; color:#fff; border-color:#229ED9; }
-    .btn-share.x  { background:#000; color:#fff; border-color:#333; }
+    /* Modales */
+    .modal-ov { position: fixed; inset: 0; z-index: 100; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(0,0,0,.6); }
+    .modal-caja { width: 100%; max-width: 420px; border-radius: 22px; background: var(--hondo); box-shadow: 0 0 0 5px var(--noche), 0 24px 50px rgba(0,0,0,.5); overflow: hidden; }
+    .modal-top { display: flex; align-items: center; justify-content: space-between; padding: 16px 18px 6px; }
+    .modal-top b { font: 1.5rem var(--titulo); font-weight: 400; }
+    .modal-x { width: 40px; height: 40px; border: 0; border-radius: 12px; background: var(--card); color: var(--texto); font-size: 1.1rem; cursor: pointer; }
+    .modal-body { display: grid; gap: 12px; padding: 12px 18px 20px; }
+    .modal-body input { width: 100%; min-height: 52px; padding: 12px 16px; border: 2px solid var(--card-hover); border-radius: 16px; background: var(--card); color: var(--texto); font: 700 1.05rem Nunito, system-ui, sans-serif; }
+    .modal-body input:focus { outline: none; border-color: var(--amarillo); }
+    .modal-body .b { width: 100%; }
+    .codigo-grande { padding: 14px; border-radius: 16px; background: var(--noche); color: var(--amarillo); font: 2.4rem var(--titulo); letter-spacing: 8px; text-align: center; }
+    .codigo-sub { text-align: center; color: var(--texto-tenue); font-size: .9rem; font-weight: 700; }
+    .compartir-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .btn-share { display: flex; align-items: center; justify-content: center; min-height: 46px; padding: 8px; border: 0; border-radius: 14px; background: var(--card); color: var(--texto); font: 800 .95rem Nunito, system-ui, sans-serif; text-decoration: none; cursor: pointer; }
+    .btn-share:hover { background: var(--card-hover); }
+    .btn-share.wa { background: #25D366; color: #04150b; }
+    .btn-share.tg { background: #229ED9; color: #fff; }
+    .btn-share.x  { background: #000; color: #fff; }
   </style>
 </head>
 <body>
   <header class="barra">
     <a class="logo" href="/"><img src="/assets/cascara/listo.webp" alt="" width="46" height="46">Cascarita</a>
-    <span class="creced">Quiniela</span>
   </header>
 
   <main class="contenedor">
-    <div class="encabezado"><h1>📋 Quiniela Liga MX</h1></div>
-    <div class="sub">Predice la Liga MX y compite con tus amigos en grupos</div>
+    <div class="encabezado"><h1>Quiniela Liga MX</h1><p>Predice la Liga MX y compite con tus amigos en grupos.</p></div>
     <div id="zona"></div>
     <div class="anuncio">Espacio para anuncio</div>
   </main>
 
-  <footer class="pie">
-    <a href="../">← Volver a Cascarita</a> · datos de ESPN en vivo
-  </footer>
+  <footer class="pie"><a href="/">Volver a Cascarita</a> · datos de ESPN en vivo</footer>
 
   <script src="../assets/hub.js"></script>
   <script src="/assets/marco.js"></script>
@@ -116,8 +127,12 @@
     Cascarita.alCambiarSesion(async usuario => {
       if (!usuario) {
         $("zona").innerHTML =
-          `<div class="aviso-login"><p><a href="${Cascarita.urlEntrar()}" style="color:var(--verde);font-weight:800">Entra o crea tu cuenta</a> para crear tu quiniela, invitar amigos y competir.</p>
-           <p style="font-size:.85rem">Los demás juegos no necesitan cuenta — la quiniela sí, para guardar tus grupos y puntos.</p></div>`;
+          `<div class="tablero-j aviso-login">
+             <img src="/assets/cascara/senalar.webp" alt="" width="120" height="120">
+             <h2>Entra para jugar la quiniela</h2>
+             <p>Crea tu quiniela, invita a tus amigos y compite. Los demás juegos no necesitan cuenta; la quiniela sí, para guardar tus grupos y puntos.</p>
+             <a class="b" href="${Cascarita.urlEntrar()}">Entrar o crear cuenta</a>
+           </div>`;
         return;
       }
       render();
@@ -132,18 +147,20 @@
 
     function render() {
       $("zona").innerHTML =
-        `<div class="seccion">
-           <h2>Mis grupos</h2>
-           <div class="grupos" id="grupos"><div class="cargando">Cargando…</div></div>
-           <div class="acc-grupos">
-             <button class="boton boton-primario" id="btnCrear">➕ Crear grupo</button>
-             <button class="boton" id="btnUnir">🔑 Unirme con código</button>
-           </div>
-           <div id="tablaGrupo"></div>
-         </div>
-         <div class="seccion">
-           <h2>Predicciones</h2>
-           <div id="partidos"><div class="cargando">Cargando partidos…</div></div>
+        `<div class="q-cols">
+           <section class="tablero-j q-grupos">
+             <div class="panel-t"><h2>Mis grupos</h2></div>
+             <div class="grupos" id="grupos"><div class="cargando">Cargando…</div></div>
+             <div class="acc-grupos">
+               <button class="b" id="btnCrear" type="button">Crear grupo</button>
+               <button class="b s" id="btnUnir" type="button">Unirme con código</button>
+             </div>
+             <div id="tablaGrupo"></div>
+           </section>
+           <section class="tablero-j">
+             <div class="panel-t"><h2>Predicciones</h2><span>Local, empate o visita</span></div>
+             <div class="partidos" id="partidos"><div class="cargando">Cargando partidos…</div></div>
+           </section>
          </div>`;
       $("btnCrear").addEventListener("click", crearGrupo);
       $("btnUnir").addEventListener("click", unirGrupo);
@@ -161,7 +178,7 @@
       gs.forEach(g => {
         const div = document.createElement("div");
         div.className = "grupo" + (grupoSel === g.codigo ? " sel" : "");
-        div.innerHTML = `<span class="g-nom">${escapar(g.nombre)}</span><span class="g-cod">${g.codigo}</span><span class="g-mem">${g.miembros} 👤</span>`;
+        div.innerHTML = `<span class="g-nom">${escapar(g.nombre)}</span><span class="g-cod">${escapar(g.codigo)}</span><span class="g-mem">${g.miembros} ${g.miembros === 1 ? "miembro" : "miembros"}</span>`;
         div.addEventListener("click", () => verTabla(g.codigo));
         cont.appendChild(div);
       });
@@ -179,10 +196,10 @@
 
     function crearGrupo() {
       const ov = modal(
-        `<div class="modal-top"><b>➕ Crear grupo</b><button class="modal-x">✕</button></div>
+        `<div class="modal-top"><b>Crear grupo</b><button class="modal-x" type="button" aria-label="Cerrar">✕</button></div>
          <div class="modal-body">
            <input id="mNombre" maxlength="40" placeholder="Nombre del grupo (ej. La banda)">
-           <button class="boton boton-primario" id="mCrear" style="width:100%">Crear grupo</button>
+           <button class="b" id="mCrear" type="button">Crear grupo</button>
          </div>`);
       const inp = ov.querySelector("#mNombre"); inp.focus();
       const go = async () => {
@@ -197,10 +214,10 @@
 
     function unirGrupo() {
       const ov = modal(
-        `<div class="modal-top"><b>🔑 Unirme a un grupo</b><button class="modal-x">✕</button></div>
+        `<div class="modal-top"><b>Unirme a un grupo</b><button class="modal-x" type="button" aria-label="Cerrar">✕</button></div>
          <div class="modal-body">
-           <input id="mCod" maxlength="6" placeholder="Código (6 letras)" style="text-transform:uppercase; text-align:center; font-family:monospace; letter-spacing:4px; font-size:1.3rem">
-           <button class="boton boton-primario" id="mUnir" style="width:100%">Unirme</button>
+           <input id="mCod" maxlength="6" placeholder="Código (6 letras)" style="text-transform:uppercase; text-align:center; font-family:var(--titulo); font-weight:400; letter-spacing:6px; font-size:1.5rem">
+           <button class="b" id="mUnir" type="button">Unirme</button>
          </div>`);
       const inp = ov.querySelector("#mCod"); inp.focus();
       const go = async () => {
@@ -219,7 +236,7 @@
       const msg = `Te invito a mi grupo de quiniela «${nombre}» en Cascarita ⚽\n¡Predice la Liga MX y compite conmigo! Código: ${codigo}\n${enlace}`;
       const eMsg = encodeURIComponent(msg), eUrl = encodeURIComponent(enlace);
       const ov = modal(
-        `<div class="modal-top"><b>🎉 ¡Grupo listo!</b><button class="modal-x">✕</button></div>
+        `<div class="modal-top"><b>¡Grupo listo!</b><button class="modal-x" type="button" aria-label="Cerrar">✕</button></div>
          <div class="modal-body">
            <div class="codigo-grande">${codigo}</div>
            <div class="codigo-sub">Comparte el código o el enlace para que se unan</div>
@@ -229,14 +246,14 @@
              <a class="btn-share x" href="https://twitter.com/intent/tweet?text=${eMsg}" target="_blank" rel="noopener">X</a>
            </div>
            <div class="compartir-grid">
-             <button class="btn-share" id="copCod">📋 Copiar código</button>
-             <button class="btn-share" id="copLink">🔗 Copiar invitación</button>
+             <button class="btn-share" id="copCod" type="button">Copiar código</button>
+             <button class="btn-share" id="copLink" type="button">Copiar invitación</button>
            </div>
-           <button class="boton" id="masShare" style="width:100%; margin-top:4px">📲 Más… (Instagram, etc.)</button>
-           <button class="boton boton-primario" data-cerrar style="width:100%; margin-top:8px">Listo</button>
+           <button class="b s" id="masShare" type="button">Más opciones</button>
+           <button class="b" data-cerrar type="button">Listo</button>
          </div>`);
-      ov.querySelector("#copCod").addEventListener("click", async e => { await Cascarita.copiar(codigo); e.target.textContent = "✅ Copiado"; });
-      ov.querySelector("#copLink").addEventListener("click", async e => { await Cascarita.copiar(msg); e.target.textContent = "✅ Copiado"; });
+      ov.querySelector("#copCod").addEventListener("click", async e => { await Cascarita.copiar(codigo); e.target.textContent = "Copiado"; });
+      ov.querySelector("#copLink").addEventListener("click", async e => { await Cascarita.copiar(msg); e.target.textContent = "Copiado"; });
       const mas = ov.querySelector("#masShare");
       if (navigator.share) { mas.addEventListener("click", () => navigator.share({ text: msg, url: enlace }).catch(() => {})); }
       else { mas.style.display = "none"; }
@@ -251,17 +268,17 @@
       if (!r || r.error) { cont.innerHTML = ""; return; }
       const filas = (r.tabla || []).map((f, i) =>
         `<div class="tg-fila"><span class="tg-pos">${i + 1}</span>` +
-        (f.avatar ? `<img src="${f.avatar}" referrerpolicy="no-referrer" alt="">` : `<span class="tg-ini">${(f.nombre || "?").charAt(0)}</span>`) +
-        `<span class="tg-nom">${f.nombre}</span><span class="tg-jug">${f.jugados} jug.</span><span class="tg-pts">${f.puntos} pts</span></div>`
+        (f.avatar ? `<img src="${escapar(f.avatar)}" referrerpolicy="no-referrer" alt="">` : `<span class="tg-ini">${escapar((f.nombre || "?").charAt(0))}</span>`) +
+        `<span class="tg-nom">${escapar(f.nombre || "Jugador")}</span><span class="tg-jug">${f.jugados} jug.</span><span class="tg-pts">${f.puntos} pts</span></div>`
       ).join("");
       cont.innerHTML =
         `<div class="tabla-grupo">
-           <div class="tg-top"><b>🏆 ${r.nombre}</b><span class="cod">${r.codigo}</span><button class="boton" id="btnInvitar" style="padding:5px 10px; font-size:.8rem">📤 Invitar</button></div>
+           <div class="tg-top"><b>${escapar(r.nombre)}</b><span class="cod">${escapar(r.codigo)}</span><button class="b" id="btnInvitar" type="button">Invitar</button></div>
            ${filas || '<div class="vacio">Sin jugadores.</div>'}
          </div>
-         <div style="display:flex; gap:8px; justify-content:center; margin-top:10px; flex-wrap:wrap">
-           <button class="boton" id="btnSalir" style="font-size:.85rem">🚪 Salir del grupo</button>
-           ${r.esCreador ? '<button class="boton" id="btnBorrar" style="font-size:.85rem; border-color:var(--acento); color:var(--acento)">🗑️ Borrar grupo</button>' : ''}
+         <div class="tg-acc" style="margin-top:12px">
+           <button class="b s" id="btnSalir" type="button">Salir del grupo</button>
+           ${r.esCreador ? '<button class="b peligro" id="btnBorrar" type="button">Borrar grupo</button>' : ''}
          </div>`;
       const bi = $("btnInvitar"); if (bi) bi.addEventListener("click", () => panelInvitar(r.codigo, r.nombre));
       const bs = $("btnSalir"); if (bs) bs.addEventListener("click", () => salirGrupo(r.codigo, r.nombre));
@@ -305,15 +322,15 @@
       if (terminado && p.resultado) {
         const acerto = p.miPred && p.miPred === p.resultado;
         const fallo = p.miPred && p.miPred !== p.resultado;
-        resHtml = `<span class="p-res ${acerto ? "ok" : (fallo ? "mal" : "")}">${acerto ? "✓ acertaste" : (fallo ? "✗ fallaste" : "final")}</span>`;
+        resHtml = `<span class="p-res ${acerto ? "ok" : (fallo ? "mal" : "")}">${acerto ? "Acertaste" : (fallo ? "Fallaste" : "Final")}</span>`;
       } else if (enJuego) {
-        resHtml = `<span class="p-res">en juego</span>`;
+        resHtml = `<span class="p-res">En juego</span>`;
       }
       const opciones = [["L", p.localAbbr], ["E", "Empate"], ["V", p.visitanteAbbr]].map(([k, etq]) => {
         const sel = p.miPred === k ? " sel" : "";
         const gano = terminado && p.resultado === k ? " gano" : "";
         const dis = (terminado || enJuego) ? "disabled" : "";
-        return `<button class="p-opt${sel}${gano}" data-pred="${k}" ${dis}>${etq}<small>${OPTS[k]}</small></button>`;
+        return `<button class="p-opt${sel}${gano}" data-pred="${k}" type="button" ${dis}>${etq}<small>${k === "E" ? "&nbsp;" : OPTS[k]}</small></button>`;
       }).join("");
 
       div.innerHTML =

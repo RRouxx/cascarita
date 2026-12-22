@@ -20,62 +20,73 @@
   <meta name="twitter:image" content="https://cascaritas.com.mx/assets/og.png">
   <link rel="stylesheet" href="../assets/hub.css">
   <link rel="stylesheet" href="/assets/marco.css">
+  <link rel="stylesheet" href="../assets/nuevo.css">
+  <link rel="stylesheet" href="../assets/juego.css">
+  <link rel="stylesheet" href="../assets/diario.css">
+  <link rel="preload" href="/assets/fuentes/lilita-one.woff2" as="font" type="font/woff2" crossorigin>
   <style>
-    .bingo-sub { text-align:center; color:var(--texto-tenue); font-size:.92rem; max-width:460px; margin:2px auto 14px; }
-    .bingo-estado { text-align:center; font-weight:800; font-size:1.05rem; min-height:26px; margin-bottom:10px; }
-    .bingo-estado.linea { color:var(--verde); animation:bpop .4s ease; }
-    .bingo-estado.bingo { color:var(--amarillo); font-size:1.25rem; animation:bpop .5s ease; }
-    @keyframes bpop { 0%{transform:scale(.7)} 60%{transform:scale(1.12)} 100%{transform:scale(1)} }
-    .carton { display:grid; grid-template-columns:repeat(5,1fr); gap:6px; max-width:440px; margin:0 auto; }
-    .celda {
-      aspect-ratio:1; border:1px solid var(--borde); border-radius:11px; background:var(--card);
-      display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px;
-      text-align:center; padding:3px; cursor:pointer; user-select:none; -webkit-tap-highlight-color:transparent;
-      transition:transform .1s ease, background .12s ease, border-color .12s ease; position:relative; overflow:hidden;
-    }
-    .celda:hover { border-color:var(--verde); }
-    .celda .em { font-size:1.5rem; line-height:1; }
-    .celda .lb { font-size:.6rem; font-weight:700; color:var(--texto-tenue); line-height:1.05; }
-    .celda.free { background:linear-gradient(150deg,color-mix(in srgb,var(--amarillo) 22%,var(--card)),var(--card)); cursor:default; }
-    .celda.marcada { background:var(--verde); border-color:var(--verde); }
-    .celda.marcada .lb { color:#04150b; }
-    .celda.marcada::after { content:"✓"; position:absolute; top:2px; right:5px; font-size:.7rem; font-weight:900; color:#04150b; }
-    .celda.enlinea { box-shadow:0 0 0 2px var(--amarillo) inset; }
-    @media (max-width:420px){ .celda .em{font-size:1.25rem} .celda .lb{font-size:.54rem} .carton{gap:5px} }
-    .bingo-acc { display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin:16px auto 0; max-width:440px; }
-    .bingo-meta { text-align:center; color:var(--texto-tenue); font-size:.82rem; margin-top:10px; }
-    .bingo-conf { position:fixed; top:-10px; font-size:1.3rem; pointer-events:none; z-index:60; }
-    .tema-box { max-width:440px; margin:14px auto 0; text-align:left; }
-    .tema-box textarea { width:100%; box-sizing:border-box; border:1px solid var(--borde); border-radius:11px; background:var(--card); color:var(--texto); font:inherit; font-size:.9rem; padding:10px 12px; resize:vertical; line-height:1.5; }
+    .tablero-j { max-width: 600px; width: 100%; justify-self: center; }
+    .bingo-estado { text-align: center; font: 1.25rem/1.15 var(--titulo); min-height: 1.3em; color: var(--texto); }
+    .bingo-estado.linea { color: var(--verde); animation: bpop .4s ease; }
+    .bingo-estado.bingo { color: var(--amarillo); font-size: 1.6rem; animation: bpop .5s ease; }
+    @keyframes bpop { 0% { transform: scale(.7); } 60% { transform: scale(1.12); } 100% { transform: scale(1); } }
+    .carton { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; padding: 8px; border-radius: 18px; background: var(--noche); }
+    .celda { position: relative; aspect-ratio: 1; display: flex; align-items: center; justify-content: center; padding: 3px; border-radius: 12px; background: var(--card); text-align: center; cursor: pointer;
+      user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; overflow: hidden; transition: transform .1s ease, background .12s ease; }
+    .celda:hover { background: var(--card-hover); }
+    .celda .em { display: none; }
+    .celda .lb { font: 800 clamp(.54rem, 2.1vw, .78rem)/1.1 Nunito, system-ui, sans-serif; color: var(--texto); overflow-wrap: break-word; -webkit-hyphens: auto; hyphens: auto; }
+    .celda.free { background: var(--amarillo); cursor: default; }
+    .celda.free .lb { color: var(--tinta); font-weight: 900; }
+    .celda.marcada { background: var(--verde); }
+    .celda.marcada .lb { color: #04150b; }
+    .celda.free.marcada { background: var(--amarillo); }
+    .celda.free.marcada .lb { color: var(--tinta); }
+    .celda.marcada:not(.free)::after { content: ""; position: absolute; inset: 14%; border: 3px solid rgba(4,21,11,.28); border-radius: 50%; pointer-events: none; }
+    .celda.enlinea { box-shadow: inset 0 0 0 3px var(--amarillo); }
+    .bingo-acc { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+    .bingo-acc .b { min-height: 46px; padding: 8px 18px; font-size: 17px; }
+    .bingo-meta { text-align: center; color: var(--texto-tenue); font-weight: 800; font-size: .9rem; }
+    .bingo-conf { position: fixed; top: -12px; width: 11px; height: 14px; border-radius: 3px; pointer-events: none; z-index: 60; }
+    #panelTema:empty { display: none; }
+    .tema-box { display: grid; gap: 10px; }
+    .tema-box p { color: var(--texto-tenue); font-weight: 700; font-size: .92rem; }
+    .tema-box p b { color: var(--texto); }
+    .tema-box textarea { width: 100%; box-sizing: border-box; padding: 12px 14px; border: 2px solid var(--card-hover); border-radius: 16px; background: var(--card); color: var(--texto); font: 600 .95rem/1.5 Nunito, system-ui, sans-serif; resize: vertical; }
+    .tema-box textarea:focus { outline: none; border-color: var(--amarillo); }
+    @media (max-width: 380px) { .tablero-j { padding: 12px 10px; } .carton { gap: 4px; padding: 5px; } .celda { border-radius: 9px; padding: 2px; } .celda .lb { font-size: .5rem; letter-spacing: -.01em; } }
   </style>
 </head>
 <body>
 
   <header class="barra">
     <a class="logo" href="/"><img src="/assets/cascara/listo.webp" alt="" width="46" height="46">Cascarita</a>
-    <span class="creced">Bingo del partido</span>
   </header>
 
   <main class="contenedor">
-    <div class="encabezado"><h1>🎱 Bingo del partido</h1></div>
-    <p class="bingo-sub">¿Te tocó <b>acompañar a un aficionado</b>? Este bingo es para ti: marca lo que va pasando — <b>incluidas las reacciones de tu acompañante</b> 😅. Completa una <b>línea</b> y grita ¡BINGO! Y si quieres, <b>arma tu propio tema</b>.</p>
+    <div class="encabezado"><h1>Bingo del partido</h1><p>¿Te tocó acompañar a un aficionado? Marca lo que va pasando, <b>incluidas sus reacciones</b>. Completa una línea y grita ¡bingo! O arma tu propio tema.</p></div>
 
-    <div class="bingo-estado" id="estado">El cartón del día · márcalo mientras lo acompañas</div>
-    <div class="carton" id="carton"></div>
-
-    <div class="bingo-acc" id="acciones"></div>
-    <div class="bingo-meta" id="meta"></div>
-    <div id="panelTema"></div>
+    <div class="juego">
+      <div class="columna">
+        <div class="tablero-j">
+          <div class="bingo-estado" id="estado">El cartón del día: márcalo mientras lo acompañas</div>
+          <div class="carton" id="carton"></div>
+          <div class="bingo-meta" id="meta"></div>
+          <div class="bingo-acc" id="acciones"></div>
+        </div>
+        <div id="panelTema" class="leyenda"></div>
+      </div>
+      <aside class="lado" aria-label="Más juegos"></aside>
+    </div>
 
     <div class="anuncio">Espacio para anuncio</div>
   </main>
 
-  <footer class="pie">
-    <a href="../">← Volver a Cascarita</a> · el bingo para ver el partido con quien sea
-  </footer>
+  <footer class="pie"><a href="/">Volver a Cascarita</a> · el bingo para ver el partido con quien sea</footer>
 
   <script src="../assets/hub.js"></script>
   <script src="/assets/marco.js"></script>
+  <script src="../assets/juego.js" data-sigue="quiniela,perfil,trivia,penales"></script>
   <script>
   (function () {
     const $ = id => document.getElementById(id);
@@ -135,7 +146,7 @@
         if (g && Array.isArray(g.marcado) && g.marcado.length === 25) { marcado = g.marcado; marcado[12] = true; }
       }
       $("estado").className = "bingo-estado";
-      $("estado").textContent = modoLibre ? "Cartón libre · para otro partido" : "El mismo cartón para todos hoy · toca los eventos que veas";
+      $("estado").textContent = modoLibre ? "Cartón libre, para otro partido" : "El mismo cartón para todos hoy";
       pintar();
       revisar(true);
     }
@@ -143,7 +154,7 @@
     function pintar() {
       $("carton").innerHTML = carton.map((e, i) =>
         '<div class="celda' + (i === 12 ? " free" : "") + (marcado[i] ? " marcada" : "") + '" data-i="' + i + '">' +
-        '<span class="em">' + e[0] + '</span><span class="lb">' + e[1] + '</span></div>'
+        '<span class="em">' + Cascarita.escH(e[0]) + '</span><span class="lb">' + Cascarita.escH(e[1]).replace(/\//g, "/<wbr>") + '</span></div>'
       ).join("");
       $("carton").querySelectorAll(".celda").forEach(el => {
         el.addEventListener("click", () => toggle(+el.getAttribute("data-i")));
@@ -153,10 +164,10 @@
     function pintarAcciones() {
       const conTema = Array.isArray(Cascarita.cargar("bingo:tema", null));
       $("acciones").innerHTML =
-        '<button class="boton boton-primario" id="btnAuto">' + (autoTimer ? "⏸ Pausar auto" : "🎲 Modo automático") + '</button>' +
-        '<button class="boton" id="btnTema">✏️ ' + (conTema ? "Mi tema ✓" : "Mi tema") + '</button>' +
-        '<button class="boton" id="btnCompartir">📤 Compartir</button>' +
-        '<button class="boton" id="btnNuevo">🔄 Cartón nuevo</button>';
+        '<button class="b" id="btnAuto" type="button">' + (autoTimer ? "Pausar automático" : "Modo automático") + '</button>' +
+        '<button class="b s" id="btnTema" type="button">' + (conTema ? "Mi tema ✓" : "Mi tema") + '</button>' +
+        '<button class="b s" id="btnCompartir" type="button">Compartir</button>' +
+        '<button class="b s" id="btnNuevo" type="button">Cartón nuevo</button>';
       $("btnAuto").addEventListener("click", toggleAuto);
       $("btnTema").addEventListener("click", abrirPanelTema);
       $("btnCompartir").addEventListener("click", compartir);
@@ -188,15 +199,15 @@
       const todo = marcado.every(Boolean);
       if (todo && !avisadoBingo) {
         avisadoBingo = true; avisadoLinea = true;
-        $("estado").className = "bingo-estado bingo"; $("estado").textContent = "🏆 ¡BINGO! Cartón completo";
+        $("estado").className = "bingo-estado bingo"; $("estado").textContent = "¡BINGO! Cartón completo";
         if (!silencioso) { confeti(28); reportar(lc.length, true); }
         pararAuto(); pintarAcciones();
       } else if (lc.length && !avisadoLinea) {
         avisadoLinea = true;
-        $("estado").className = "bingo-estado linea"; $("estado").textContent = "🎉 ¡LÍNEA! Ya la sacaste — sigue por el bingo";
+        $("estado").className = "bingo-estado linea"; $("estado").textContent = "¡LÍNEA! Ahora ve por el bingo";
         if (!silencioso) { confeti(16); reportar(lc.length, true); }
       } else if (lc.length && !todo) {
-        $("estado").className = "bingo-estado linea"; $("estado").textContent = "🎉 " + lc.length + " línea" + (lc.length > 1 ? "s" : "") + " · ve por el cartón completo";
+        $("estado").className = "bingo-estado linea"; $("estado").textContent = lc.length + " línea" + (lc.length > 1 ? "s" : "") + ": ve por el cartón completo";
       }
     }
 
@@ -225,13 +236,14 @@
       const p = $("panelTema");
       if (p.getAttribute("data-open") === "1") { p.setAttribute("data-open", "0"); p.innerHTML = ""; return; }
       p.setAttribute("data-open", "1");
+      setTimeout(() => p.scrollIntoView({ behavior: "smooth", block: "start" }), 0);
       const t = Cascarita.cargar("bingo:tema", null);
-      const pre = (Array.isArray(t) && t.length ? t : EVENTOS).map(e => e[0] + " " + e[1]).join("\n");
+      const pre = (Array.isArray(t) && t.length ? t : EVENTOS).map(e => e[1]).join("\n");
       p.innerHTML =
-        '<div class="tema-box"><div class="sub" style="margin-bottom:6px">✏️ <b>Tu tema</b> — un evento por línea (empieza con un emoji si quieres). Bromas internas, manías de tu acompañante, lo que sea. Mínimo 12.</div>' +
-        '<textarea id="temaTxt" rows="8" spellcheck="false"></textarea>' +
-        '<div class="bingo-acc" style="margin-top:8px"><button class="boton boton-primario" id="temaGen">🎲 Generar con mis eventos</button>' +
-        (Array.isArray(t) && t.length ? '<button class="boton" id="temaReset">↩ Volver al del día</button>' : "") + "</div></div>";
+        '<div class="tema-box"><h2>Tu tema</h2><p>Un evento por línea: bromas internas, manías de tu acompañante, lo que sea. <b>Mínimo 12.</b></p>' +
+        '<textarea id="temaTxt" rows="8" spellcheck="false" aria-label="Eventos de tu tema, uno por línea"></textarea>' +
+        '<div class="bingo-acc"><button class="b" id="temaGen" type="button">Armar mi cartón</button>' +
+        (Array.isArray(t) && t.length ? '<button class="b s" id="temaReset" type="button">Volver al del día</button>' : "") + "</div></div>";
       $("temaTxt").value = pre;
       $("temaGen").addEventListener("click", () => {
         const ev = parseTema($("temaTxt").value);
@@ -239,7 +251,7 @@
         Cascarita.guardar("bingo:tema", ev);
         p.setAttribute("data-open", "0"); p.innerHTML = "";
         iniciar(true);
-        $("estado").className = "bingo-estado"; $("estado").textContent = "🎨 Cartón con tu tema · márcalo mientras acompañas";
+        $("estado").className = "bingo-estado"; $("estado").textContent = "Cartón con tu tema";
       });
       if ($("temaReset")) $("temaReset").addEventListener("click", () => { Cascarita.guardar("bingo:tema", null); p.setAttribute("data-open", "0"); p.innerHTML = ""; iniciar(false); });
     }
@@ -256,9 +268,9 @@
     function pararAuto() { if (autoTimer) { clearInterval(autoTimer); autoTimer = null; } }
 
     function confeti(n) {
-      const cols = ["⚽","🎉","🟢","⭐","🥅","🎊"];
+      const cols = ["#ffd23f", "#2fd17a", "#ffffff", "#e5484d", "#61c8e8"];
       for (let i = 0; i < n; i++) (function () {
-        const c = document.createElement("div"); c.className = "bingo-conf"; c.textContent = cols[Math.floor(Math.random() * cols.length)];
+        const c = document.createElement("div"); c.className = "bingo-conf"; c.style.background = cols[Math.floor(Math.random() * cols.length)];
         c.style.left = (Math.random() * 100) + "vw"; document.body.appendChild(c);
         const dur = 900 + Math.random() * 900;
         try { c.animate([{ transform: "translateY(0) rotate(0)", opacity: 1 }, { transform: "translateY(102vh) rotate(" + (Math.random() * 720 - 360) + "deg)", opacity: .6 }], { duration: dur, easing: "ease-in" }); } catch (e) {}
