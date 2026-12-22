@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="google-adsense-account" content="ca-pub-2452147421495188">
   <title>Cómo jugar Cascarita: guía de todos los juegos de fútbol | Cascarita</title>
-  <meta name="description" content="Guía completa de los juegos diarios de fútbol mexicano de Cascarita: cómo se juega ¿Quién es?, Conecta, Toques, Penales, el Mini-manager y más. Consejos, reglas y trucos para subir en el ranking.">
+  <meta name="description" content="Guía completa de los juegos diarios de fútbol mexicano de Cascarita: cómo se juega ¿Quién es?, Toques, Penales, el Mini-manager y más. Consejos, reglas y trucos para subir en el ranking.">
   <link rel="canonical" href="https://cascaritas.com.mx/aprende/como-jugar/">
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/assets/icon-180.png">
@@ -19,90 +19,136 @@
   <meta property="og:url" content="https://cascaritas.com.mx/aprende/como-jugar/">
   <link rel="stylesheet" href="../../assets/hub.css">
   <link rel="stylesheet" href="/assets/marco.css">
-  <style>
-    .art { max-width:760px; margin:0 auto; line-height:1.7; }
-    .art h1 { font-size:1.7rem; margin-bottom:6px; }
-    .art .lede { color:var(--texto-tenue); font-size:1.02rem; margin-bottom:20px; }
-    .art h2 { font-size:1.25rem; margin:26px 0 6px; border-top:1px solid var(--borde); padding-top:20px; }
-    .art h2 .ic { margin-right:6px; }
-    .art p { margin:8px 0; }
-    .art .tip { background:var(--card); border:1px solid var(--borde); border-left:3px solid var(--verde); border-radius:10px; padding:10px 14px; font-size:.92rem; margin:10px 0; }
-    .art .cta { display:inline-block; margin-top:6px; font-weight:700; }
-    .migas { font-size:.85rem; color:var(--texto-tenue); margin-bottom:10px; }
-  </style>
+  <link rel="stylesheet" href="/assets/nuevo.css">
+  <link rel="stylesheet" href="/assets/juego.css">
+  <link rel="stylesheet" href="/assets/articulo.css">
+  <link rel="preload" href="/assets/fuentes/lilita-one.woff2" as="font" type="font/woff2" crossorigin>
 </head>
 <body>
   <header class="barra">
     <a class="logo" href="/"><img src="/assets/cascara/listo.webp" alt="" width="46" height="46">Cascarita</a>
-    <span class="creced">Aprende</span>
   </header>
   <main class="contenedor">
     <div class="art">
       <div class="migas"><a href="/">Inicio</a> › <a href="/aprende/">Aprende</a> › Cómo jugar</div>
-      <div class="encabezado" style="text-align:left"><h1>Cómo jugar Cascarita: guía de todos los juegos</h1></div>
+      <div class="encabezado"><h1>Cómo jugar Cascarita: guía de todos los juegos</h1></div>
       <p class="lede">Cascarita es un hub de juegos diarios de fútbol mexicano. Todos son gratis, se juegan en el navegador sin instalar nada y traen un reto nuevo cada día que es igual para todos: el mismo jugador misterioso, la misma tanda de penales, la misma cancha. Aquí te explicamos cómo se juega cada uno, con consejos para subir en el ranking. Puedes jugar sin registrarte; el login solo agrega tu posición en las tablas.</p>
 
-      <h2><span class="ic">🕵️</span>¿Quién es?</h2>
-      <p>El juego insignia de Cascarita, al estilo Wordle pero con futbolistas. Cada día hay un jugador misterioso de la Liga MX (o de las cinco grandes ligas de Europa, en su modo aparte) y tú tienes que adivinarlo. Con cada intento, el juego te da pistas de colores: verde si acertaste ese dato, amarillo si estás cerca, y gris si no. Los datos que se comparan son equipo, posición, nacionalidad, edad y dorsal.</p>
-      <p>No hay límite de intentos: la gracia es sacarlo en los menos posibles, porque entre menos intentos uses, más puntos ganas para el ranking. Cuando termines puedes compartir tu resultado como una cuadrícula de emojis, sin revelar quién era, para retar a tus amigos.</p>
-      <div class="tip">💡 Consejo: empieza con un jugador de un equipo grande y una posición común (un mediocampista del América, por ejemplo). Las pistas de nacionalidad y edad reducen muchísimo las opciones.</div>
-      <a class="cta" href="/wordle/">▶ Jugar ¿Quién es?</a>
+      <section class="bloque guia-j">
+        <img src="/assets/portadas/wordle.webp" alt="" width="640" height="360" loading="lazy">
+        <div>
+          <h2>¿Quién es?</h2>
+          <p>El juego insignia de Cascarita, al estilo Wordle pero con futbolistas. Cada día hay un jugador misterioso de la Liga MX (o de las cinco grandes ligas de Europa, en su modo aparte) y tú tienes que adivinarlo. Con cada intento, el juego te da pistas de colores: verde si acertaste ese dato, amarillo si estás cerca, y gris si no. Los datos que se comparan son equipo, posición, nacionalidad, edad y dorsal.</p>
+          <p>No hay límite de intentos: la gracia es sacarlo en los menos posibles, porque entre menos intentos uses, más puntos ganas para el ranking. Cuando termines puedes compartir tu resultado como una cuadrícula de emojis, sin revelar quién era, para retar a tus amigos.</p>
+          <div class="tip"><b>Consejo:</b> empieza con un jugador de un equipo grande y una posición común (un mediocampista del América, por ejemplo). Las pistas de nacionalidad y edad reducen muchísimo las opciones.</div>
+          <a class="b" href="/wordle/">Jugar ¿Quién es?</a>
+        </div>
+      </section>
 
-      <h2><span class="ic">🧩</span>Conecta</h2>
-      <p>Inspirado en el Connections del New York Times, pero de fútbol mexicano. Verás 16 futbolistas y tu misión es agruparlos en cuatro grupos secretos de cuatro. Lo que los conecta puede ser su club, su posición, su nacionalidad o su dorsal. El truco es que muchos jugadores parecen encajar en varios grupos, pero solo hay una solución correcta.</p>
-      <p>Eliges cuatro y envías. Si aciertas el grupo, se resuelve y se pinta de color. Tienes cuatro vidas: cada combinación equivocada te cuesta una. Cuando fallas por poco, el juego te avisa "¡a uno!" para que sepas que ibas bien. Termina cuando resuelves los cuatro grupos o te quedas sin vidas.</p>
-      <div class="tip">💡 Consejo: empieza por el grupo del que estés más seguro, normalmente el de una nacionalidad poco común o un dorsal específico. Deja las posiciones para el final, porque son las que más se confunden.</div>
-      <a class="cta" href="/conecta/">▶ Jugar Conecta</a>
+      <section class="bloque guia-j" data-juego="conecta">
+        <img src="/assets/portadas/conecta.webp" alt="" width="640" height="360" loading="lazy">
+        <div>
+          <h2>Conecta</h2>
+          <p>Inspirado en el Connections del New York Times, pero de fútbol mexicano. Verás 16 futbolistas y tu misión es agruparlos en cuatro grupos secretos de cuatro. Lo que los conecta puede ser su club, su posición, su nacionalidad o su dorsal. El truco es que muchos jugadores parecen encajar en varios grupos, pero solo hay una solución correcta.</p>
+          <p>Eliges cuatro y envías. Si aciertas el grupo, se resuelve y se pinta de color. Tienes cuatro vidas: cada combinación equivocada te cuesta una. Cuando fallas por poco, el juego te avisa "¡a uno!" para que sepas que ibas bien. Termina cuando resuelves los cuatro grupos o te quedas sin vidas.</p>
+          <div class="tip"><b>Consejo:</b> empieza por el grupo del que estés más seguro, normalmente el de una nacionalidad poco común o un dorsal específico. Deja las posiciones para el final, porque son las que más se confunden.</div>
+          <a class="b" href="/conecta/">Jugar Conecta</a>
+        </div>
+      </section>
 
-      <h2><span class="ic">🧠</span>Mini-manager semanal</h2>
-      <p>El juego más completo del hub: une el draft, la quiniela y tu conocimiento de la Liga MX. Antes de cada jornada armas un quinteto de jugadores con un presupuesto limitado, eligiendo un capitán que suma puntos dobles. Durante la jornada real, tus jugadores suman o restan puntos según lo que hagan de verdad en la cancha: goles, asistencias, portería a cero, tarjetas. Todo se calcula automáticamente desde los resultados oficiales.</p>
-      <p>Compites en una tabla global y puedes crear grupos privados para picarte con tus amigos. El draft cierra al empezar el primer partido de la jornada, así que arma tu equipo a tiempo.</p>
-      <div class="tip">💡 Consejo: no gastes todo el presupuesto en una estrella carísima. Un quinteto equilibrado, con un buen portero y defensas de equipos que suelen dejar la portería a cero, rinde más a la larga.</div>
-      <a class="cta" href="/manager/">▶ Jugar Mini-manager</a>
+      <section class="bloque guia-j">
+        <img src="/assets/portadas/manager.webp" alt="" width="640" height="360" loading="lazy">
+        <div>
+          <h2>Mini-manager semanal</h2>
+          <p>El juego más completo del hub: une el draft, la quiniela y tu conocimiento de la Liga MX. Antes de cada jornada armas un quinteto de jugadores con un presupuesto limitado, eligiendo un capitán que suma puntos dobles. Durante la jornada real, tus jugadores suman o restan puntos según lo que hagan de verdad en la cancha: goles, asistencias, portería a cero, tarjetas. Todo se calcula automáticamente desde los resultados oficiales.</p>
+          <p>Compites en una tabla global y puedes crear grupos privados para picarte con tus amigos. El draft cierra al empezar el primer partido de la jornada, así que arma tu equipo a tiempo.</p>
+          <div class="tip"><b>Consejo:</b> no gastes todo el presupuesto en una estrella carísima. Un quinteto equilibrado, con un buen portero y defensas de equipos que suelen dejar la portería a cero, rinde más a la larga.</div>
+          <a class="b" href="/manager/">Jugar Mini-manager</a>
+        </div>
+      </section>
 
-      <h2><span class="ic">📋</span>Quiniela</h2>
-      <p>La quiniela de toda la vida, pero digital y con amigos. Predices el resultado de cada partido de la jornada de la Liga MX (local, empate o visitante) y ganas un punto por cada acierto. Puedes crear un grupo, invitar a tus amigos con un código y ver quién es el más quinielero de la banda en la tabla del grupo.</p>
-      <a class="cta" href="/quiniela/">▶ Jugar Quiniela</a>
+      <section class="bloque guia-j">
+        <img src="/assets/portadas/quiniela.webp" alt="" width="640" height="360" loading="lazy">
+        <div>
+          <h2>Quiniela</h2>
+          <p>La quiniela de toda la vida, pero digital y con amigos. Predices el resultado de cada partido de la jornada de la Liga MX (local, empate o visitante) y ganas un punto por cada acierto. Puedes crear un grupo, invitar a tus amigos con un código y ver quién es el más quinielero de la banda en la tabla del grupo.</p>
+          <a class="b" href="/quiniela/">Jugar Quiniela</a>
+        </div>
+      </section>
 
-      <h2><span class="ic">⚽</span>Toques</h2>
-      <p>Un juego idle (de esos que avanzan solos) sobre hacer carrera desde el potrero hasta el Mundial. Le das toques al balón para juntar puntos y con ellos contratas "generadores" que producen toques automáticamente: desde un amigo de la cuadra hasta un fenómeno planetario. Tu carrera sigue avanzando aunque cierres la página.</p>
-      <p>Cuando juntas suficiente, puedes "colgar los botines": reinicias tu carrera pero ganas estrellas permanentes que multiplican toda tu producción para siempre. El estadio de fondo va creciendo con tu rango, del potrero al cielo, y cada día hay un evento distinto que hace que algo produzca el doble.</p>
-      <div class="tip">💡 Consejo: la estrella del prestigio se paga con los toques que tengas sin gastar, así que a veces conviene ahorrar en lugar de comprar el siguiente generador.</div>
-      <a class="cta" href="/toques/">▶ Jugar Toques</a>
+      <section class="bloque guia-j">
+        <img src="/assets/portadas/toques.webp" alt="" width="640" height="360" loading="lazy">
+        <div>
+          <h2>Toques</h2>
+          <p>Un juego idle (de esos que avanzan solos) sobre hacer carrera desde el potrero hasta el Mundial. Le das toques al balón para juntar puntos y con ellos contratas "generadores" que producen toques automáticamente: desde un amigo de la cuadra hasta un fenómeno planetario. Tu carrera sigue avanzando aunque cierres la página.</p>
+          <p>Cuando juntas suficiente, puedes "colgar los botines": reinicias tu carrera pero ganas estrellas permanentes que multiplican toda tu producción para siempre. El estadio de fondo va creciendo con tu rango, del potrero al cielo, y cada día hay un evento distinto que hace que algo produzca el doble.</p>
+          <div class="tip"><b>Consejo:</b> la estrella del prestigio se paga con los toques que tengas sin gastar, así que a veces conviene ahorrar en lugar de comprar el siguiente generador.</div>
+          <a class="b" href="/toques/">Jugar Toques</a>
+        </div>
+      </section>
 
-      <h2><span class="ic">🥅</span>Penales, Atajadas y Tiro al ángulo</h2>
-      <p>Tres juegos de habilidad y reflejos. En <b>Penales del día</b> tiras una tanda de cinco: paras una barra en movimiento para elegir a dónde va tu disparo y le ganas al portero. En <b>Atajadas</b> te pones los guantes: el rival suelta una seña de a dónde va a tirar y tú vuelas a esa esquina. En <b>Tiro al ángulo</b> apuntas a dianas contra reloj para sumar la mayor puntuación.</p>
-      <p>Los tres tienen una condición del día que cambia el reto: lluvia, viento cruzado, un portero que te miente con la seña, neblina. Es la misma para todos, así que la competencia es justa. Meter una tanda perfecta abre la muerte súbita para sumar aún más.</p>
-      <a class="cta" href="/penales/">▶ Jugar Penales</a>
+      <section class="bloque guia-j">
+        <img src="/assets/portadas/penales.webp" alt="" width="640" height="360" loading="lazy">
+        <div>
+          <h2>Penales, Atajadas y Tiro al ángulo</h2>
+          <p>Tres juegos de habilidad y reflejos. En <b>Penales del día</b> tiras una tanda de cinco: paras una barra en movimiento para elegir a dónde va tu disparo y le ganas al portero. En <b>Atajadas</b> te pones los guantes: el rival suelta una seña de a dónde va a tirar y tú vuelas a esa esquina. En <b>Tiro al ángulo</b> apuntas a dianas contra reloj para sumar la mayor puntuación.</p>
+          <p>Los tres tienen una condición del día que cambia el reto: lluvia, viento cruzado, un portero que te miente con la seña, neblina. Es la misma para todos, así que la competencia es justa. Meter una tanda perfecta abre la muerte súbita para sumar aún más.</p>
+          <a class="b" href="/penales/">Jugar Penales</a>
+        </div>
+      </section>
 
-      <h2><span class="ic">🏃</span>Contragolpe</h2>
-      <p>Un runner de fútbol: corres al contraataque esquivando defensas y conos, saltando las barridas y juntando balones dorados. La cancha tiene perspectiva 3D y un estadio que cambia con la condición del día (partido nocturno, aguacero, defensa alta). Entre más lejos llegues, más puntos.</p>
-      <a class="cta" href="/contragolpe/">▶ Jugar Contragolpe</a>
+      <section class="bloque guia-j">
+        <img src="/assets/portadas/contragolpe.webp" alt="" width="640" height="360" loading="lazy">
+        <div>
+          <h2>Contragolpe</h2>
+          <p>Un runner de fútbol: corres al contraataque esquivando defensas y conos, saltando las barridas y juntando balones dorados. La cancha tiene perspectiva 3D y un estadio que cambia con la condición del día (partido nocturno, aguacero, defensa alta). Entre más lejos llegues, más puntos.</p>
+          <a class="b" href="/contragolpe/">Jugar Contragolpe</a>
+        </div>
+      </section>
 
-      <h2><span class="ic">🎳</span>Boliche del día</h2>
-      <p>Cinco cuadros de boliche con un solo dedo: te mueves de lado, deslizas hacia arriba y, si haces el trazo curvo, la bola lleva efecto. La puntuación es la de siempre: la chuza suma tus dos tiros siguientes y el spare, el siguiente. La pista cambia cada día (con brisa, con poco aceite, de torneo) y es la misma para todos. En cada cuadro hay un pino dorado: si lo tiras en tu primer tiro, suma extra al ranking.</p>
-      <a class="cta" href="/boliche/">▶ Jugar Boliche</a>
+      <section class="bloque guia-j">
+        <img src="/assets/portadas/boliche.webp" alt="" width="640" height="360" loading="lazy">
+        <div>
+          <h2>Boliche del día</h2>
+          <p>Cinco cuadros de boliche con un solo dedo: te mueves de lado, deslizas hacia arriba y, si haces el trazo curvo, la bola lleva efecto. La puntuación es la de siempre: la chuza suma tus dos tiros siguientes y el spare, el siguiente. La pista cambia cada día (con brisa, con poco aceite, de torneo) y es la misma para todos. En cada cuadro hay un pino dorado: si lo tiras en tu primer tiro, suma extra al ranking.</p>
+          <a class="b" href="/boliche/">Jugar Boliche</a>
+        </div>
+      </section>
 
-      <h2><span class="ic">🏀</span>Básquet del día</h2>
-      <p>Tienes 45 segundos para meter todas las que puedas. Mantén el dedo para cargar el tiro y suelta cuando la marca pase por lo verde: si entra sin tocar el aro, suma un punto extra. Desde atrás de la línea vale 3 y desde adentro, 2. Con tres canastas seguidas entras en llamas, y cada quinto balón es dorado: los dos valen doble. Si tu último tiro va en el aire cuando se acaba el tiempo, cuenta y vale más. La cancha cambia cada día y los tiros son los mismos para todos.</p>
-      <a class="cta" href="/basquet/">▶ Jugar Básquet</a>
+      <section class="bloque guia-j">
+        <img src="/assets/portadas/basquet.webp" alt="" width="640" height="360" loading="lazy">
+        <div>
+          <h2>Básquet del día</h2>
+          <p>Tienes 45 segundos para meter todas las que puedas. Mantén el dedo para cargar el tiro y suelta cuando la marca pase por lo verde: si entra sin tocar el aro, suma un punto extra. Desde atrás de la línea vale 3 y desde adentro, 2. Con tres canastas seguidas entras en llamas, y cada quinto balón es dorado: los dos valen doble. Si tu último tiro va en el aire cuando se acaba el tiempo, cuenta y vale más. La cancha cambia cada día y los tiros son los mismos para todos.</p>
+          <a class="b" href="/basquet/">Jugar Básquet</a>
+        </div>
+      </section>
 
-      <h2><span class="ic">⚾</span>Béisbol del día</h2>
-      <p>Un derbi de jonrones de 12 lanzamientos con un solo toque: batea justo cuando la bola llegue al aro. Si le pegas en el momento exacto, sale del estadio; un pelo antes o después puede ser jonrón, quedarse en la barda o irse de foul. Cuidado, porque El Curvas lanza rectas, curvas y cambios de velocidad, y también bolas malas: si no van al aro, déjalas pasar y ganas 10 puntos. Con tres jonrones al hilo cada uno suma extra y la bola dorada vale doble. El estadio cambia cada día y los lanzamientos son los mismos para todos.</p>
-      <a class="cta" href="/beisbol/">▶ Jugar Béisbol</a>
+      <section class="bloque guia-j">
+        <img src="/assets/portadas/beisbol.webp" alt="" width="640" height="360" loading="lazy">
+        <div>
+          <h2>Béisbol del día</h2>
+          <p>Un derbi de jonrones de 12 lanzamientos con un solo toque: batea justo cuando la bola llegue al aro. Si le pegas en el momento exacto, sale del estadio; un pelo antes o después puede ser jonrón, quedarse en la barda o irse de foul. Cuidado, porque El Curvas lanza rectas, curvas y cambios de velocidad, y también bolas malas: si no van al aro, déjalas pasar y ganas 10 puntos. Con tres jonrones al hilo cada uno suma extra y la bola dorada vale doble. El estadio cambia cada día y los lanzamientos son los mismos para todos.</p>
+          <a class="b" href="/beisbol/">Jugar Béisbol</a>
+        </div>
+      </section>
 
-      <h2><span class="ic">🎮</span>Y muchos más</h2>
-      <p>Cascarita tiene también <b>Trivia</b> diaria de la Liga MX, <b>Mayor o menor</b> (adivina qué jugador vale o marcó más), <b>¿Quién costó más?</b>, <b>Órbita</b> (adivina un futbolista por cercanía, tipo caliente o frío), <b>Banderas</b> y <b>Escudos</b> para identificar países y equipos, <b>Trayectoria</b> para reconstruir la carrera de un jugador, <b>Memorama</b>, <b>La Vitrina</b> (junta tríos) y <b>Maneja y escucha</b>, donde manejas por una ciudad mexicana con radio en vivo o modo Lo-Fi, Piano y Jazz.</p>
-      <p>Todos comparten el mismo espíritu: rápidos, gratis, con un reto nuevo cada día y un ranking donde competir. Y ahora puedes retar a un amigo directo: al terminar cualquier juego, genera un link que lleva tu marca del día y quien lo abra juega el mismo reto para ver quién gana.</p>
+      <section class="bloque">
+        <h2>Y muchos más</h2>
+        <p>Cascarita tiene también <b>Trivia</b> diaria de la Liga MX, <b>Mayor o menor</b> (adivina qué jugador vale o marcó más), <b>¿Quién costó más?</b>, <b>Órbita</b> (adivina un futbolista por cercanía, tipo caliente o frío), <b>Banderas</b> y <b>Escudos</b> para identificar países y equipos, <b>Trayectoria</b> para reconstruir la carrera de un jugador, <b>Memorama</b>, <b>La Vitrina</b> (junta tríos) y <b>Maneja y escucha</b>, donde manejas por una ciudad mexicana con radio en vivo o modo Lo-Fi, Piano y Jazz.</p>
+          <p>Todos comparten el mismo espíritu: rápidos, gratis, con un reto nuevo cada día y un ranking donde competir. Y ahora puedes retar a un amigo directo: al terminar cualquier juego, genera un link que lleva tu marca del día y quien lo abra juega el mismo reto para ver quién gana.</p>
+      </section>
 
-      <h2 style="border:none">Empieza a jugar</h2>
+      <section class="bloque">
+        <h2>Empieza a jugar</h2>
       <p>La mejor forma de aprender es jugando. Empieza por <a href="/wordle/">¿Quién es?</a>, que es el más adictivo, y ve descubriendo el resto desde la <a href="/">portada</a>. Si quieres conocer mejor a los protagonistas, échale un ojo a nuestra guía de <a href="/aprende/equipos-liga-mx/">los 18 equipos de la Liga MX</a>.</p>
-      <p><a href="/aprende/">← Volver a Aprende</a> · <a href="/">Ver todos los juegos</a></p>
+      </section>
+      <p><a href="/aprende/">Volver a Aprende</a> · <a href="/">Ver todos los juegos</a></p>
     </div>
     <div class="anuncio">Espacio para anuncio</div>
   </main>
   <footer class="pie">
-    <a href="/">← Volver a Cascarita</a> · Guía de juegos de Cascarita
+    <a href="/">Volver a Cascarita</a> · Guía de juegos de Cascarita
   </footer>
   <script src="/assets/hub.js"></script>
   <script src="/assets/marco.js"></script>

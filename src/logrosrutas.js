@@ -4,6 +4,7 @@
 //   GET /api/jugador?u=usuario perfil público de un jugador: nivel, logros y poco más
 //   actualizarLogros(db, uid)  lo llama /api/resultado tras guardar: devuelve los recién desbloqueados
 // ══════════════════════════════════════════════════════════════════════════════════════════════
+import { APAGADOS } from "./apagados.js";
 import { LOGROS, GRUPOS, RAREZAS, NIVELES, resumir, evaluar, puntosDe, nivelDe, fichaLogro } from "./logros.js";
 import { usuarioDe } from "./sesion.js";
 import { urlAvatar } from "./cuentas.js";
@@ -67,13 +68,15 @@ export async function rutasLogros(request, env, url) {
     if (!u) return json({ error: "no autenticado" }, 401);
     const { d, ev, ya } = await actualizarLogros(db, u.uid);
     const ids = [...ya.keys()].filter(id => POR_ID.has(id));
-    const logros = LOGROS.map(l => {
+    // Logros de un juego apagado (src/apagados.js): solo los ve quien ya los ganó.
+    const visibles = LOGROS.filter(l => !(l.juego && APAGADOS.includes(l.juego)) || ya.has(l.id));
+    const logros = visibles.map(l => {
       const g = ya.get(l.id), prog = ev.find(x => x.id === l.id);
       return { ...fichaLogro(l, !!g, prog), tiene: !!g, fecha: g ? g.desbloqueado : null, nuevo: !!(g && !g.visto) };
     });
     await db.prepare("UPDATE logros SET visto = 1 WHERE usuario_id = ? AND visto = 0").bind(u.uid).run().catch(() => {});
     return json({ nivel: nivelDe(puntosDe(ids)), niveles: NIVELES, grupos: GRUPOS, rarezas: RAREZAS,
-      total: LOGROS.length, logros, resumen: resumen(d), usuario: d.perfil.usuario || null });
+      total: visibles.length, logros, resumen: resumen(d), usuario: d.perfil.usuario || null });
   }
 
   if (p === "/api/jugador") {
@@ -93,7 +96,7 @@ export async function rutasLogros(request, env, url) {
     return json({
       usuario: f.usuario, avatar: urlAvatar(f.avatar_id), club: f.club || null,
       desde: String(f.creado || "").slice(0, 7) || null,
-      nivel: nivelDe(puntosDe(ids)), total: LOGROS.length, logros, resumen: resumen(d),
+      nivel: nivelDe(puntosDe(ids)), total: LOGROS.filter(l => !(l.juego && APAGADOS.includes(l.juego)) || ya.has(l.id)).length, logros, resumen: resumen(d),
     });
   }
   return null;

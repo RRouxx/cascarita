@@ -49,6 +49,9 @@ window.Cascarita = (function () {
   }
 
   // Índice determinista del día en [0, n) para un juego dado
+  // Juegos apagados (los decide el servidor en src/apagados.js y los avisa en window.CASCARITA_APAGADOS)
+  function apagado(k) { return (window.CASCARITA_APAGADOS || []).includes(k); }
+
   function indiceDelDia(n, sufijo) {
     const semilla = xmur3(fechaHoy() + "|" + (sufijo || ""))();
     return mulberry32(semilla)() * n | 0;
@@ -934,7 +937,7 @@ window.Cascarita = (function () {
   try { window.__cascaritaPromo = { promoApp: _promoApp, esApp: _esApp, esIOS: _esIOS, banner: _banner, mostrarInstalar: _mostrarInstalar, cerrar: _cerrarPromo, nudgeAvisosTrasJugar: _nudgeAvisosTrasJugar }; } catch (e) {}
 
   return {
-    fechaHoy, numeroDia, xmur3, mulberry32, indiceDelDia, rngDelDia,
+    apagado, fechaHoy, numeroDia, xmur3, mulberry32, indiceDelDia, rngDelDia,
     cargar, guardar, normaliza, copiar, paisES, bandera, banderaImg,
     guardarResultado, ranking, abrirRanking, salir, alCambiarSesion, urlEntrar, fijarUsuario, compartir, tarjetaImagen, compartirTarjeta, racha, marcarJugado, retar, jugadosHoy,
     semana, cofreHoy, abrirCofre, COFRE_META, reaccionCascara, toastLogros, escH, urlSegura,

@@ -30,9 +30,15 @@ const INTRO = {
 
 const POS = { POR: "porteros", DEF: "defensas", MED: "mediocampistas", DEL: "delanteros" };
 const esc = s => String(s || "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-const paisES = { Mexico: "México", Argentina: "Argentina", Colombia: "Colombia", Uruguay: "Uruguay", Chile: "Chile", Brazil: "Brasil", Ecuador: "Ecuador", Paraguay: "Paraguay", Spain: "España", France: "Francia", Portugal: "Portugal", "United States": "Estados Unidos", Venezuela: "Venezuela", Peru: "Perú" };
+const paisES = { Mexico: "México", Argentina: "Argentina", Colombia: "Colombia", Uruguay: "Uruguay", Chile: "Chile", Brazil: "Brasil", Ecuador: "Ecuador", Paraguay: "Paraguay", Spain: "España", France: "Francia", Portugal: "Portugal", "United States": "Estados Unidos", USA: "Estados Unidos", Venezuela: "Venezuela", Peru: "Perú",
+  "Cape Verde Islands": "Cabo Verde", Italy: "Italia", Nigeria: "Nigeria", Panama: "Panamá", Honduras: "Honduras", Montenegro: "Montenegro", Morocco: "Marruecos",
+  Guatemala: "Guatemala", "Costa Rica": "Costa Rica", Canada: "Canadá", Senegal: "Senegal", Cameroon: "Camerún", Netherlands: "Países Bajos", Germany: "Alemania", Jamaica: "Jamaica", "El Salvador": "El Salvador" };
 
-function bloqueClub(nombre) {
+const slug = n => n.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-");
+const escudo = c => `/assets/escudos/${esc(c.id)}.png`;
+
+function bloqueClub(club) {
+  const nombre = club.nombre;
   const plantel = jugadores.filter(p => p.equipo === nombre);
   const porPos = { POR: 0, DEF: 0, MED: 0, DEL: 0 };
   plantel.forEach(p => { if (porPos[p.pos] != null) porPos[p.pos]++; });
@@ -41,19 +47,26 @@ function bloqueClub(nombre) {
     .filter(p => (p.goles || 0) > 0 || p.titular)
     .sort((a, b) => (b.goles || 0) - (a.goles || 0) || (b.partidos || 0) - (a.partidos || 0))
     .slice(0, 6);
-  const resumenPos = Object.entries(porPos).filter(([, n]) => n).map(([k, n]) => `${n} ${POS[k]}`).join(", ");
   const intro = INTRO[nombre] || `Uno de los 18 clubes de la Liga MX.`;
+  const cifra = (n, e) => `<div><b>${n}</b><small>${e}</small></div>`;
   return `
-    <article class="club" id="${esc(nombre.toLowerCase().replace(/[^a-z0-9]+/g, "-"))}">
-      <h2>${esc(nombre)}</h2>
-      <p>${esc(intro)}</p>
-      <p><b>Plantilla actual:</b> ${plantel.length} jugadores registrados (${resumenPos}).${extranjeros.length ? ` Refuerzos extranjeros de ${extranjeros.slice(0, 6).join(", ")}${extranjeros.length > 6 ? " y más" : ""}.` : " Plantel mayoritariamente mexicano."}</p>
-      ${destacados.length ? `<p><b>Algunos nombres del plantel:</b> ${destacados.map(p => esc(p.nombre) + (p.goles ? ` (${p.goles} ${p.goles === 1 ? "gol" : "goles"})` : "")).join(", ")}.</p>` : ""}
-      <p class="jugar">🎮 ¿Reconoces a los jugadores de ${esc(nombre)}? Ponte a prueba en <a href="/wordle/">¿Quién es?</a>, <a href="/conecta/">Conecta</a> o arma tu quinteto en el <a href="/manager/">Mini-manager</a>.</p>
-    </article>`;
+      <article class="bloque" id="${slug(nombre)}">
+        <div class="club-cab"><img src="${escudo(club)}" alt="" width="60" height="60" loading="lazy"><h2>${esc(nombre)}</h2></div>
+        <p>${esc(intro)}</p>
+        <div class="plantel">${cifra(plantel.length, "jugadores")}${cifra(porPos.POR, "porteros")}${cifra(porPos.DEF, "defensas")}${cifra(porPos.MED, "medios")}${cifra(porPos.DEL, "delanteros")}</div>
+        <p>${extranjeros.length ? `Refuerzos extranjeros de ${extranjeros.slice(0, 6).join(", ")}${extranjeros.length > 6 ? " y más" : ""}.` : "Plantel mayoritariamente mexicano."}</p>
+        ${destacados.length ? `<p class="tenue"><b>Algunos nombres del plantel:</b></p>
+        <div class="chips">${destacados.map(p => `<span>${esc(p.nombre)}${p.goles ? ` <small>${p.goles} ${p.goles === 1 ? "gol" : "goles"}</small>` : ""}</span>`).join("")}</div>` : ""}
+        <p class="tenue">¿Reconoces a los jugadores de ${esc(nombre)}? Ponte a prueba en <a href="/wordle/">¿Quién es?</a> o arma tu quinteto en el <a href="/manager/">Mini-manager</a>.</p>
+      </article>`;
 }
 
-const bloques = clubes.map(c => bloqueClub(c.nombre)).join("\n");
+// El torneo sale de la fecha de los datos: enero a junio = Clausura, julio a diciembre = Apertura.
+const act = String(JSON.parse(fs.readFileSync("data/jugadores.json", "utf8")).actualizado || "");
+const anio = +act.slice(0, 4) || new Date().getFullYear(), mes = +act.slice(5, 7) || 1;
+const TORNEO = (mes <= 6 ? "Clausura " : "Apertura ") + anio;
+
+const bloques = clubes.map(c => bloqueClub(c)).join("\n");
 const totalJug = jugadores.length;
 
 const html = `<!doctype html>
@@ -62,8 +75,8 @@ const html = `<!doctype html>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2452147421495188" crossorigin="anonymous"></script>
-  <title>Los 18 equipos de la Liga MX (Apertura 2026): plantillas y guía | Cascarita</title>
-  <meta name="description" content="Guía de los 18 equipos de la Liga MX en el Apertura 2026: identidad, ciudad y plantillas actuales de América, Chivas, Cruz Azul, Tigres, Monterrey y todos los demás. Con ${totalJug} jugadores registrados.">
+  <title>Los 18 equipos de la Liga MX (${TORNEO}): plantillas y guía | Cascarita</title>
+  <meta name="description" content="Guía de los 18 equipos de la Liga MX en el ${TORNEO}: identidad, ciudad y plantillas actuales de América, Chivas, Cruz Azul, Tigres, Monterrey y todos los demás. Con ${totalJug} jugadores registrados.">
   <link rel="canonical" href="https://cascaritas.com.mx/aprende/equipos-liga-mx/">
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/assets/icon-180.png">
@@ -71,52 +84,46 @@ const html = `<!doctype html>
   <meta name="theme-color" content="#0b1310">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="Cascarita">
-  <meta property="og:title" content="Los 18 equipos de la Liga MX (Apertura 2026)">
+  <meta property="og:title" content="Los 18 equipos de la Liga MX (${TORNEO})">
   <meta property="og:description" content="Identidad, ciudad y plantillas actuales de los 18 clubes de la Liga MX.">
   <meta property="og:image" content="https://cascaritas.com.mx/assets/og.png">
   <meta property="og:url" content="https://cascaritas.com.mx/aprende/equipos-liga-mx/">
   <link rel="stylesheet" href="../../assets/hub.css">
-  <style>
-    .art { max-width:760px; margin:0 auto; line-height:1.7; }
-    .art h1 { font-size:1.7rem; margin-bottom:6px; }
-    .art .lede { color:var(--texto-tenue); font-size:1.02rem; margin-bottom:20px; }
-    .art h2 { font-size:1.25rem; margin:26px 0 6px; border-top:1px solid var(--borde); padding-top:20px; }
-    .art p { margin:8px 0; }
-    .art .jugar { font-size:.92rem; color:var(--texto-tenue); }
-    .indice { background:var(--card); border:1px solid var(--borde); border-radius:12px; padding:14px 18px; margin:18px 0; }
-    .indice h3 { margin:0 0 8px; font-size:.9rem; text-transform:uppercase; letter-spacing:.04em; color:var(--texto-tenue); }
-    .indice a { display:inline-block; margin:2px 10px 2px 0; }
-    .migas { font-size:.85rem; color:var(--texto-tenue); margin-bottom:10px; }
-  </style>
+  <link rel="stylesheet" href="/assets/marco.css">
+  <link rel="stylesheet" href="/assets/nuevo.css">
+  <link rel="stylesheet" href="/assets/juego.css">
+  <link rel="stylesheet" href="/assets/articulo.css">
+  <link rel="preload" href="/assets/fuentes/lilita-one.woff2" as="font" type="font/woff2" crossorigin>
 </head>
 <body>
   <header class="barra">
-    <a class="logo" href="/"><span class="pelota">⚽</span> Cascarita</a>
-    <span class="creced">Aprende</span>
+    <a class="logo" href="/"><img src="/assets/cascara/listo.webp" alt="" width="46" height="46">Cascarita</a>
   </header>
   <main class="contenedor">
     <div class="art">
       <div class="migas"><a href="/">Inicio</a> › <a href="/aprende/">Aprende</a> › Equipos de la Liga MX</div>
-      <div class="encabezado" style="text-align:left"><h1>Los 18 equipos de la Liga MX (Apertura 2026)</h1></div>
-      <p class="lede">La Liga MX es la primera división del fútbol mexicano. En el Apertura 2026 la disputan 18 clubes, desde gigantes como el América y las Chivas hasta plazas de tradición como Pachuca, Toluca o Necaxa. Abajo encontrarás la identidad de cada equipo y un resumen de su plantilla actual, con ${totalJug} jugadores registrados en total. Todos los datos vienen de fuentes públicas y se actualizan cada temporada.</p>
+      <div class="encabezado"><h1>Los 18 equipos de la Liga MX (${TORNEO})</h1></div>
+      <p class="lede">La Liga MX es la primera división del fútbol mexicano. En el ${TORNEO} la disputan 18 clubes, desde gigantes como el América y las Chivas hasta plazas de tradición como Pachuca, Toluca o Necaxa. Abajo encontrarás la identidad de cada equipo y un resumen de su plantilla actual, con ${totalJug} jugadores registrados en total. Todos los datos vienen de fuentes públicas y se actualizan cada semana.</p>
 
-      <div class="indice">
-        <h3>Ir a un equipo</h3>
-        ${clubes.map(c => `<a href="#${esc(c.nombre.toLowerCase().replace(/[^a-z0-9]+/g, "-"))}">${esc(c.nombre)}</a>`).join("")}
-      </div>
-
+      <section class="bloque">
+        <h2>Ir a un equipo</h2>
+        <div class="chips">${clubes.map(c => `<a href="#${slug(c.nombre)}"><img src="${escudo(c)}" alt="" width="24" height="24" loading="lazy">${esc(c.nombre)}</a>`).join("")}</div>
+      </section>
       ${bloques}
 
-      <h2 style="border:none">Pon a prueba lo que sabes</h2>
-      <p>Si te sabes las plantillas de la Liga MX, Cascarita tiene un reto diario para ti: adivina al futbolista misterioso en <a href="/wordle/">¿Quién es?</a>, agrupa jugadores por club, posición o nacionalidad en <a href="/conecta/">Conecta</a>, arma tu quinteto de la jornada en el <a href="/manager/">Mini-manager</a> o compite en la <a href="/quiniela/">Quiniela</a> con tus amigos. Todos los juegos son gratis y cambian cada día.</p>
-      <p><a href="/aprende/">← Volver a Aprende</a> · <a href="/">Ver todos los juegos</a></p>
+      <section class="bloque">
+        <h2>Pon a prueba lo que sabes</h2>
+        <p>Si te sabes las plantillas de la Liga MX, Cascarita tiene un reto diario para ti: adivina al futbolista misterioso en <a href="/wordle/">¿Quién es?</a>, reconstruye su carrera en <a href="/trayectoria/">La Trayectoria</a>, arma tu quinteto de la jornada en el <a href="/manager/">Mini-manager</a> o compite en la <a href="/quiniela/">Quiniela</a> con tus amigos. Todos los juegos son gratis y cambian cada día.</p>
+      </section>
+      <p><a href="/aprende/">Volver a Aprende</a> · <a href="/">Ver todos los juegos</a></p>
     </div>
     <div class="anuncio">Espacio para anuncio</div>
   </main>
   <footer class="pie">
-    <a href="/">← Volver a Cascarita</a> · Datos de fuentes públicas, actualizados cada temporada
+    <a href="/">Volver a Cascarita</a> · Datos de fuentes públicas, actualizados cada semana
   </footer>
   <script src="/assets/hub.js"></script>
+  <script src="/assets/marco.js"></script>
 </body>
 </html>
 `;

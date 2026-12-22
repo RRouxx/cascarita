@@ -1,0 +1,52 @@
+/* Cascarita — páginas de lectura (rediseño, Fase 5): Aprende y, después, legales y Acerca de.
+   Va después de hub.css, nuevo.css y juego.css. El texto vive en .art; cada sección es una losa .bloque. */
+.art { max-width: 860px; margin: 0 auto; font-size: 1.02rem; line-height: 1.65; }
+.art .migas { margin-bottom: 8px; font-size: .86rem; font-weight: 700; color: var(--texto-tenue); }
+.art .migas a { color: var(--texto-tenue); font-weight: 700; }
+.art .encabezado { margin-bottom: 8px; }
+.art .lede { margin: 0 0 28px; color: var(--texto-tenue); font-size: 1.08rem; font-weight: 700; line-height: 1.55; }
+.art h2 { margin: 0 0 8px; font-size: clamp(24px, 3.4vw, 30px); }
+.art h3 { margin: 0 0 4px; font-size: 1.3rem; }
+.art p { margin: 8px 0; }
+.art a { color: var(--texto); font-weight: 800; text-decoration: underline; text-underline-offset: 3px; }
+.art a.b { color: var(--tinta); text-decoration: none; }
+.art a.b.s { color: var(--texto); }
+.art .tenue { color: var(--texto-tenue); }
+
+.bloque { margin: 0 0 32px; padding: clamp(16px, 3.4vw, 26px); border-radius: 22px; background: var(--hondo); box-shadow: 0 0 0 5px var(--noche), 0 12px 0 5px var(--hondo); }
+.bloque > :first-child { margin-top: 0; }
+.bloque > :last-child { margin-bottom: 0; }
+.tip { margin: 12px 0; padding: 12px 16px; border-radius: 14px; background: var(--card); box-shadow: inset 4px 0 0 var(--amarillo); font-size: .96rem; }
+.tip b:first-child { color: var(--amarillo); }
+
+/* Guía de un juego: su portada al lado del texto */
+.guia-j { display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 22px; align-items: start; }
+.guia-j > img { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 14px; }
+.guia-j .b { margin-top: 10px; }
+@media (max-width: 680px) { .guia-j { grid-template-columns: minmax(0, 1fr); gap: 12px; } }
+
+/* Tarjetas que llevan a otra guía */
+.guias { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; margin: 0 0 34px; }
+.art a.guia { display: grid; grid-template-columns: 100px minmax(0, 1fr); gap: 16px; align-items: center; padding: 16px 18px; border-radius: 20px; background: var(--hondo); box-shadow: 0 0 0 5px var(--noche); color: var(--texto); text-decoration: none; }
+.art a.guia:hover { background: var(--card); }
+.guia img { width: 100px; height: 100px; object-fit: contain; }
+.guia h3 { font-size: 1.45rem; }
+.guia p { margin: 0; color: var(--texto-tenue); font-size: .94rem; font-weight: 700; line-height: 1.45; }
+
+/* Fichas pequeñas con escudo (índice de equipos, nombres) */
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.art .chips a, .chips span { display: inline-flex; align-items: center; gap: 7px; padding: 6px 13px 6px 8px; border-radius: 999px; background: var(--card); color: var(--texto); font-size: .9rem; font-weight: 800; text-decoration: none; }
+.art .chips a:hover { background: var(--card-hover); }
+.chips img { width: 24px; height: 24px; object-fit: contain; }
+.chips span { padding-left: 13px; }
+.chips span small { color: var(--amarillo); font-weight: 900; }
+
+/* Un club */
+.club-cab { display: flex; align-items: center; gap: 14px; margin-bottom: 8px; }
+.club-cab img { width: 60px; height: 60px; object-fit: contain; flex: none; }
+.club-cab h2 { margin: 0; }
+.plantel { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; margin: 14px 0; }
+.plantel div { padding: 8px 4px; border-radius: 14px; background: var(--card); text-align: center; }
+.plantel b { display: block; font: 1.5rem/1.1 var(--titulo); color: var(--amarillo); }
+.plantel small { color: var(--texto-tenue); font-size: .64rem; font-weight: 900; letter-spacing: .03em; text-transform: uppercase; }
+@media (max-width: 480px) { .plantel small { font-size: .56rem; } }

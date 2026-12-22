@@ -10,6 +10,7 @@ import { usuarioDe, cookieBorrar } from "./sesion.js";
 import { rutasCuenta, authGoogle, perfilPublico } from "./cuentasrutas.js";
 import { filaPublica } from "./cuentas.js";
 import { rutasLogros, actualizarLogros, fichasNuevas, nivelGuardado } from "./logrosrutas.js";
+import { rutaApagada, sitemapSinApagados, selectoresApagados, avisoApagados } from "./apagados.js";
 
 // Juegos con ranking (suman puntaje por día; el puntaje se topa a 0-1000 como anti-trampa).
 // Toques va aparte (/api/toques) por ser idle con número enorme y validación propia.
@@ -62,9 +63,13 @@ export default {
       resp = new Response("google-site-verification: google2c85710b7a4ac886.html", {
         headers: { "content-type": "text/html; charset=utf-8" },
       });
+    } else if (rutaApagada(url.pathname)) {
+      // Juego apagado (src/apagados.js): a la portada, sin borrar nada.
+      resp = new Response(null, { status: 302, headers: { Location: "/#juegos", "Cache-Control": "no-store" } });
     } else {
       // Todo lo demás: el sitio estático (index.html de cada juego, assets, etc.)
       resp = await env.ASSETS.fetch(request);
+      resp = await sinApagados(resp, url);
     }
     return conSeguridad(resp, request);
   },
@@ -74,6 +79,19 @@ export default {
     else ctx.waitUntil(avisoQuiniela(env));
   }
 };
+
+// Quita del sitio lo de los juegos apagados: tarjetas y bloques marcados en el HTML, y sus <url> del sitemap.
+function sinApagados(resp, url) {
+  const tipo = resp.headers.get("Content-Type") || "";
+  if (resp.status === 200 && url.pathname === "/sitemap.xml") {
+    return resp.text().then(xml => new Response(sitemapSinApagados(xml), resp));
+  }
+  if (!tipo.includes("text/html")) return resp;
+  const quita = { element(el) { el.remove(); } };
+  let rw = new HTMLRewriter().on("head", { element(el) { el.append(avisoApagados(), { html: true }); } });
+  for (const sel of selectoresApagados()) rw = rw.on(sel, quita);
+  return rw.transform(resp);
+}
 
 // ---------------- Router de API ----------------
 async function manejarApi(request, env, url, ctx) {

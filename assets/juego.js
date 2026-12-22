@@ -16,7 +16,11 @@ window.Juego = (function () {
 
   // ---- Columna de al lado: tabla y siguientes juegos ----
   const lado = document.querySelector(".lado");
-  const sigue = (yo.sigue || "").split(",").filter(k => NOMBRES[k] && k !== aqui);
+  // Los apagados (src/apagados.js) no salen; su lugar lo toma otro juego para que la fila no quede coja.
+  const RESERVA = ["wordle", "trivia", "penales", "quiniela", "orbita", "escudos", "trayectoria", "draft"];
+  const pedidos = (yo.sigue || "").split(",").filter(k => NOMBRES[k] && k !== aqui);
+  const sigue = pedidos.filter(k => !Cascarita.apagado(k));
+  for (const k of RESERVA) { if (sigue.length >= pedidos.length) break; if (k !== aqui && !sigue.includes(k) && !Cascarita.apagado(k)) sigue.push(k); }
   if (lado) {
     lado.innerHTML = (yo.tabla ? '<section id="jgTabla" hidden><div class="cab"><h2>Así va la tabla</h2><p>Puntos acumulados</p></div><ol class="tabla"></ol><p class="vacio" hidden>Todavía no hay nadie. ¡Sé el primero!</p><a class="entra" hidden>Entra para salir en la tabla</a></section>' : "")
       + (sigue.length ? "<section><h2>Sigue con estos</h2><div class=\"sigue\"></div></section>" : "");

@@ -62,7 +62,7 @@
     <div class="live-strip" id="liveStrip" hidden></div>
 
     <section class="sec" id="secRetos" hidden>
-      <div class="cab"><h2>Tus 10 retos de hoy</h2><p id="retosTxt"></p></div>
+      <div class="cab"><h2 id="retosTit">Tus retos de hoy</h2><p id="retosTxt"></p></div>
       <div class="carril" id="retos"></div>
     </section>
 
@@ -181,7 +181,7 @@
       img.src = `/assets/portadas/${retoKey}-g.webp`;
       img.hidden = false;
       g("heroNom").textContent = nombre(reto);
-      g("heroTxt").textContent = (pendientes.length ? INVITA[retoKey] : "Ya jugaste los 10 retos de hoy. Mañana salen nuevos.") + (r.mejor ? "" : " Gratis y sin registro.");
+      g("heroTxt").textContent = (pendientes.length ? INVITA[retoKey] : `Ya jugaste los ${diarios.length} retos de hoy. Mañana salen nuevos.`) + (r.mejor ? "" : " Gratis y sin registro.");
       Cascarita.alCambiarSesion(u => { if (u) g("heroTxt").textContent = g("heroTxt").textContent.replace(" Gratis y sin registro.", ""); });
       g("heroJugar").href = g("abajoReto").href = reto.getAttribute("href");
       if (!pendientes.length) g("heroJugar").textContent = "Ver mi resultado";
@@ -216,6 +216,7 @@
 
       // ---- Carril de los 10 retos (primero los que faltan) ----
       g("retos").innerHTML = pendientes.concat(diarios.filter(yaJugo)).map(c => c.outerHTML).join("");
+      g("retosTit").textContent = `Tus ${diarios.length} retos de hoy`;
       g("retosTxt").textContent = (hechos ? `Llevas ${hechos} de ${diarios.length}. ` : "") + "Cambian a medianoche y son iguales para todos.";
       g("secRetos").hidden = false;
 

@@ -69,7 +69,7 @@ export const LOGROS = [
   { id: "agente", grupo: "adivina", nombre: "Agente de cracks", desc: "5 de 5 en La Trayectoria.", rareza: "epico", arte: "mastery_epic", meta: 5, valor: d => mejor(d, "trayectoria") },
   { id: "geografo", grupo: "adivina", nombre: "Geógrafo", desc: "9 o más en Banderas.", rareza: "poco", arte: "explorer_uncommon", meta: 9, valor: d => mejor(d, "banderas") },
   { id: "enciclopedia", grupo: "adivina", nombre: "Enciclopedia", desc: "9 o más en Escudos.", rareza: "poco", arte: "mastery_uncommon", meta: 9, valor: d => mejor(d, "escudos") },
-  { id: "conecta-perfecto", grupo: "adivina", nombre: "Sin errores", desc: "Resuelve Conecta sin equivocarte.", rareza: "epico", arte: "skill_epic", meta: 100, valor: d => mejor(d, "conecta") },
+  { id: "conecta-perfecto", juego: "conecta", grupo: "adivina", nombre: "Sin errores", desc: "Resuelve Conecta sin equivocarte.", rareza: "epico", arte: "skill_epic", meta: 100, valor: d => mejor(d, "conecta") },
   { id: "olfato", grupo: "adivina", nombre: "Olfato goleador", desc: "15 aciertos seguidos en Mayor o menor.", rareza: "iconico", arte: "skill_iconic", meta: 15, valor: d => mejor(d, "mayoromenor") },
 
   // ── Habilidad ──
