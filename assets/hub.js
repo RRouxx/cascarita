@@ -473,6 +473,7 @@ window.Cascarita = (function () {
   // Va ARRIBA (bajo la barra) para no taparse con el banner de avisos, que sale abajo. Se quita solo.
   const FRASES_GANA = ["¡Golazo!", "¡Eso, crack!", "¡Campeón del día!", "¡Qué nivel!"];
   const FRASES_PIERDE = ["¡Uff! Mañana hay revancha", "¡A la próxima, crack!", "Casi… ¡mañana sale!"];
+  const SIN_SONIDO_FINAL = ["dt", "perfil"];   // DT guarda a medio juego (cada récord); el perfil no se gana ni se pierde
   const SIN_REACCION = ["perfil", "penales", "atajadas", "tiro", "contragolpe", "dt", "carrera", "draft", "draftg", "beisbol", "basquet", "boliche", "pingpong"];   // perfil: no se gana ni se pierde · los rediseñados ya traen al Cáscara en su final
   function reaccionCascara(gano, texto) {
     try {
@@ -496,6 +497,7 @@ window.Cascarita = (function () {
     try { _premioDT(juego, _ultimoResultado.gano); } catch (e) {}
     try { _penalPractica(juego, _ultimoResultado.gano); } catch (e) {}
     if (SIN_REACCION.indexOf(juego) < 0) setTimeout(() => reaccionCascara(_ultimoResultado.gano), 450);
+    if (SIN_SONIDO_FINAL.indexOf(juego) < 0) setTimeout(() => sonar(_ultimoResultado.gano ? "premio.victory" : "premio.game_over"), 250);
     try { _hitJugo(); } catch (e) {}
     try { setTimeout(function () { _nudgeAvisosTrasJugar(); }, 1100); } catch (e) {}  // retención: engancha al que llega hoy
     _resolverReto(_ultimoResultado.puntaje);
@@ -520,6 +522,7 @@ window.Cascarita = (function () {
         `<span class="ct-txt"><small>🏅 ¡Logro desbloqueado!</small>${escH(l.nombre)}${mas}</span>`;
       document.body.appendChild(d);
       requestAnimationFrame(() => d.classList.add("visible"));
+      sonar("premio.achievement");
       setTimeout(() => { d.classList.remove("visible"); setTimeout(() => d.remove(), 350); }, 5000);
     } catch (e) {}
   }
@@ -827,6 +830,141 @@ window.Cascarita = (function () {
     barra.insertBefore(b, barra.firstChild.nextSibling || null);
   }
 
+  // ---- 🔊 Sonido (Cascarita 2.0, audio; 22-dic) ----
+  // Efectos y música originales de Cascarita (síntesis procedural, ver assets/audio/LEEME.md).
+  // Web Audio: poco retraso y volumen que sí obedece en iPhone. Nada suena antes de que toques algo
+  // (los navegadores no dejan) y en iPhone respeta el interruptor de silencio sin cortar tu música.
+  //   Cascarita.sonar("futbol.goal")       un efecto (si los efectos están prendidos)
+  //   Cascarita.musica("focus_mode")       música de fondo en bucle (si la música está prendida); null = callar
+  //   Cascarita.precargar([...ids])        baja y decodifica antes de que haga falta
+  // Ajustes en "sonido": { efectos: true, musica: false }. Efectos prendidos de inicio; música apagada.
+  const SND = { ctx: null, bufs: {}, pend: {}, ajustes: null, bus: null, busM: null, pista: null, quiere: null, fuente: null, ultimo: {}, log: [] };
+  const SND_VOL = { efectos: 0.7, musica: 0.32 };
+  function sndAjustes() {
+    if (!SND.ajustes) SND.ajustes = Object.assign({ efectos: true, musica: false }, cargar("sonido", {}));
+    return SND.ajustes;
+  }
+  function sndRuta(id) {
+    // "futbol.goal" → futbol/goal · "deportes.strike_night.pins" → deportes/strike_night/pins · musica: "focus_mode"
+    return "/assets/audio/" + String(id).replace(/[^a-z0-9_.]/gi, "").split(".").join("/") + ".mp3";
+  }
+  function sndCtx() {
+    if (SND.ctx) return SND.ctx;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    try {
+      if (navigator.audioSession) navigator.audioSession.type = "ambient";   // iPhone: obedece el silencio y no corta tu música
+      SND.ctx = new AC();
+      SND.bus = SND.ctx.createGain(); SND.bus.gain.value = SND_VOL.efectos; SND.bus.connect(SND.ctx.destination);
+      SND.busM = SND.ctx.createGain(); SND.busM.gain.value = 0; SND.busM.connect(SND.ctx.destination);
+    } catch (e) { SND.ctx = null; }
+    return SND.ctx;
+  }
+  function sndBuffer(id) {
+    if (SND.bufs[id]) return Promise.resolve(SND.bufs[id]);
+    if (SND.pend[id]) return SND.pend[id];
+    const ctx = sndCtx(); if (!ctx) return Promise.resolve(null);
+    SND.pend[id] = fetch(sndRuta(id)).then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status))
+      .then(ab => new Promise((ok, mal) => ctx.decodeAudioData(ab, ok, mal)))
+      .then(b => { SND.bufs[id] = b; delete SND.pend[id]; return b; })
+      .catch(() => { delete SND.pend[id]; return null; });
+    return SND.pend[id];
+  }
+  function precargar(ids) { if (!sndAjustes().efectos) return; (ids || []).forEach(id => { sndBuffer(id); }); }
+  // Desbloqueo: el primer toque/tecla despierta el audio (y arranca la música pendiente, si la hay).
+  function _sndDespierta() {
+    const ctx = sndCtx(); if (!ctx) return;
+    const sigue = () => { if (SND.quiere && !SND.fuente) musica(SND.quiere); };
+    if (ctx.state === "suspended") ctx.resume().then(sigue, () => {}); else sigue();
+  }
+  ["pointerdown", "keydown", "touchend"].forEach(t => document.addEventListener(t, _sndDespierta, { capture: true, passive: true }));
+  document.addEventListener("visibilitychange", () => {
+    if (!SND.ctx) return;
+    if (document.hidden) SND.ctx.suspend().catch(() => {}); else SND.ctx.resume().catch(() => {});
+  });
+  function sonar(id, opts) {
+    try {
+      if (!sndAjustes().efectos || document.hidden) return;
+      const ctx = sndCtx(); if (!ctx || ctx.state !== "running") return;   // aún sin tocar: no se acumula para después
+      const ahora = ctx.currentTime;
+      if (SND.ultimo[id] && ahora - SND.ultimo[id] < 0.045) return;        // el mismo sonido dos veces en 45 ms suena a error
+      SND.ultimo[id] = ahora;
+      opts = opts || {};
+      sndBuffer(id).then(b => {
+        if (!b || !sndAjustes().efectos) return;
+        const src = ctx.createBufferSource(); src.buffer = b;
+        if (opts.tono) src.playbackRate.value = opts.tono;
+        const g = ctx.createGain(); g.gain.value = opts.vol == null ? 1 : opts.vol;
+        src.connect(g); g.connect(SND.bus);
+        src.start();
+        SND.log.push(id); if (SND.log.length > 40) SND.log.shift();   // para las pruebas: qué sonó
+      });
+    } catch (e) {}
+  }
+  function musica(pista) {
+    SND.quiere = pista || null;
+    const ctx = SND.ctx;
+    const apagar = () => {
+      if (!SND.fuente || !ctx) return;
+      const f = SND.fuente; SND.fuente = null; SND.pista = null;
+      try { SND.busM.gain.setTargetAtTime(0, ctx.currentTime, 0.25); setTimeout(() => { try { f.stop(); } catch (e) {} }, 1200); } catch (e) {}
+    };
+    if (!pista || !sndAjustes().musica) { apagar(); return; }
+    if (SND.pista === pista && SND.fuente) return;
+    if (!ctx || ctx.state !== "running") return;                           // arranca al primer toque (_sndDespierta)
+    apagar();
+    SND.pista = pista;
+    sndBuffer("musica." + pista).then(b => {
+      if (!b || SND.quiere !== pista || !sndAjustes().musica || SND.fuente) return;
+      const src = ctx.createBufferSource(); src.buffer = b; src.loop = true;
+      src.connect(SND.busM); src.start();
+      SND.fuente = src;
+      SND.busM.gain.cancelScheduledValues(ctx.currentTime);
+      SND.busM.gain.setValueAtTime(0, ctx.currentTime);
+      SND.busM.gain.linearRampToValueAtTime(SND_VOL.musica, ctx.currentTime + 1.2);
+    });
+  }
+  function ajustarSonido(cambios) {
+    const a = sndAjustes(); Object.assign(a, cambios || {}); guardar("sonido", a);
+    const q = SND.quiere;
+    if (!a.musica) { musica(null); SND.quiere = q; }          // calla, pero recuerda qué pista va aquí
+    else if (q) { SND.pista = null; musica(q); }
+    _sndPinta();
+    return a;
+  }
+  // Botón de la barra: bocina → panel con dos interruptores (efectos / música).
+  function _sndPinta() {
+    const b = document.getElementById("btnSonido"); if (!b) return;
+    const a = sndAjustes(), algo = a.efectos || a.musica;
+    b.classList.toggle("mudo", !algo);
+    b.setAttribute("aria-label", algo ? "Sonido prendido" : "Sonido apagado");
+    const p = document.getElementById("panelSonido");
+    if (p) p.querySelectorAll("[data-s]").forEach(x => { x.setAttribute("aria-checked", a[x.dataset.s] ? "true" : "false"); });
+  }
+  function _sndBoton() {
+    const barra = document.querySelector(".barra"); if (!barra || document.getElementById("btnSonido")) return;
+    const b = document.createElement("button");
+    b.id = "btnSonido"; b.className = "cta-icono"; b.type = "button"; b.setAttribute("aria-haspopup", "true"); b.setAttribute("aria-expanded", "false");
+    b.textContent = "Sonido";
+    const p = document.createElement("div");
+    p.id = "panelSonido"; p.hidden = true; p.setAttribute("role", "dialog"); p.setAttribute("aria-label", "Sonido");
+    p.innerHTML = '<b>Sonido</b>' +
+      '<button type="button" role="switch" data-s="efectos"><span>Efectos</span><i></i></button>' +
+      '<button type="button" role="switch" data-s="musica"><span>Música<small>en algunos juegos</small></span><i></i></button>';
+    const cierra = () => { p.hidden = true; b.setAttribute("aria-expanded", "false"); };
+    b.addEventListener("click", e => { e.stopPropagation(); p.hidden = !p.hidden; b.setAttribute("aria-expanded", p.hidden ? "false" : "true"); });
+    p.addEventListener("click", e => {
+      e.stopPropagation();
+      const s = e.target.closest("[data-s]"); if (!s) return;
+      const a = ajustarSonido({ [s.dataset.s]: !sndAjustes()[s.dataset.s] });
+      if (s.dataset.s === "efectos" && a.efectos) setTimeout(() => sonar("ui.toggle_switch"), 30);
+    });
+    document.addEventListener("click", cierra);
+    document.addEventListener("keydown", e => { if (e.key === "Escape") cierra(); });
+    barra.appendChild(b); barra.appendChild(p);
+    _sndPinta();
+  }
+
   // PWA: registra el service worker y asegura el manifest en todas las páginas.
   function _pwa() {
     if (location.protocol === "file:") return;
@@ -930,7 +1068,7 @@ window.Cascarita = (function () {
   }
 
   // Arranque (cuando el DOM esté listo)
-  function arranque() { initAuth(); agregarCopyright(); _leerReto(); _pwa(); try { _consentArranque(); } catch (e) {} try { _hitVisita(); } catch (e) {} setTimeout(_promoApp, 2800); }
+  function arranque() { initAuth(); try { _sndBoton(); } catch (e) {} agregarCopyright(); _leerReto(); _pwa(); try { _consentArranque(); } catch (e) {} try { _hitVisita(); } catch (e) {} setTimeout(_promoApp, 2800); }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", arranque);
   else arranque();
 
@@ -942,6 +1080,7 @@ window.Cascarita = (function () {
     guardarResultado, ranking, abrirRanking, salir, alCambiarSesion, urlEntrar, fijarUsuario, compartir, tarjetaImagen, compartirTarjeta, racha, marcarJugado, retar, jugadosHoy,
     semana, cofreHoy, abrirCofre, COFRE_META, reaccionCascara, toastLogros, escH, urlSegura,
     activarAvisos, desactivarAvisos,
+    sonar, musica, precargar, ajustarSonido, ajustesSonido: sndAjustes, _sonidos: () => ({ log: SND.log.slice(), musica: SND.pista && SND.fuente ? SND.pista : null, estado: SND.ctx ? SND.ctx.state : "sin" }),
     consentimiento, medicionActiva, adsActivos, fijarConsentimiento, abrirBannerCookies, borrarCuenta
   };
 })();

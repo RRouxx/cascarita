@@ -179,6 +179,7 @@
       estado.resp[estado.idx] = op;
       if (!modoLibre) Cascarita.guardar(claveHoy, estado);
       pintarPregunta();
+      try { Cascarita.sonar(document.querySelector(".incorrecta") ? "ui.error" : "ui.confirm"); } catch (e) {}   // sonido del sitio
     }
 
     function mostrarSiguiente() {

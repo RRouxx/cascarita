@@ -490,6 +490,7 @@
         if (by > JUG_Y - 30 && by < JUG_Y + 24 && Math.abs(px - CARRILES[b.carril]) < 46) {
           b.tomado = true;
           juego.dorados++;
+          suena("futbol.perfect_pass", { vol: .7, tono: 1 + Math.min(.3, juego.dorados * .01) });
           sumaDorado(CARRILES[b.carril]);
         }
       }
@@ -518,6 +519,8 @@
 
     function empezar() {
       juego.fase = "corriendo";
+      suena("futbol.whistle");
+      try { Cascarita.precargar(["futbol.dribble", "futbol.header", "futbol.perfect_pass", "futbol.tackle"]); } catch (e) {}
       juego.oficial = !hoy.hecho;
       juego.rng = juego.oficial ? Cascarita.rngDelDia("contragolpe") : Math.random;
       juego.t = 0; juego.scroll = 0; juego.v = V_INI * (COND.vel || 1);
@@ -532,9 +535,11 @@
       rafId = requestAnimationFrame(ciclo);
     }
 
+    const suena = (id, o) => { try { Cascarita.sonar(id, o); } catch (e) {} };   // sonido del sitio (hub.js)
     function morir() {
       if (juego.fase === "fin") return;   // nunca dos veces por corrida
       juego.fase = "fin";
+      suena("futbol.tackle"); setTimeout(() => suena("futbol.whistle", { vol: .8 }), 260);
       if (rafId) cancelAnimationFrame(rafId);
 
       const puntaje = juego.metros + juego.dorados * PUNTOS_BALON;
@@ -626,9 +631,9 @@
 
     /* ================== Controles ================== */
 
-    function irIzq() { if (juego.fase === "corriendo" && juego.carril > 0) { juego.carril--; soltarPolvo(4, true); } }
-    function irDer() { if (juego.fase === "corriendo" && juego.carril < 2) { juego.carril++; soltarPolvo(4, true); } }
-    function saltar() { if (juego.fase === "corriendo" && juego.salto < 0) juego.salto = 0; }
+    function irIzq() { if (juego.fase === "corriendo" && juego.carril > 0) { juego.carril--; soltarPolvo(4, true); suena("futbol.dribble", { vol: .6 }); } }
+    function irDer() { if (juego.fase === "corriendo" && juego.carril < 2) { juego.carril++; soltarPolvo(4, true); suena("futbol.dribble", { vol: .6 }); } }
+    function saltar() { if (juego.fase === "corriendo" && juego.salto < 0) { juego.salto = 0; suena("futbol.header", { vol: .6, tono: 1.15 }); } }
 
     document.addEventListener("keydown", e => {
       if (e.key === "ArrowLeft" || e.key === "a") { irIzq(); e.preventDefault(); }

@@ -269,7 +269,7 @@
       if (!modoLibre) Cascarita.guardar(claveHoy, estado);
       pintarLista(j.id);
       if (j.id === MISTERIOSO.id) terminar(true);
-      else { actualizarIntentos(); limpiarBuscador(); }
+      else { actualizarIntentos(); limpiarBuscador(); try { Cascarita.sonar("ui.navigation", { vol: .8 }); } catch (e) {} }   // al atinar suena el final
     }
 
     // ---- Buscador con autocompletar ----

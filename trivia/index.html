@@ -269,6 +269,7 @@
       estado.resp[i] = op;
       if (!modoLibre) Cascarita.guardar(claveHoy, estado);
       pintarPregunta(); // re-render mostrando correcta/incorrecta
+      try { Cascarita.sonar(document.querySelector(".incorrecta") ? "ui.error" : "ui.confirm"); } catch (e) {}
     }
 
     function mostrarSiguiente() {

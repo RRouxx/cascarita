@@ -230,6 +230,7 @@
 
     function resolver(acierto) {
       const av = $("aviso");
+      if (acierto && retador()) { try { Cascarita.sonar("ui.confirm", { tono: 1 + Math.min(10, estado.aciertos) * .03 }); } catch (e) {} }   // el que falla lo cierra la fanfarria del final
       if (acierto) {
         estado.aciertos++;
         if (!modoLibre) Cascarita.guardar(claveHoy, estado);

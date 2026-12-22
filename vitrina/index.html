@@ -303,6 +303,9 @@
     // El Camino: niveles sin fin (assets/vitrina-motor.js). modo = "dia" | "camino".
     // En el camino, `estado` es la partida del nivel: { v, n, cfg, meta, inicial, est, movs, trios, metaTrios, seg, hecho }.
     const M = window.VitrinaMotor;
+    // Sonido (hub.js): suave al mover, más fuerte al hacer trío, fanfarria al terminar.
+    const suena = (id, o) => { try { Cascarita.sonar(id, o); } catch (e) {} };
+    try { Cascarita.precargar(["ui.toggle_switch", "ui.button_tap", "ui.confirm", "premio.combo_x2", "premio.combo_x3", "ui.error", "ui.cancel", "ui.unlock", "premio.level_up", "premio.perfect_play"]); } catch (e) {}
     const CLAVE_C = "vitrina:camino";
     let modo = "dia";
     let cam = Object.assign({ v: 1, nivel: 1, estrellas: "", enCurso: null, sig: null, vistos: [] }, Cascarita.cargar(CLAVE_C, {}));
@@ -375,7 +378,8 @@
     }
 
     function iniciar(libre) {
-      modo = "dia"; turno++; cargando = false; $("pared").style.minHeight = "";
+      modo = "dia"; turno++; cargando = false;
+      try { Cascarita.musica("focus_mode"); } catch (e) {}   // la música (si la prendiste) suena en los dos modos $("pared").style.minHeight = "";
       modoLibre = libre;
       sel = null; bloqueado = false; combo = 0;
       clearInterval(cronometro); cronometro = null;
@@ -511,6 +515,7 @@
       Cascarita.guardar("vitrina:logros", logros);
       const l = LOGROS.find(x => x[0] === id);
       toast("Trofeo nuevo: " + l[2]);
+      suena("premio.reward");
       pintarTrofeos();
     }
 
@@ -535,6 +540,7 @@
       // alzar / soltar dentro del mismo estante
       if (esItem) {
         sel = (sel && sel.ei === ei && sel.c === c) ? null : { ei, c };
+        if (sel) suena("ui.button_tap", { vol: .55 });
         marcarSel();
       }
     }
@@ -547,6 +553,7 @@
       est[ei].front[hueco] = t;
       sel = null;
       estado.movs++;
+      suena("ui.toggle_switch", { vol: .8 });
       arrancarCrono();
       guardar();
       pintar();
@@ -632,6 +639,10 @@
       // animación de explosión sobre las 3 cartas
       $("tablero").querySelectorAll(`[data-e="${ei}"] .frente .item`).forEach(el => el.classList.add("explota"));
       particulas(ei);
+      {
+        const enRacha = Date.now() - ultimoTrio < 5000 ? combo + 1 : 1;   // la misma cuenta del combo de abajo
+        suena(enRacha >= 3 ? "premio.combo_x3" : enRacha === 2 ? "premio.combo_x2" : "ui.confirm", { tono: 1 + Math.min(4, enRacha - 1) * 0.04 });
+      }
       setTimeout(() => {
         est[ei].front = [null, null, null];
         prom(est[ei]);
@@ -661,6 +672,7 @@
         if (abiertos.length) {
           abiertos.forEach(k => { const el = $("tablero").querySelector(`[data-e="${k}"]`); if (el) el.classList.add("abre"); });
           toast(abiertos.length > 1 ? "Se abrieron " + abiertos.length + " estantes" : "Se abrió un estante");
+          suena("ui.unlock");
         }
         bloqueado = false;
         checarTrios();   // cascada: la promoción pudo armar otro trío
@@ -681,6 +693,7 @@
     }
 
     function pantallaAtorado() {
+      suena("ui.error");
       quitarPantallaV();
       const p = document.createElement("div");
       p.className = "pantalla-v"; p.id = "pantallaV";
@@ -713,6 +726,7 @@
       if (estrellas === 3 && estado.nivel === NIVELES.length - 1) otorga("v5");
       if (modoLibre || estado.nivel >= NIVELES.length - 1 || estado.legacy) { completar(); return; }
       clearInterval(cronometro); cronometro = null;   // la pausa entre niveles no cuesta tiempo
+      suena(estrellas === 3 ? "premio.perfect_play" : "premio.level_up");
       guardar();
       pintarEtiqueta();
       pantallaNivel(estrellas, nivMovs, nivSeg);
@@ -940,6 +954,7 @@
       pintarTrofeos();
       novedades();
       adelantar(estado.n + 1);
+      try { Cascarita.musica("focus_mode"); } catch (e) {}
     }
 
     function pintarModos() {
@@ -1000,6 +1015,7 @@
       const h = hist.pop();
       est = h.est; estado.est = est; estado.trios = h.trios;
       estado.movs++;                          // deshacer cuesta un movimiento: así no regala estrellas
+      suena("ui.cancel", { vol: .8 });
       sel = null;
       guardar(); quitarPantallaV(); pintar(); pintarChips(); pintarAccC();
     }
@@ -1039,6 +1055,7 @@
     }
 
     function pantallaAtoradoCamino() {
+      suena("ui.error");
       const p = pantalla(`<h2>¡Vitrina atascada!</h2>
         <p>Ya no queda ninguna movida posible.</p>
         <div class="botones">${hist.length ? '<button class="b" type="button" data-a="d">Deshacer</button>' : ""}
@@ -1121,6 +1138,7 @@
       const p = pantalla(html);
       p.querySelectorAll("button").forEach(b => b.addEventListener("click", () => iniciarCamino(b.dataset.a === "sig" ? n + 1 : n, true)));
       fiesta(finCap ? 36 : estrellas === 3 ? 14 : 0);
+      suena(finCap ? "premio.championship" : estrellas === 3 ? "premio.perfect_play" : "premio.level_up");
     }
 
     /* ---- El avance en tu cuenta (si entraste): nunca baja, se queda lo mejor de los dos ---- */

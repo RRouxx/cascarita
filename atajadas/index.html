@@ -267,6 +267,7 @@
         if (juego.t >= tiro.kickT) {
           juego.fase = "vuelo";
           juego.vuelo = 0;
+          suena("futbol.ball_kick");
         }
       } else if (juego.fase === "vuelo") {
         juego.vuelo += dt;
@@ -277,6 +278,7 @@
     }
 
     // tu decisión: zona a la que vuelas (una sola por tiro; vale hasta justo tras el disparo)
+    const suena = (id, o) => { try { Cascarita.sonar(id, o); } catch (e) {} };   // sonido del sitio (hub.js)
     function atajar(zona) {
       const tiro = juego.plan[juego.idx];
       if (!tiro || tiro.eleccion) return;
@@ -295,6 +297,7 @@
         tiro.reflejo = true; juego.reflejos++;
       }
       juego.resultados[juego.idx] = r;
+      if (r === "atajada") suena("futbol.goalkeeper_save", { vol: 1 }); else { suena("futbol.net_impact"); suena("futbol.goal", { vol: .8 }); }
       juego.fase = "resultado";
       juego.t = 0;
       $("voz").textContent = avisoDe().txt + " " + atajadas() + " de " + juego.resultados.length;
@@ -337,6 +340,8 @@
       juego.idx = 0; juego.resultados = []; juego.reflejos = 0;
       juego.fase = "carrera";
       juego.t = 0; juego.vuelo = null; juego.sacudida = 0;
+      suena("futbol.whistle");
+      try { Cascarita.precargar(["futbol.ball_kick", "futbol.goalkeeper_save", "futbol.net_impact", "futbol.goal", "futbol.final_whistle"]); } catch (e) {}
       quitarPantalla();
       ultimo = performance.now();
       rafId = requestAnimationFrame(ciclo);
@@ -350,6 +355,7 @@
     function terminar() {
       juego.fase = "fin";
       if (rafId) cancelAnimationFrame(rafId);
+      suena("futbol.final_whistle", { vol: .8 });
       const a = atajadas(), a5 = atajadas5();
       const ms = juego.resultados.slice(TIROS).filter(r => r === "atajada").length;
       const puntaje = puntajeDe(a5, juego.reflejos, ms);

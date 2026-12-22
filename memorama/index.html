@@ -198,6 +198,7 @@
       if (!celda || celda.classList.contains("encontrada") || celda.classList.contains("volteada")) return;
       arrancarCrono();
       celda.classList.add("volteada");
+      try { Cascarita.sonar("ui.button_tap", { vol: .6, tono: .95 + Math.random() * .1 }); } catch (e) {}
       volteadas.push(i);
       if (volteadas.length < 2) return;
 
@@ -212,6 +213,7 @@
         estado.hallados.push(idA);
         ca.classList.remove("volteada"); cb.classList.remove("volteada");
         ca.classList.add("encontrada"); cb.classList.add("encontrada");
+        if (estado.hallados.length < PARES) { try { Cascarita.sonar("ui.confirm"); } catch (e) {} }
         $("nombrePar").textContent = porId[idA] ? porId[idA].nombre : "";
         guardar();
         pintarChips();
@@ -222,6 +224,7 @@
         pintarChips();
         setTimeout(() => {
           ca.classList.add("error"); cb.classList.add("error");
+          try { Cascarita.sonar("ui.cancel", { vol: .7 }); } catch (e) {}
           setTimeout(() => {
             ca.classList.remove("volteada", "error");
             cb.classList.remove("volteada", "error");

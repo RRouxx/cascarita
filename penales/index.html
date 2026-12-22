@@ -363,8 +363,10 @@
       }
     }
 
+    const suena = (id, o) => { try { Cascarita.sonar(id, o); } catch (e) {} };   // sonido del sitio (hub.js)
     function tirar() {
       if (juego.fase !== "apuntando") return;
+      suena(Math.abs(juego.aim) >= 0.72 ? "futbol.power_shot" : "futbol.ball_kick");
       // el viento del día desvía el balón YA en el aire (la barra marca tu intención)
       juego.aimX = juego.aim + vientoDia;
       const p = juego.plan[juego.idx];
@@ -386,6 +388,9 @@
       }
       juego.resultados[juego.idx] = r;
       if (r === "golazo") juego.golazos++;
+      if (r === "fuera") suena("futbol.crossbar");
+      else if (r === "atajado") suena("futbol.goalkeeper_save");
+      else { suena("futbol.net_impact"); suena("futbol.goal", { vol: r === "golazo" ? 1 : .85 }); }
       juego.fase = "resultado";
       juego.t = 0;
       $("voz").textContent = avisoDe(r).txt + " " + goles() + " de " + juego.resultados.length;
@@ -430,6 +435,8 @@
       juego.idx = 0; juego.resultados = []; juego.golazos = 0;
       juego.fase = "apuntando";
       juego.aim = 0; juego.dir = 1; juego.t = 0; juego.sacudida = 0;
+      suena("futbol.whistle");
+      try { Cascarita.precargar(["futbol.ball_kick", "futbol.power_shot", "futbol.crossbar", "futbol.goalkeeper_save", "futbol.net_impact", "futbol.goal", "futbol.final_whistle"]); } catch (e) {}
       quitarPantalla();
       ultimo = performance.now();
       rafId = requestAnimationFrame(ciclo);
@@ -447,6 +454,7 @@
       const g = goles(), g5 = goles5();
       const msGoles = juego.resultados.slice(TIROS).filter(esGol).length;
       const puntaje = puntajeDe(g5, juego.golazos, msGoles);
+      suena("futbol.final_whistle", { vol: .8 });
       const marca = juego.resultados.slice(0, TIROS).map(r => r === "golazo" ? "🌟" : esGol(r) ? "🟩" : "⬛").join("")
         + (msGoles ? ` 🔥+${msGoles}` : "");
       const s = Cascarita.cargar("penales:stats", statsDefault());

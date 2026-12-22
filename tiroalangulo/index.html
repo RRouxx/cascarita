@@ -267,8 +267,10 @@
       if (juego.t >= DUR) terminar();
     }
 
+    const suena = (id, o) => { try { Cascarita.sonar(id, o); } catch (e) {} };   // sonido del sitio (hub.js)
     function disparar(x, y) {
       if (juego.fase !== "jugando" || juego.balas <= 0 || juego.recargando > 0) return;
+      suena("futbol.ball_kick", { vol: .75, tono: .95 + Math.random() * .1 });
       // el viento del día desvía el disparo (la mira marca tu intención)
       x += VIENTO.x; y += VIENTO.y;
       juego.balas--;
@@ -295,6 +297,7 @@
       if (dado.tipo === "arbitro") {
         juego.puntos = Math.max(0, juego.puntos - 25);
         juego.combo = 0;
+        suena("futbol.yellow_card");
         efecto("arbitro", dado.x, dado.y, { dur: .9 });
         efecto("fx", dado.x, dado.y, { fila: 3, tam: 120 });
         efecto("texto", dado.x, dado.y - 34, { texto: "¡Al árbitro no! −25", color: "#ff8a83", tam: 23, dur: 1 });
@@ -315,6 +318,8 @@
       if (juego.combo >= 5) { pts *= 2; txt += " ×2"; }
       juego.puntos += pts;
       const centro = dado.tipo === "diana" && mejor / dado.r < 0.35;
+      suena(centro ? "futbol.goal" : dado.tipo === "volador" ? "futbol.header" : "futbol.net_impact", { vol: centro ? .8 : 1 });
+      if (juego.combo === 5) suena("premio.combo_x3", { vol: .8 });
       if (dado.tipo === "diana") efecto("fx", dado.x, dado.y, { fila: 2, tam: dado.r * 4.4 });
       efecto("fx", dado.x, dado.y, { fila: centro ? 1 : 0, tam: dado.r * 4 });
       efecto("texto", dado.x, dado.y - 16, { texto: txt, color: centro || juego.combo >= 5 ? "#ffd23a" : "#fffdf0", tam: centro ? 26 : 23, dur: 0.8 });
@@ -342,6 +347,8 @@
       juego.combo = 0; juego.mejorCombo = 0;
       juego.balas = BALAS_MAX; juego.recargando = 0;
       juego.blancos = []; juego.efectos = [];
+      suena("futbol.whistle");
+      try { Cascarita.precargar(["futbol.ball_kick", "futbol.net_impact", "futbol.goal", "futbol.header", "futbol.yellow_card", "premio.combo_x3", "futbol.final_whistle"]); } catch (e) {}
       quitarPantalla();
       ultimo = performance.now();
       rafId = requestAnimationFrame(ciclo);
@@ -350,6 +357,7 @@
     function terminar() {
       if (juego.fase !== "jugando") return;
       juego.fase = "fin";
+      suena("futbol.final_whistle", { vol: .8 });
       if (rafId) cancelAnimationFrame(rafId);
 
       const precision = juego.disparos ? Math.round(juego.aciertos / juego.disparos * 100) : 0;
