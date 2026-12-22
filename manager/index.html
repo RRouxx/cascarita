@@ -20,147 +20,159 @@
   <meta name="twitter:image" content="https://cascaritas.com.mx/assets/og.png">
   <link rel="stylesheet" href="../assets/hub.css">
   <link rel="stylesheet" href="/assets/marco.css">
+  <link rel="stylesheet" href="../assets/nuevo.css">
+  <link rel="stylesheet" href="../assets/juego.css">
+  <link rel="stylesheet" href="../assets/diario.css">
+  <link rel="preload" href="/assets/fuentes/lilita-one.woff2" as="font" type="font/woff2" crossorigin>
   <style>
-    .sub { text-align:center; color:var(--texto-tenue); margin:-14px auto 16px; font-size:.92rem; max-width:560px; }
+    .jbanner { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .jbanner .jtit { font: clamp(22px, 3vw, 28px)/1.05 var(--titulo); }
+    .jbanner .jtit small { display: block; margin-top: 5px; font: 800 .86rem Nunito, system-ui, sans-serif; color: var(--texto-tenue); }
+    .estado { padding: 6px 14px 7px; border-radius: 999px; font: 16px var(--titulo); white-space: nowrap; }
+    .estado.abierta { background: var(--verde); color: #04150b; }
+    .estado.cerrada { background: var(--rojo); color: #fff; }
 
-    .jbanner {
-      max-width:600px; margin:0 auto 16px; background:var(--card); border:1px solid var(--borde);
-      border-radius:var(--radio); padding:14px 16px; display:flex; justify-content:space-between;
-      align-items:center; gap:12px; flex-wrap:wrap;
-    }
-    .jbanner .jtit { font-weight:800; font-size:1.05rem; }
-    .jbanner .jtit small { display:block; color:var(--texto-tenue); font-weight:600; font-size:.78rem; margin-top:2px; }
-    .estado { font-weight:800; font-size:.82rem; padding:5px 10px; border-radius:999px; white-space:nowrap; }
-    .estado.abierta { background:rgba(38,166,91,.16); color:var(--verde); }
-    .estado.cerrada { background:rgba(224,74,74,.15); color:var(--acento); }
-
-    .wrap { max-width:600px; margin:0 auto; }
+    .wrap { display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); }
 
     /* presupuesto */
-    .presup { display:flex; align-items:center; gap:10px; margin:0 auto 14px; }
-    .presup .barra-p { flex:1; height:10px; background:var(--bg-elev); border-radius:999px; overflow:hidden; border:1px solid var(--borde); }
-    .presup .lleno { height:100%; background:var(--verde); transition:width .25s, background .25s; }
-    .presup.excedido .lleno { background:var(--acento); }
-    .presup .cifra { font-weight:800; font-size:.9rem; white-space:nowrap; }
-    .presup .cifra b { color:var(--verde); }
-    .presup.excedido .cifra b { color:var(--acento); }
+    .presup { display: flex; align-items: center; gap: 12px; }
+    .presup .barra-p { flex: 1; height: 14px; border-radius: 999px; background: var(--noche); overflow: hidden; }
+    .presup .lleno { height: 100%; border-radius: 999px; background: var(--amarillo); transition: width .25s, background .25s; }
+    .presup.excedido .lleno { background: var(--rojo); }
+    .presup .cifra { font-weight: 800; font-size: .9rem; color: var(--texto-tenue); white-space: nowrap; }
+    .presup .cifra b { font: 1.4rem var(--titulo); color: var(--amarillo); }
+    .presup.excedido .cifra b { color: var(--rojo); }
 
-    /* slots del equipo */
-    .slots { display:flex; flex-direction:column; gap:8px; margin-bottom:8px; }
-    .slot {
-      background:var(--card); border:1px solid var(--borde); border-radius:12px; padding:10px 12px;
-      display:flex; align-items:center; gap:10px; min-height:56px; cursor:pointer;
+    /* el quinteto */
+    .slots { display: grid; gap: 8px; grid-template-columns: minmax(0, 1fr); }
+    .slot { display: flex; align-items: center; gap: 10px; min-height: 62px; padding: 9px 10px 9px 12px; border-radius: 16px; background: var(--card); cursor: pointer; }
+    .slot:hover { background: var(--card-hover); }
+    .slot.vacio { justify-content: center; background: transparent; border: 2px dashed var(--card-hover); color: var(--texto-tenue); font-weight: 800; }
+    .slot.vacio:hover { border-color: var(--amarillo); color: var(--texto); background: transparent; }
+    .pos-chip { flex: none; min-width: 46px; padding: 4px 8px 5px; border-radius: 9px; background: var(--noche); color: var(--texto-tenue); font: 15px var(--titulo); text-align: center; }
+    .pos-chip.POR { color: var(--amarillo); } .pos-chip.DEF { color: #5ec8ff; }
+    .pos-chip.MED { color: var(--verde); } .pos-chip.DEL { color: #ff7a7a; }
+    .slot .info, .pj .info { flex: 1; min-width: 0; }
+    .slot .nom { font-weight: 900; font-size: 1rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .slot .meta, .pj .meta { color: var(--texto-tenue); font-size: .78rem; font-weight: 700; }
+    .slot .precio { font: 1.3rem var(--titulo); color: var(--amarillo); }
+    .slot .cap { flex: none; width: 40px; height: 40px; border: 0; border-radius: 50%; background: var(--noche); color: var(--texto-tenue); font: 18px var(--titulo); cursor: pointer; }
+    .slot .cap:hover { color: var(--texto); }
+    .slot .cap.on { background: var(--amarillo); color: var(--tinta); }
+    .slot .quitar { flex: none; width: 36px; height: 40px; border: 0; border-radius: 12px; background: none; color: var(--texto-tenue); font-size: 1.05rem; cursor: pointer; }
+    .slot .quitar:hover { background: var(--noche); color: var(--texto); }
+    .slot .pts { min-width: 42px; text-align: right; font: 1.45rem var(--titulo); }
+    .slot .pts.neg { color: var(--rojo); } .slot .pts.pos { color: var(--verde); }
+    @media (max-width: 480px) {
+      .slot { gap: 8px; padding: 8px 4px 8px 10px; }
+      .pos-chip { min-width: 40px; padding: 3px 6px 4px; font-size: 14px; }
+      .slot .nom { white-space: normal; line-height: 1.15; }
+      .slot .meta { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .slot .precio { font-size: 1.15rem; }
+      .slot .cap { width: 34px; height: 34px; font-size: 16px; }
+      .slot .quitar { width: 28px; }
     }
-    .slot.vacio { border-style:dashed; color:var(--texto-tenue); justify-content:center; font-weight:700; }
-    .slot .pos-chip { font-size:.66rem; font-weight:800; padding:3px 7px; border-radius:6px; background:var(--bg-elev); color:var(--texto-tenue); min-width:34px; text-align:center; }
-    .slot .pos-chip.POR { color:#eab308; } .slot .pos-chip.DEF { color:#38bdf8; }
-    .slot .pos-chip.MED { color:var(--verde); } .slot .pos-chip.DEL { color:var(--acento); }
-    .slot .info { flex:1; min-width:0; }
-    .slot .nom { font-weight:800; font-size:.98rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-    .slot .meta { color:var(--texto-tenue); font-size:.76rem; }
-    .slot .precio { font-weight:800; color:var(--verde); font-size:.95rem; }
-    .slot .cap {
-      border:1px solid var(--borde); background:var(--bg-elev); color:var(--texto-tenue);
-      width:30px; height:30px; border-radius:50%; font-weight:800; cursor:pointer; flex:none;
-    }
-    .slot .cap.on { background:var(--amarillo,#eab308); color:#1a1a1a; border-color:transparent; }
-    .slot .quitar { border:none; background:none; color:var(--texto-tenue); font-size:1.1rem; cursor:pointer; flex:none; padding:4px; }
-    .slot .pts { font-weight:800; font-size:1.05rem; min-width:34px; text-align:right; }
-    .slot .pts.neg { color:var(--acento); } .slot .pts.pos { color:var(--verde); }
+    .cap-tag { margin-left: 6px; padding: 2px 7px; border-radius: 7px; background: var(--amarillo); color: var(--tinta); font-size: .72rem; font-weight: 900; vertical-align: 2px; }
 
-    .acciones { display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin:14px 0; }
-    .aviso { text-align:center; font-weight:700; min-height:1.3em; margin:6px 0; }
-    .aviso.ok { color:var(--verde); } .aviso.mal { color:var(--acento); }
+    .acciones { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+    .entrar-mm { display: grid; justify-items: center; gap: 10px; }
+    .aviso { text-align: center; font-weight: 800; min-height: 1.3em; }
+    .aviso.ok { color: var(--verde); } .aviso.mal { color: var(--rojo); }
+    .nota { margin: 4px auto; max-width: 46ch; text-align: center; color: var(--texto-tenue); font-size: .94rem; font-weight: 700; }
+    .nota a { color: var(--texto); font-weight: 900; text-decoration: underline; text-underline-offset: 3px; }
+    .mm-vacio { justify-items: center; text-align: center; }
+    .mm-vacio img { width: 112px; height: 112px; }
+    .mm-vacio h2 { font-size: clamp(26px, 6vw, 32px); }
+    .mm-h { font-size: 26px; }
+    .mm-h small { display: block; margin-top: 4px; font: 800 .92rem Nunito, system-ui, sans-serif; color: var(--texto-tenue); }
+    .mm-h b { color: var(--amarillo); font: 1.1rem var(--titulo); }
 
-    /* panel selector de jugadores */
-    .overlay { position:fixed; inset:0; background:rgba(0,0,0,.6); display:flex; align-items:flex-end; justify-content:center; z-index:50; }
-    @media (min-width:560px){ .overlay { align-items:center; } }
-    .panel { background:var(--bg); width:100%; max-width:560px; max-height:86vh; border-radius:16px 16px 0 0; display:flex; flex-direction:column; border:1px solid var(--borde); }
-    @media (min-width:560px){ .panel { border-radius:16px; } }
-    .panel .ptop { display:flex; align-items:center; gap:8px; padding:12px 14px; border-bottom:1px solid var(--borde); }
-    .panel .ptop b { flex:1; }
-    .panel .ptop .cerrar { border:none; background:none; color:var(--texto); font-size:1.3rem; cursor:pointer; }
-    .filtros { display:flex; gap:8px; padding:10px 14px; }
-    .filtros input, .filtros select { flex:1; min-width:0; padding:9px 10px; border-radius:9px; border:1px solid var(--borde); background:var(--bg-elev); color:var(--texto); font-size:.9rem; }
-    .lista { overflow-y:auto; padding:4px 8px 14px; }
-    .pj { display:flex; align-items:center; gap:10px; padding:9px 8px; border-radius:10px; cursor:pointer; }
-    .pj:hover { background:var(--card); }
-    .pj.no { opacity:.4; cursor:not-allowed; }
-    .pj .info { flex:1; min-width:0; }
-    .pj .nom { font-weight:700; font-size:.92rem; }
-    .pj .meta { color:var(--texto-tenue); font-size:.75rem; }
-    .pj .precio { font-weight:800; color:var(--verde); }
+    /* panel para elegir jugador */
+    .overlay { position: fixed; inset: 0; z-index: 100; display: flex; align-items: flex-end; justify-content: center; background: rgba(0,0,0,.6); }
+    @media (min-width: 560px) { .overlay { align-items: center; padding: 16px; } }
+    .panel { width: 100%; max-width: 560px; max-height: 86vh; display: flex; flex-direction: column; border-radius: 22px 22px 0 0; background: var(--hondo); box-shadow: 0 0 0 5px var(--noche), 0 24px 50px rgba(0,0,0,.5); overflow: hidden; }
+    @media (min-width: 560px) { .panel { border-radius: 22px; } }
+    .panel .ptop { display: flex; align-items: center; gap: 8px; padding: 16px 18px 4px; }
+    .panel .ptop b { flex: 1; font: 1.5rem var(--titulo); font-weight: 400; }
+    .panel .ptop .cerrar { width: 40px; height: 40px; border: 0; border-radius: 12px; background: var(--card); color: var(--texto); font-size: 1.1rem; cursor: pointer; }
+    .filtros { display: flex; gap: 8px; padding: 10px 18px; }
+    .filtros input, .filtros select { flex: 1; min-width: 0; min-height: 48px; padding: 10px 14px; border: 2px solid var(--card-hover); border-radius: 14px; background: var(--card); color: var(--texto); font: 700 .95rem Nunito, system-ui, sans-serif; }
+    .filtros input:focus, .filtros select:focus { outline: none; border-color: var(--amarillo); }
+    .lista { display: grid; gap: 6px; align-content: start; overflow-y: auto; padding: 4px 18px 18px; }
+    .pj { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 14px; background: var(--card); cursor: pointer; }
+    .pj:hover { background: var(--card-hover); }
+    .pj.no { opacity: .4; cursor: not-allowed; }
+    .pj .nom { font-weight: 800; font-size: .95rem; }
+    .pj .precio { font: 1.15rem var(--titulo); color: var(--amarillo); }
 
-    /* tablas / leaderboard */
-    .seccion { max-width:600px; margin:22px auto 0; }
-    .seccion h2 { font-size:1.05rem; margin:0 0 10px; }
-    .tabla { background:var(--card); border:1px solid var(--borde); border-radius:var(--radio); overflow:hidden; }
-    .fila { display:flex; align-items:center; gap:10px; padding:10px 12px; border-top:1px solid var(--borde); }
-    .fila:first-child { border-top:none; }
-    .fila.yo { background:rgba(38,166,91,.10); }
-    .fila .pos { font-weight:800; width:22px; color:var(--texto-tenue); text-align:center; }
-    .fila img, .fila .ini { width:26px; height:26px; border-radius:50%; object-fit:cover; flex:none; }
-    .fila .ini { background:var(--bg-elev); display:flex; align-items:center; justify-content:center; font-weight:800; font-size:.8rem; }
-    .fila .nom { flex:1; font-weight:700; font-size:.92rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-    .fila .pts { font-weight:800; }
+    /* tablas y partidos */
+    .mm-sec h2 { font-size: 26px; }
+    .mm-sec .tabla { margin: 0; border-radius: 16px; background: var(--noche); overflow: hidden; }
+    .mm-sec .fila { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-top: 1px solid rgba(255,255,255,.06); }
+    .mm-sec .fila:first-child { border-top: 0; }
+    .mm-sec .fila.yo { background: rgba(245,197,24,.12); }
+    .mm-sec .fila .pos { width: 24px; text-align: center; font: 1.15rem var(--titulo); color: var(--texto-tenue); }
+    .mm-sec .fila:first-child .pos { color: var(--amarillo); }
+    .mm-sec .fila img, .mm-sec .fila .ini { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; flex: none; background: var(--card); }
+    .mm-sec .fila .ini { display: flex; align-items: center; justify-content: center; background: var(--verde); color: #04150b; font-weight: 900; }
+    .mm-sec .fila .nom { flex: 1; min-width: 0; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .mm-sec .fila .pts { font: 1.15rem var(--titulo); color: var(--amarillo); }
+    .partidos { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+    .pmini { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 14px; background: var(--card); font-weight: 800; font-size: .9rem; }
+    .pmini .mk { font: 1.05rem var(--titulo); color: var(--texto-tenue); }
+    .pmini .mk.live { color: var(--verde); }
+    .grupo-item { display: grid; gap: 8px; }
+    .grupo-item + .grupo-item { margin-top: 14px; }
+    .grupo-item h3 { font-size: 1.2rem; }
+    .grupo-item h3 span { margin-left: 6px; color: var(--amarillo); letter-spacing: 2px; font-size: .95rem; }
 
-    .partidos { display:grid; grid-template-columns:1fr 1fr; gap:8px; max-width:600px; margin:0 auto; }
-    @media (max-width:520px){ .partidos { grid-template-columns:1fr; } }
-    .pmini { background:var(--card); border:1px solid var(--borde); border-radius:10px; padding:8px 10px; font-size:.82rem; display:flex; justify-content:space-between; gap:8px; }
-    .pmini .eq { font-weight:700; } .pmini .mk { font-weight:800; color:var(--texto-tenue); }
-    .pmini .mk.live { color:var(--verde); }
-
-    .reglas { max-width:600px; margin:22px auto 0; background:var(--card); border:1px solid var(--borde); border-radius:var(--radio); }
-    .reglas summary { padding:12px 14px; font-weight:800; cursor:pointer; }
-    .reglas .cont { padding:0 14px 14px; color:var(--texto-tenue); font-size:.86rem; line-height:1.5; }
-    .reglas .cont b { color:var(--texto); }
-
-    .tabs { display:flex; gap:6px; margin-bottom:12px; justify-content:center; }
-    .tab { border:1px solid var(--borde); background:var(--bg-elev); color:var(--texto-tenue); padding:7px 14px; border-radius:999px; font-weight:800; font-size:.85rem; cursor:pointer; }
-    .tab.on { background:var(--verde); color:#062; border-color:transparent; }
-    .nota { text-align:center; color:var(--texto-tenue); font-size:.85rem; margin:12px auto; max-width:520px; }
-    .grupo-item { margin-bottom:14px; }
-    .grupo-item h3 { font-size:.92rem; margin:0 0 6px; }
+    /* cómo se puntúa */
+    .reglas summary { color: var(--texto); font: 1.3rem var(--titulo); cursor: pointer; }
+    .reglas .cont { margin-top: 10px; line-height: 1.55; }
+    .reglas .cont b { color: var(--texto); }
   </style>
 </head>
 <body>
 
   <header class="barra">
     <a class="logo" href="/"><img src="/assets/cascara/listo.webp" alt="" width="46" height="46">Cascarita</a>
-    <span class="creced">Mini-manager</span>
   </header>
 
   <main class="contenedor">
-    <div class="encabezado"><h1>🧠 Mini-manager de la Liga MX</h1></div>
-    <div class="sub">Arma tu quinteto con presupuesto. Ganas puntos según lo que tus jugadores hagan en la <b>jornada real</b>. Un equipo por jornada.</div>
+    <div class="encabezado"><h1>Mini-manager de la Liga MX</h1><p>Arma tu quinteto con presupuesto. Ganas puntos según lo que hagan tus jugadores en la <b>jornada real</b>. Un equipo por jornada.</p></div>
 
-    <div id="app"><p class="nota">Cargando la jornada…</p></div>
-
-    <details class="reglas">
-      <summary>📋 Cómo se puntúa</summary>
-      <div class="cont">
-        Cada jugador suma según lo que hizo en su partido real de la jornada:
-        <br>• <b>Jugar</b>: +2 titular, +1 de cambio.
-        <br>• <b>Gol</b>: +4 delantero · +5 medio · +6 defensa/portero.
-        <br>• <b>Asistencia</b>: +3.
-        <br>• <b>Portería a cero</b> (jugó de titular y su equipo no recibió gol): +4 portero/defensa · +1 medio.
-        <br>• <b>Atajadas</b> (portero): +1 por cada 3.
-        <br>• <b>Goles en contra</b> (portero/defensa): −1 por cada 2.
-        <br>• <b>Autogol</b> −2 · <b>amarilla</b> −1 · <b>roja</b> −3.
-        <br>• Tu <b>capitán</b> ⓒ suma <b>doble</b>.
-        <br><br>Reglas del equipo: <b>5 jugadores</b> (1 portero + 4 de cancha), <b>máximo 2 por club</b>, presupuesto de <b>45</b>. El precio refleja la calidad de la última temporada. Datos de ESPN.
+    <div class="juego">
+      <div class="columna" id="app"><div class="tablero-j"><p class="nota">Cargando la jornada…</p></div></div>
+      <div class="columna">
+        <details class="leyenda reglas">
+          <summary>Cómo se puntúa</summary>
+          <div class="cont">
+            Cada jugador suma según lo que hizo en su partido real de la jornada:
+            <br>• <b>Jugar</b>: +2 titular, +1 de cambio.
+            <br>• <b>Gol</b>: +4 delantero · +5 medio · +6 defensa/portero.
+            <br>• <b>Asistencia</b>: +3.
+            <br>• <b>Portería a cero</b> (jugó de titular y su equipo no recibió gol): +4 portero/defensa · +1 medio.
+            <br>• <b>Atajadas</b> (portero): +1 por cada 3.
+            <br>• <b>Goles en contra</b> (portero/defensa): −1 por cada 2.
+            <br>• <b>Autogol</b> −2 · <b>amarilla</b> −1 · <b>roja</b> −3.
+            <br>• Tu <b>capitán</b> (la C) suma <b>doble</b>.
+            <br><br>Reglas del equipo: <b>5 jugadores</b> (1 portero + 4 de cancha), <b>máximo 2 por club</b>, presupuesto de <b>45</b>. El precio refleja la calidad de la última temporada. Datos de ESPN.
+          </div>
+        </details>
+        <aside class="lado" aria-label="Más juegos"></aside>
       </div>
-    </details>
+    </div>
 
     <div class="anuncio">Espacio para anuncio</div>
   </main>
 
   <footer class="pie">
-    <a href="../">← Volver a Cascarita</a> · datos de ESPN · <a href="/quiniela/">Grupos en Quiniela</a>
+    <a href="/">Volver a Cascarita</a> · datos de ESPN · <a href="/quiniela/">Grupos en Quiniela</a>
   </footer>
 
   <script src="../assets/hub.js"></script>
   <script src="/assets/marco.js"></script>
+  <script src="../assets/juego.js" data-sigue="quiniela,cancha,draft,dt"></script>
   <script src="../data/manager-pool.js"></script>
   <script>
   (function () {
@@ -205,7 +217,7 @@
         pintar();
       }).catch(() => {
         S.offline = true;
-        $("app").innerHTML = '<p class="nota">No se pudo cargar la jornada. Revisa tu conexión o vuelve más tarde.</p>';
+        $("app").innerHTML = '<div class="tablero-j mm-vacio"><img src="/assets/cascara/agotado.webp" alt="" width="112" height="112"><h2>Sin conexión</h2><p class="nota">No se pudo cargar la jornada. Revisa tu conexión o vuelve más tarde.</p></div>';
       });
     }
     function preseleccionar(eq) {
@@ -219,7 +231,7 @@
     // ---- render principal ----
     function pintar() {
       if (!S.jornada || !S.jornada.id) {
-        $("app").innerHTML = '<p class="nota">No hay una jornada disponible ahora mismo. Vuelve cuando se acerque el próximo fin de semana de Liga MX. ⚽</p>';
+        $("app").innerHTML = '<div class="tablero-j mm-vacio"><img src="/assets/cascara/dormir.webp" alt="" width="112" height="112"><h2>No hay jornada</h2><p class="nota">No hay una jornada disponible ahora mismo. Vuelve cuando se acerque el próximo fin de semana de Liga MX.</p></div>';
         return;
       }
       if (S.jornada.abierta) pintarPicker();
@@ -247,10 +259,10 @@
       const pct = Math.min(100, g / S.presupuesto * 100);
       const slotsHTML = S.slots.map((id, i) => slotHTML(id, i, false)).join("");
       const login = S.usuario
-        ? `<button class="boton boton-primario" id="btnGuardar">💾 Guardar equipo</button>`
-        : `<div class="nota" style="margin:0"><a href="${Cascarita.urlEntrar()}" style="color:var(--verde);font-weight:700">Entra a tu cuenta</a> para guardar tu equipo y competir.</div>`;
+        ? `<button class="b" id="btnGuardar" type="button">Guardar equipo</button>`
+        : `<div class="entrar-mm"><p class="nota">Entra a tu cuenta para guardar tu equipo y competir.</p><a class="b" href="${Cascarita.urlEntrar()}">Entrar o crear cuenta</a></div>`;
       $("app").innerHTML =
-        bannerHTML() +
+        '<div class="tablero-j">' + bannerHTML() +
         `<div class="wrap">
           <div class="presup ${exc ? "excedido" : ""}">
             <div class="barra-p"><div class="lleno" style="width:${pct}%"></div></div>
@@ -259,7 +271,7 @@
           <div class="slots">${slotsHTML}</div>
           <div class="aviso ${S._avClase || ""}" id="aviso">${S._aviso || ""}</div>
           <div class="acciones">${login}</div>
-        </div>` +
+        </div></div>` +
         leaderboardVaciaHTML();
       S._aviso = ""; S._avClase = "";
       S.slots.forEach((id, i) => {
@@ -278,14 +290,14 @@
       if (!id) {
         const etq = i === 0 ? "Elegir portero" : "Elegir jugador de cancha";
         const chip = i === 0 ? "POR" : "···";
-        return `<div class="slot vacio" data-i="${i}"><span class="pos-chip">${chip}</span> ＋ ${etq}</div>`;
+        return `<div class="slot vacio" data-i="${i}"><span class="pos-chip">${chip}</span> + ${etq}</div>`;
       }
       const j = BYID[id], esCap = S.capitan === id;
-      const capBtn = conPuntos ? "" : `<button class="cap ${esCap ? "on" : ""}" title="Capitán (x2)">ⓒ</button>`;
+      const capBtn = conPuntos ? "" : `<button class="cap ${esCap ? "on" : ""}" type="button" title="Capitán (x2)" aria-label="Capitán (x2)">C</button>`;
       const der = conPuntos
         ? `<div class="pts ${pts > 0 ? "pos" : pts < 0 ? "neg" : ""}">${pts > 0 ? "+" : ""}${pts}</div>`
-        : `<div class="precio">${j.precio}</div>${capBtn}<button class="quitar" title="Quitar">✕</button>`;
-      const capTag = (conPuntos && esCap) ? ' <span style="color:#eab308">ⓒ×2</span>' : "";
+        : `<div class="precio">${j.precio}</div>${capBtn}<button class="quitar" type="button" title="Quitar" aria-label="Quitar">✕</button>`;
+      const capTag = (conPuntos && esCap) ? ' <span class="cap-tag">C ×2</span>' : "";
       return `<div class="slot" data-i="${i}">
         <span class="pos-chip ${j.pos}">${j.pos}</span>
         <div class="info"><div class="nom">${j.nombre}${capTag}</div><div class="meta">${j.equipo} · ${j.goles} gol${j.goles === 1 ? "" : "es"} la temp. pasada</div></div>
@@ -298,10 +310,10 @@
     function guardar() {
       if (!completo()) { S._aviso = "Completa tus 5 jugadores."; S._avClase = "mal"; return pintarPicker(); }
       if (gastado() > S.presupuesto) { S._aviso = "Te pasaste del presupuesto."; S._avClase = "mal"; return pintarPicker(); }
-      if (!S.capitan) { S._aviso = "Elige un capitán (toca la ⓒ)."; S._avClase = "mal"; return pintarPicker(); }
+      if (!S.capitan) { S._aviso = "Elige un capitán (toca la C)."; S._avClase = "mal"; return pintarPicker(); }
       const jugadores = S.slots.slice();
       apiPost("/api/manager/guardar", { jugadores, capitan: S.capitan }).then(() => {
-        S._aviso = "✅ ¡Equipo guardado! Puedes cambiarlo hasta el primer partido."; S._avClase = "ok"; pintarPicker();
+        S._aviso = "¡Equipo guardado! Puedes cambiarlo hasta el primer partido."; S._avClase = "ok"; pintarPicker();
       }).catch(e => { S._aviso = "No se pudo guardar: " + e.message; S._avClase = "mal"; pintarPicker(); });
     }
 
@@ -312,7 +324,7 @@
       ov.addEventListener("click", e => { if (e.target === ov) ov.remove(); });
       ov.innerHTML =
         `<div class="panel">
-          <div class="ptop"><b>${soloPor ? "Elige portero" : "Elige jugador de cancha"}</b><button class="cerrar">✕</button></div>
+          <div class="ptop"><b>${soloPor ? "Elige portero" : "Elige jugador de cancha"}</b><button class="cerrar" type="button" aria-label="Cerrar">✕</button></div>
           <div class="filtros">
             <input id="busca" placeholder="Buscar jugador…" autocomplete="off">
             <select id="fEquipo"><option value="">Todos los clubes</option>${EQUIPOS.map(e => `<option>${e}</option>`).join("")}</select>
@@ -353,15 +365,15 @@
 
     // ---- placeholder de tabla cuando la jornada está abierta ----
     function leaderboardVaciaHTML() {
-      return `<div class="seccion"><h2>🏆 Tabla de la jornada</h2>
-        <p class="nota">La tabla se llena cuando arranca la jornada y tus jugadores empiezan a sumar. Guarda tu equipo y vuelve el fin de semana.</p></div>`;
+      return `<section class="tablero-j mm-sec"><h2>Tabla de la jornada</h2>
+        <p class="nota">La tabla se llena cuando arranca la jornada y tus jugadores empiezan a sumar. Guarda tu equipo y vuelve el fin de semana.</p></section>`;
     }
 
     // ---- CERRADA: resultados en vivo + leaderboard ----
     function pintarCerrada() {
-      $("app").innerHTML = bannerHTML() + '<div id="miEquipo"></div>' +
-        `<div class="seccion"><div class="tabs"><button class="tab on" data-t="global">🌎 Global</button><button class="tab" data-t="grupos">👥 Mis grupos</button></div><div id="tablaZona"><p class="nota">Cargando tabla…</p></div></div>` +
-        `<div class="seccion"><h2>📅 Partidos de la jornada</h2><div class="partidos">${(S.jornada.partidos || []).map(pmini).join("")}</div></div>`;
+      $("app").innerHTML = '<div class="tablero-j">' + bannerHTML() + '<div id="miEquipo"></div></div>' +
+        `<section class="tablero-j mm-sec"><h2>Tabla de la jornada</h2><div class="modos"><button class="modo-btn tab on" data-t="global" type="button">Global</button><button class="modo-btn tab" data-t="grupos" type="button">Mis grupos</button></div><div id="tablaZona"><p class="nota">Cargando tabla…</p></div></section>` +
+        `<section class="tablero-j mm-sec"><h2>Partidos de la jornada</h2><div class="partidos">${(S.jornada.partidos || []).map(pmini).join("")}</div></section>`;
       document.querySelectorAll(".tab").forEach(t => t.addEventListener("click", () => {
         document.querySelectorAll(".tab").forEach(x => x.classList.remove("on")); t.classList.add("on");
         if (t.dataset.t === "global") cargarGlobal(); else cargarGrupos();
@@ -377,15 +389,15 @@
 
     function cargarMiEquipo() {
       api("/api/manager/tabla?jornada=" + S.jornada.id).then(d => {
-        if (!d.miDetalle) { $("miEquipo").innerHTML = S.usuario ? '<p class="nota">No armaste equipo para esta jornada. ¡No te la pierdas la próxima!</p>' : '<p class="nota">Inicia sesión para ver tu equipo y tu posición.</p>'; return; }
+        if (!d.miDetalle) { $("miEquipo").innerHTML = S.usuario ? '<p class="nota">No armaste equipo para esta jornada. ¡No te pierdas la próxima!</p>' : '<p class="nota">Inicia sesión para ver tu equipo y tu posición.</p>'; return; }
         const tot = d.miDetalle.reduce((a, x) => a + x.pts, 0);
         const filas = d.miDetalle.sort((a, b) => b.pts - a.pts).map(x => {
           const j = BYID[x.id]; if (!j) return "";
           return slotHTML(x.id, -1, true, x.pts);
         }).join("");
-        const rank = d.miRank ? ` · vas <b>#${d.miRank.pos}</b> de ${d.miRank.de}` : "";
-        $("miEquipo").innerHTML = `<div class="wrap"><h2 style="max-width:600px;margin:6px auto 10px;font-size:1.05rem">Tu equipo: ${tot} pts${rank}</h2><div class="slots">${filas}</div>
-          <div class="acciones"><button class="boton boton-primario" id="btnComp">📤 Compartir</button></div></div>`;
+        const rank = d.miRank ? `<small>Vas <b>#${d.miRank.pos}</b> de ${d.miRank.de}</small>` : "";
+        $("miEquipo").innerHTML = `<div class="wrap"><h2 class="mm-h">Tu equipo: ${tot} pts${rank}</h2><div class="slots">${filas}</div>
+          <div class="acciones"><button class="b" id="btnComp" type="button">Compartir</button></div></div>`;
         const b = $("btnComp"); if (b) b.addEventListener("click", () => {
           Cascarita.compartir(`Cascarita 🧠 Mini-manager · Jornada ${S.jornada.nombre}\nMi quinteto lleva ${tot} pts${d.miRank ? " (#" + d.miRank.pos + ")" : ""}\n${SITIO}`, location.origin + location.pathname);
         });
@@ -411,8 +423,8 @@
       z.innerHTML = '<p class="nota">Cargando tus grupos…</p>';
       api("/api/grupo/mios").then(d => {
         const grupos = d.grupos || [];
-        if (!grupos.length) { z.innerHTML = '<p class="nota">No estás en ningún grupo todavía. Crea o únete a uno en <a href="/quiniela/">Quiniela</a> y compite con tus amigos también aquí. 👥</p>'; return; }
-        z.innerHTML = grupos.map(g => `<div class="grupo-item"><h3>👥 ${escapar(g.nombre)} <span style="color:var(--texto-tenue);font-weight:600">· ${g.codigo}</span></h3><div id="g-${g.codigo}"><p class="nota" style="margin:4px">Cargando…</p></div></div>`).join("");
+        if (!grupos.length) { z.innerHTML = '<p class="nota">No estás en ningún grupo todavía. Crea o únete a uno en <a href="/quiniela/">Quiniela</a> y compite con tus amigos también aquí.</p>'; return; }
+        z.innerHTML = grupos.map(g => `<div class="grupo-item"><h3>${escapar(g.nombre)}<span>${escapar(g.codigo)}</span></h3><div id="g-${g.codigo}"><p class="nota" style="margin:4px">Cargando…</p></div></div>`).join("");
         grupos.forEach(g => api("/api/manager/grupo/" + g.codigo + "?jornada=" + S.jornada.id).then(r => {
           const cont = $("g-" + g.codigo); if (!cont) return;
           const t = (r.tabla || []).filter(x => x.puntos != null);
