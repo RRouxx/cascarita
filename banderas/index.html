@@ -20,64 +20,56 @@
   <meta name="twitter:image" content="https://cascaritas.com.mx/assets/og.png">
   <link rel="stylesheet" href="../assets/hub.css">
   <link rel="stylesheet" href="/assets/marco.css">
+  <link rel="stylesheet" href="../assets/nuevo.css">
+  <link rel="stylesheet" href="../assets/juego.css">
+  <link rel="stylesheet" href="../assets/diario.css">
+  <link rel="preload" href="/assets/fuentes/lilita-one.woff2" as="font" type="font/woff2" crossorigin>
   <style>
-    .sub { text-align:center; color:var(--texto-tenue); margin:-14px 0 18px; font-size:.9rem; }
-    .progreso { display:flex; gap:5px; justify-content:center; flex-wrap:wrap; margin-bottom:18px; }
-    .paso { width:26px; height:6px; border-radius:99px; background:var(--gris-cas); }
-    .paso.ok { background:var(--verde); }
-    .paso.mal { background:var(--acento); }
-    .paso.actual { background:var(--texto-tenue); }
-
-    .tarjeta-preg { background:var(--card); border:1px solid var(--borde); border-radius:var(--radio); padding:22px 18px; max-width:520px; margin:0 auto; }
-    .num-preg { color:var(--texto-tenue); font-size:.8rem; font-weight:700; text-transform:uppercase; letter-spacing:.04em; text-align:center; }
-    .bandera-wrap { text-align:center; margin:14px 0 20px; }
-    .bandera {
-      width:100%; max-width:240px; height:auto; border-radius:8px;
-      border:1px solid var(--borde); box-shadow:var(--sombra); background:var(--bg-elev);
-    }
-    .opciones { display:grid; gap:10px; }
-    .opcion { width:100%; text-align:left; padding:14px 16px; border-radius:11px; border:1px solid var(--borde); background:var(--bg-elev); color:var(--texto); font-weight:700; font-size:1rem; cursor:pointer; transition:filter .1s, transform .06s; }
-    .opcion:hover:not(:disabled){ filter:brightness(1.08); }
-    .opcion:active:not(:disabled){ transform:scale(.99); }
-    .opcion:disabled { cursor:default; }
-    .opcion.correcta { background:var(--verde); border-color:var(--verde); color:#04150b; }
-    .opcion.incorrecta { background:var(--acento); border-color:var(--acento); color:#fff; }
-    .opcion.atenuada { opacity:.5; }
-    .siguiente { text-align:center; margin-top:16px; min-height:44px; }
-
-    .resumen { text-align:center; max-width:520px; margin:0 auto; }
-    .resumen .marca { font-size:3rem; font-weight:800; margin:6px 0; }
-    .resumen .frase { color:var(--texto-tenue); margin-bottom:16px; }
-    .acciones { display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin:14px 0; }
-    .stats { display:flex; justify-content:center; gap:20px; flex-wrap:wrap; margin:16px 0 4px; }
-    .stat { text-align:center; }
-    .stat .n { font-size:1.5rem; font-weight:800; }
-    .stat .e { font-size:.72rem; color:var(--texto-tenue); text-transform:uppercase; letter-spacing:.03em; }
+    .tablero-j { max-width: 600px; width: 100%; justify-self: center; }
+    .progreso { justify-self: center; display: flex; gap: 5px; width: min(100%, 360px); }
+    .paso { flex: 1; height: 7px; border-radius: 4px; background: var(--card-hover); }
+    .paso.actual { background: var(--amarillo); }
+    .paso.ok { background: var(--verde); }
+    .paso.mal { background: var(--rojo); }
+    .tarjeta-preg { display: grid; gap: 12px; }
+    .num-preg { text-align: center; font-size: .74rem; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; color: var(--texto-tenue); }
+    .bandera-wrap { display: grid; place-items: center; padding: 6px 0 8px; }
+    .bandera { width: min(100%, 300px); height: auto; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 10px; background: var(--noche);
+      box-shadow: 0 0 0 4px var(--noche), 0 10px 22px rgba(0,0,0,.45); }
+    .opciones { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .opcion { text-align: center; line-height: 1.2; }
+    .opcion.atenuada { opacity: .45; }
+    .siguiente { display: flex; justify-content: center; min-height: 52px; margin-top: 4px; }
+    .siguiente:empty { min-height: 0; }
+    .final .puntos small { font-size: .38em; color: var(--texto-tenue); margin-left: .12em; }
+    @media (max-width: 380px) { .opcion { font-size: .92rem; padding: 10px; } }
   </style>
 </head>
 <body>
 
   <header class="barra">
     <a class="logo" href="/"><img src="/assets/cascara/listo.webp" alt="" width="46" height="46">Cascarita</a>
-    <span class="creced">Banderas</span>
   </header>
 
   <main class="contenedor">
-    <div class="encabezado"><h1>🏳️ Banderas del día</h1></div>
-    <div class="sub">¿De qué país es? · 10 banderas nuevas cada día</div>
+    <div class="encabezado"><h1>Banderas del día</h1><p>¿De qué país es? 10 banderas nuevas cada día.</p></div>
 
-    <div class="progreso" id="progreso"></div>
-    <div id="zonaJuego"></div>
+    <div class="juego">
+      <div class="tablero-j">
+        <div class="progreso" id="progreso"></div>
+        <div id="zonaJuego"></div>
+      </div>
+      <aside class="lado" aria-label="Tabla y más juegos"></aside>
+    </div>
 
     <div class="anuncio">Espacio para anuncio</div>
   </main>
 
-  <footer class="pie">
-    <a href="../">← Volver a Cascarita</a> · banderas de flagcdn (dominio público)
-  </footer>
+  <footer class="pie"><a href="/">Volver a Cascarita</a> · banderas de flagcdn (dominio público)</footer>
 
   <script src="../assets/hub.js"></script>
   <script src="/assets/marco.js"></script>
+  <script src="../assets/juego.js" data-tabla="banderas" data-sigue="escudos,trivia,memorama,wordle"></script>
   <script src="../data/paises.js"></script>
   <script>
   (function () {
@@ -90,7 +82,7 @@
     const claveHoy = "banderas:" + Cascarita.fechaHoy();
 
     if (PAISES.length < 20) {
-      $("zonaJuego").innerHTML = "<p style='text-align:center'>No se pudieron cargar las banderas.</p>";
+      $("zonaJuego").innerHTML = "<p class='linea-j'>No se pudieron cargar las banderas.</p>";
       return;
     }
 
@@ -180,8 +172,8 @@
 
     function mostrarSiguiente() {
       const b = document.createElement("button");
-      b.className = "boton boton-primario";
-      b.textContent = (estado.idx >= TOTAL - 1) ? "Ver resultado" : "Siguiente →";
+      b.className = "b"; b.type = "button";
+      b.textContent = (estado.idx >= TOTAL - 1) ? "Ver resultado" : "Siguiente";
       b.addEventListener("click", () => {
         estado.idx++;
         if (!modoLibre) Cascarita.guardar(claveHoy, estado);
@@ -194,11 +186,11 @@
       const ac = aciertos();
       if (!modoLibre) {
         registrar();
-        Cascarita.guardarResultado("banderas", { fecha: Cascarita.fechaHoy(), dia: nDia, puntaje: ac, gano: ac >= 6 });
+        Cascarita.guardarResultado("banderas", { fecha: Cascarita.fechaHoy(), dia: nDia, puntaje: ac, gano: ac >= 6 }).then(Juego.recargarTabla);
       }
       const s = Cascarita.cargar("banderas:stats", statsDefault());
       const prom = s.jugados ? (s.sumaAciertos / s.jugados).toFixed(1) : ac.toFixed(1);
-      const frase = ac >= 9 ? "¡Geógrafo! 🌎" : ac >= 6 ? "¡Bien ahí! 💪" : ac >= 3 ? "No está mal 👍" : "¡A repasar el mapa! 🗺️";
+      const frase = ac >= 9 ? "¡Geógrafo!" : ac >= 6 ? "¡Bien ahí!" : ac >= 3 ? "No está mal" : "¡A repasar el mapa!";
       const statsHtml = modoLibre ? "" :
         `<div class="stats">
              <div class="stat"><div class="n">${s.jugados}</div><div class="e">Días</div></div>
@@ -206,15 +198,19 @@
              <div class="stat"><div class="n">${s.racha}</div><div class="e">Racha</div></div>
              <div class="stat"><div class="n">${s.maxRacha}</div><div class="e">Récord</div></div>
            </div>`;
-      const compartirBtn = modoLibre ? "" : '<button class="boton boton-primario" id="btnCompartir">📤 Compartir</button>';
-      const pie = modoLibre ? "🔄 Modo libre · no cuenta para el ranking" : "Vuelve mañana por 10 banderas nuevas.";
+      const compartirBtn = modoLibre ? "" : '<button class="b" id="btnCompartir" type="button">Compartir</button>';
+      const pie = modoLibre ? "Modo libre: no cuenta para la tabla." : "Vuelve mañana por 10 banderas nuevas.";
+      const cara = ac >= 9 ? "trofeo" : ac >= 6 ? "celebrar" : ac >= 3 ? "listo" : "agotado", sig = modoLibre ? null : Juego.siguiente();
       $("zonaJuego").innerHTML =
-        `<div class="resumen">
-           <div class="marca">${ac}/${TOTAL}</div>
-           <div class="frase">${frase}</div>
-           <div class="acciones">${compartirBtn}<button class="boton" id="btnLibre">🔄 ${modoLibre ? "Otra ronda" : "Seguir jugando"}</button></div>
+        `<div class="final">
+           <img class="cara" src="/assets/cascara/${cara}.webp" alt="" width="112" height="112">
+           <span class="sello${modoLibre ? " libre" : ""}">${modoLibre ? "Modo libre" : "Banderas #" + nDia}</span>
+           <h2>${frase}</h2>
+           <div class="puntos">${ac}<small>de ${TOTAL}</small></div>
+           <p class="tenue">${pie}</p>
+           <div class="acciones">${compartirBtn}<button class="b s" id="btnLibre" type="button">${modoLibre ? "Otra ronda" : "Seguir jugando"}</button></div>
+           ${sig ? `<a class="otro" href="${sig.href}">Sigue con ${sig.nombre}</a>` : ""}
            ${statsHtml}
-           <p style="color:var(--texto-tenue);font-size:.85rem">${pie}</p>
          </div>`;
       pintarProgreso();
       const bc = $("btnCompartir");
