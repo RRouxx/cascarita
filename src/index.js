@@ -21,6 +21,10 @@ const JUEGOS = [
   "memorama", "penales", "atajadas", "tiro", "contragolpe", "vitrina", "draft", "conecta", "carrera", "dt",
   "boliche", "basquet", "beisbol"
 ];
+// Tope por juego. Casi todos caben en 1000 por diseño; Contragolpe es una carrera sin fin (metros +
+// 10 por balón dorado) y una corrida buena pasa de 1000: antes se recortaba en silencio.
+const TOPES = { contragolpe: 5000 };
+const topeDe = juego => TOPES[juego] || 1000;
 
 // ---------------- Cabeceras de seguridad ----------------
 // CSP "compatible": NO restringe script/style/img por fuente (para no romper AdSense, login de
@@ -212,7 +216,7 @@ async function guardarResultado(request, env) {
   const _diffDias = (Date.parse(_hoy + "T00:00:00Z") - Date.parse(fecha + "T00:00:00Z")) / 86400000;
   if (!Number.isFinite(_diffDias) || _diffDias < 0 || _diffDias > 3) return json({ error: "fecha fuera de rango" }, 400);
   const dia = parseInt(d.dia) || 0;
-  const puntaje = Math.max(0, Math.min(1000, parseInt(d.puntaje) || 0));
+  const puntaje = Math.max(0, Math.min(topeDe(d.juego), parseInt(d.puntaje) || 0));
   const gano = d.gano ? 1 : 0;
 
   await env.cascarita.prepare(
@@ -1115,4 +1119,4 @@ async function managerGrupo(request, env, codigo, jornadaId) {
 }
 
 // Solo para pruebas (wrangler ignora exports extra del Worker).
-export const __test = { mesesEntre, espnRango, proximaYUltima, mejoresDe, entreJornadas, puntosJugador, puntuarEquipo, statsJornada, jornadaActual, eventosDeJornada, aceptarToques, decidirAvisoQuiniela, diaCDMX, borrarUsuarioTodo };
+export const __test = { mesesEntre, espnRango, proximaYUltima, mejoresDe, entreJornadas, puntosJugador, puntuarEquipo, statsJornada, jornadaActual, eventosDeJornada, aceptarToques, decidirAvisoQuiniela, diaCDMX, borrarUsuarioTodo, topeDe };

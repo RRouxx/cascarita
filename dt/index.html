@@ -696,7 +696,7 @@
     metaNum.monedas = ESTADO.monedas;
     metaNum.goles = ESTADO.goles;
     var vc = valorClub();
-    if (vc > ESTADO.mejorValor){ ESTADO.mejorValor = vc; Cascarita.guardarResultado("dt", { puntaje: vc, gano: true }); }
+    if (vc > ESTADO.mejorValor){ ESTADO.mejorValor = vc; Cascarita.guardarResultado("dt", { fecha: Cascarita.fechaHoy(), dia: Cascarita.numeroDia(), puntaje: Math.min(1000, vc), gano: true }); }   // sin fecha el servidor lo rechazaba (0 guardados hasta el 22-dic)
     metaNum.valor = vc;
     $("rMejor").textContent = ESTADO.mejorValor > vc ? "Récord " + fmt(ESTADO.mejorValor) : "Valor";
     $("rMonInc").textContent = "+" + monedasPorSeg().toFixed(1) + "/s";
